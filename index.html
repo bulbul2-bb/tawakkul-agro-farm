@@ -486,15 +486,18 @@
                 box-shadow: none !important;
                 padding: 4px 4px !important;
             }
-            .card h4 {
+           .card h4 {
                 color: #000 !important;
                 opacity: 1 !important;
-                font-size: 15px !important;
+                font-size: 14px !important;
                 font-weight: bold !important;
+                white-space: nowrap !important;
+                letter-spacing: -0.3px !important;
                 margin-bottom: 3px !important;
                 padding-bottom: 2px !important;
                 border-bottom: 1px solid #888 !important;
             }
+
             .card p {
                 color: #000 !important;
                 font-size: 18px !important;
@@ -511,13 +514,16 @@
                 margin-bottom: 2px !important;
             }
 
-            .table-header h3 {
+             .table-header h3 {
                 color: #000 !important;
                 font-size: 16px !important;
                 margin: 0 !important;
             }
             table {
-                width: 100% !important;
+                width: calc(100% - 2px) !important;
+                max-width: 100% !important;
+                table-layout: auto !important;
+                box-sizing: border-box !important;
                 border-collapse: collapse !important;
                 margin-top: 2px !important;
                 font-size: 15px !important;
@@ -530,6 +536,7 @@
             }
             thead th, tbody td {
                 border: 1px solid #000 !important;
+
             }
             .print-only-tfoot {
                 display: table-footer-group !important;
@@ -563,9 +570,10 @@
                 page-break-inside: avoid;
                 break-inside: avoid;
             }
-           th {
+            th {
                 background-color: #f0f0f0 !important;
                 color: #000 !important;
+                font-size: 15px !important;
                 font-weight: bold !important;
                 padding: 8px 6px !important;
                 text-align: center !important;
@@ -573,9 +581,11 @@
 
             td {
                 color: #000 !important;
+                font-size: 15px !important;
                 padding: 7px 6px !important;
                 vertical-align: middle !important;
             }
+
             th:first-child, td:first-child {
                 text-align: center !important;
                 width: 80px !important;
