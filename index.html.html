@@ -1,0 +1,3333 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Tawakkul Agro Farm</title>
+
+    <style>
+        * { box-sizing: border-box; font-family: 'Arial', 'Nikosh', 'SolaimanLipi', 'Kalpurush', sans-serif; }
+
+                body {
+            background: linear-gradient(135deg, #dce6f2 0%, #cbd5e1 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 22px 15px;
+            color: #1e293b;
+        }
+               .container {
+            max-width: 1100px;
+            margin: auto;
+            background: linear-gradient(160deg, #b8cef0 0%, #9ab7e3 100%);
+            padding: 28px;
+            border-radius: 16px;
+            border: 1px solid #7f9fd1;
+            box-shadow: 0 18px 38px rgba(15, 23, 42, 0.18);
+        }
+
+
+      .farm-header {
+            text-align: center;
+            margin: 0 0 14px 0;
+            position: relative;
+        }
+        .farm-header h1 {
+            color: #0f172a;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 0.6px;
+            margin: 0;
+            padding: 0;
+            border: none;
+        }
+        .farm-subtitle {
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            color: #1e3799;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+         .print-batch-title {
+            display: block;
+            font-size: 16pt;
+            font-weight: bold;
+            color: #1e3799;
+            margin-top: 4px;
+            letter-spacing: 0.3px;
+        }
+
+        .header-graphic {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .header-line-left {
+            height: 2px;
+            width: 140px;
+            background: linear-gradient(90deg, transparent, #1e3799);
+            border-radius: 2px;
+        }
+        .header-line-right {
+            height: 2px;
+            width: 140px;
+            background: linear-gradient(270deg, transparent, #1e3799);
+            border-radius: 2px;
+        }
+        .header-emblem {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .emblem-dot {
+            width: 6px;
+            height: 6px;
+            background: #e67e22;
+            border-radius: 50%;
+        }
+        .emblem-diamond {
+            width: 10px;
+            height: 10px;
+            background: #1e3799;
+            transform: rotate(45deg);
+            border: 1.5px solid #ffffff;
+            box-shadow: 0 0 0 1.5px #1e3799;
+        }
+
+
+        
+     .batch-bar {
+            display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+            background: rgba(255, 255, 255, 0.55); padding: 11px 15px; border-radius: 10px; margin-bottom: 15px; border: 1px solid rgba(255, 255, 255, 0.7); border-left: 5px solid #1e3799;
+        }
+
+
+        .batch-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .active-batch-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: #ffffff;
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+        .batch-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            border-left: 1px solid #e2e8f0;
+            padding-left: 8px;
+        }
+        .icon-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 5px 7px;
+            border-radius: 6px;
+            font-size: 14px;
+            line-height: 1;
+            transition: all 0.2s ease;
+        }
+        .icon-btn-edit:hover {
+            background: #fef3c7;
+            transform: scale(1.08);
+        }
+        .icon-btn-delete:hover {
+            background: #fee2e2;
+            transform: scale(1.08);
+        }
+
+        .batch-bar select, .batch-bar input { padding: 8px 12px; border: 1px solid #ccc; border-radius: 5px; font-size: 15px; width: auto; }
+        
+         .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+            align-items: stretch;
+        }
+        .card {
+            background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%) !important;
+            color: #0f172a !important;
+            padding: 9px 10px;
+            border-radius: 10px;
+            border: 1.5px solid #94a3b8;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card h4 {
+            margin: 0 0 6px 0;
+            padding-bottom: 5px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a !important;
+            border-bottom: 2px solid #94a3b8;
+        }
+        .card p {
+            margin: auto 0;
+            font-size: 23px;
+            font-weight: bold;
+            color: #000000 !important;
+        }
+        #feed-stock div {
+            font-size: 18px !important;
+            line-height: 1.25 !important;
+            white-space: nowrap !important;
+            color: #000000 !important;
+        }
+
+        .bg-green { border-top: 4px solid #15803d; }
+        .bg-red { border-top: 4px solid #be123c; }
+        .bg-blue { border-top: 4px solid #1d4ed8; }
+        .bg-orange { border-top: 4px solid #334155; }
+        .bg-purple { border-top: 4px solid #6d28d9; }
+
+
+       .form-section { background: rgba(255, 255, 255, 0.55); padding: 15px 18px; border-radius: 10px; margin-bottom: 16px; border: 1px solid rgba(255, 255, 255, 0.7); }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+                h3 { font-size: 22px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 17px; color: #333; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 18px; }
+        
+        .btn { padding: 10px 16px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; color: white; font-size: 18px; transition: 0.2s; }
+
+        .btn-primary { background: #1e3799; width: 100%; margin-top: 22px; }
+        .btn-primary:hover { background: #0c2461; }
+        .btn-success { background: #218c74; }
+        .btn-success:hover { background: #166654; }
+        .btn-excel { background: #107c41; }
+        .btn-pdf { background: #c0392b; }
+        .btn-edit {
+            background: #ffffff;
+            color: #000000;
+            border: 1px solid #cbd5e1;
+            padding: 6px 12px;
+            font-size: 14px;
+            margin-right: 5px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-edit:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+        .btn-delete {
+            background: #ffffff;
+            color: #000000;
+            border: 1px solid #cbd5e1;
+            padding: 6px 12px;
+            font-size: 14px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-delete:hover {
+            background: #fee2e2;
+            border-color: #fca5a5;
+        }
+
+        .table-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 18px; }
+
+        th, td { padding: 11px; text-align: left; border-bottom: 1px solid #ddd; }
+                th { background-color: #1e3799; color: white; text-align: center; }
+        .badge-in { color: #27ae60; font-weight: bold; }
+        .badge-out { color: #e74c3c; font-weight: bold; }
+        /* পার্টনার সেকশনের ফন্ট ও সাইজ হুবহু মূল ফর্মের মতো */
+        #partner-section,
+        #partner-section * {
+            font-family: 'Arial', 'Nikosh', 'SolaimanLipi', 'Kalpurush', sans-serif !important;
+        }
+        #partner-section h3 {
+            font-size: 22px !important;
+            font-weight: 700 !important;
+            color: #0f172a !important;
+        }
+        #partner-section label {
+            font-size: 17px !important;
+            font-weight: 600 !important;
+            color: #333333 !important;
+            margin-bottom: 6px !important;
+        }
+        #partner-section input,
+        #partner-section select,
+        #partner-section option,
+        #partner-section #p-date-display,
+        #partner-section #p-date-text {
+            font-size: 18px !important;
+            height: 44px !important;
+            padding: 10px !important;
+        }
+        #partner-section #p-date-text {
+            height: auto !important;
+            padding: 0 !important;
+        }
+        #partner-section th,
+        #partner-section td {
+            font-size: 17px !important;
+        }
+        #partner-section summary {
+            font-size: 16px !important;
+        }
+        /* পার্টনার টেবিলের ব্যাকগ্রাউন্ড উজ্জ্বল সাদার বদলে চোখে আরামদায়ক সফট শেড */
+        #partner-summary-table,
+        #partner-detail-table {
+            background: #e2e8f0 !important;
+        }
+        #partner-summary-table tbody tr:nth-child(odd),
+        #partner-detail-table tbody tr:nth-child(odd) {
+            background: #f1f5f9 !important;
+        }
+        #partner-summary-table tbody tr:nth-child(even),
+        #partner-detail-table tbody tr:nth-child(even) {
+            background: #e8eef5 !important;
+        }
+        #partner-summary-table tbody tr:hover,
+        #partner-detail-table tbody tr:hover {
+            background: #dbeafe !important;
+        }
+
+
+        .badge-stock { color: #e67e22; font-weight: bold; }
+        .custom-modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+        .custom-modal-box {
+            background: #ffffff;
+            width: 100%;
+            max-width: 380px;
+            padding: 24px 22px;
+            border-radius: 12px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            border-top: 4px solid #1e3799;
+            animation: popIn 0.2s ease-out;
+        }
+        @keyframes popIn {
+            from { transform: scale(0.92); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .custom-modal-msg {
+            font-size: 16px;
+            color: #1e293b;
+            font-weight: 600;
+            margin: 0 0 20px 0;
+            line-height: 1.5;
+        }
+        .custom-modal-btn {
+            background: #1e3799;
+            color: #ffffff;
+            border: none;
+            padding: 9px 28px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .custom-modal-btn:hover {
+            background: #0c2461;
+        }
+        .custom-modal-input {
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 18px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+            outline: none;
+        }
+        .custom-modal-input:focus {
+            border-color: #1e3799;
+        }
+        .custom-modal-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        .custom-modal-cancel {
+            background: #e2e8f0;
+            color: #334155;
+            border: none;
+            padding: 9px 22px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .custom-modal-cancel:hover {
+            background: #cbd5e1;
+        }
+	.dev-footer {
+            text-align: right;
+            margin-top: 22px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(30, 55, 153, 0.2);
+            font-size: 13px;
+            color: #1e293b;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        .dev-footer span {
+            color: #1e3799;
+            font-weight: 700;
+        }
+        .input-unit-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .input-unit-wrap input {
+            padding-right: 68px;
+        }
+        .unit-badge {
+            position: absolute;
+            right: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #64748b;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        select.placeholder-select {
+            color: #64748b;
+        }
+        select.placeholder-select option {
+            color: #1e293b;
+        }
+        select.placeholder-select option[disabled] {
+            color: #94a3b8;
+        }
+       .print-only-tfoot {
+            display: none;
+        }
+
+       @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm 12mm 12mm 12mm !important;
+            }
+            .no-print { display: none !important; }
+            .container {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                background: #fff !important;
+            }
+            body {
+                background: #fff !important;
+                color: #000 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            
+            .farm-header {
+                margin: 0 0 4px 0 !important;
+            }
+            .farm-header h1 {
+                color: #000 !important;
+                font-size: 30px !important;
+                font-weight: bold !important;
+            }
+            .farm-subtitle {
+                color: #000 !important;
+                font-size: 13px !important;
+            }
+            .print-batch-title {
+                display: block !important;
+                font-size: 18px !important;
+                font-weight: bold !important;
+                color: #000 !important;
+                margin-top: 3px !important;
+            }
+            .header-graphic {
+                margin-top: 4px !important;
+                margin-bottom: 0 !important;
+            }
+
+            .header-line-left, .header-line-right { background: #000 !important; }
+            .emblem-diamond, .emblem-dot { background: #000 !important; box-shadow: none !important; }
+
+
+            .dashboard-grid {
+                display: grid !important;
+                grid-template-columns: repeat(5, 1fr) !important;
+                gap: 6px !important;
+                margin-top: 0 !important;
+                margin-bottom: 6px !important;
+            }
+            .card {
+                background: #fff !important;
+                color: #000 !important;
+                border: 1.5px solid #000 !important;
+                box-shadow: none !important;
+                padding: 4px 4px !important;
+            }
+            .card h4 {
+                color: #000 !important;
+                opacity: 1 !important;
+                font-size: 15px !important;
+                font-weight: bold !important;
+                margin-bottom: 3px !important;
+                padding-bottom: 2px !important;
+                border-bottom: 1px solid #888 !important;
+            }
+            .card p {
+                color: #000 !important;
+                font-size: 18px !important;
+                font-weight: bold !important;
+            }
+            #feed-stock div {
+                font-size: 13.5px !important;
+                line-height: 1.25 !important;
+            }
+
+
+            .table-header {
+                margin-top: 0 !important;
+                margin-bottom: 2px !important;
+            }
+
+            .table-header h3 {
+                color: #000 !important;
+                font-size: 16px !important;
+                margin: 0 !important;
+            }
+            table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                margin-top: 2px !important;
+                font-size: 15px !important;
+                color: #000 !important;
+                background: #fff !important;
+            }
+
+            table {
+                border: none !important;
+            }
+            thead th, tbody td {
+                border: 1px solid #000 !important;
+            }
+            .print-only-tfoot {
+                display: table-footer-group !important;
+            }
+            .print-only-tfoot td {
+                border: none !important;
+                height: 18px !important;
+                background: transparent !important;
+            }
+            .dev-footer {
+                position: fixed !important;
+                bottom: 0mm !important;
+                left: 0 !important;
+                right: 0 !important;
+                width: 100% !important;
+                text-align: right !important;
+                border: none !important;
+                font-size: 9px !important;
+                color: #000 !important;
+                background: transparent !important;
+            }
+            .dev-footer span {
+                color: #000 !important;
+                font-weight: bold !important;
+            }
+
+            thead {
+                display: table-header-group;
+            }
+            tr {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+           th {
+                background-color: #f0f0f0 !important;
+                color: #000 !important;
+                font-weight: bold !important;
+                padding: 8px 6px !important;
+                text-align: center !important;
+            }
+
+            td {
+                color: #000 !important;
+                padding: 7px 6px !important;
+                vertical-align: middle !important;
+            }
+            th:first-child, td:first-child {
+                text-align: center !important;
+                width: 80px !important;
+                white-space: nowrap !important;
+            }
+
+            .badge-in, .badge-out, .badge-stock {
+                color: #000 !important;
+            }
+           html, body, .container {
+                height: auto !important;
+                min-height: auto !important;
+                overflow: visible !important;
+                display: block !important;
+            }
+            @page {
+                size: A4 portrait;
+                margin: 12mm 12mm 19mm 12mm !important;
+            }
+
+            table {
+                page-break-inside: auto !important;
+                break-inside: auto !important;
+            }
+            tr {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+                page-break-after: auto !important;
+            }
+	               .print-only-tfoot {
+                display: table-footer-group !important;
+            }
+
+	}
+
+
+       </style>
+
+<!-- Firebase Live Sync SDK -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+</head>
+
+<body>
+
+<div class="container">
+            <div class="farm-header">
+        <h1>🐔 Tawakkul Agro Farm 🐔</h1>
+        <div id="print-batch-header" class="print-batch-title"></div>
+
+      
+        <div class="header-graphic">
+            <span class="header-line-left"></span>
+            <span class="header-emblem">
+                <span class="emblem-dot"></span>
+                <span class="emblem-diamond"></span>
+                <span class="emblem-dot"></span>
+            </span>
+            <span class="header-line-right"></span>
+        </div>
+    </div>
+
+
+    <div class="batch-bar no-print">
+        <div class="batch-group">
+            
+                  <div class="active-batch-pill">
+                <div style="line-height:1.25;">
+                    <strong id="current-batch-display" style="display:block; font-size:16px; color:#1e3799;"></strong>
+                    <small id="current-batch-subtitle" style="display:block; font-size:11.5px; color:#475569; font-weight:600;"></small>
+                </div>
+                <div class="batch-actions">
+                    <button type="button" class="icon-btn icon-btn-edit" onclick="renameCurrentBatch()" title="ব্যাচের নাম পরিবর্তন করুন">✏️</button>
+                    <button type="button" class="icon-btn icon-btn-delete" onclick="deleteCurrentBatch()" title="এই ব্যাচটি মুছে ফেলুন">🗑️</button>
+                </div>
+            </div>
+
+
+         <div id="batch-search-wrap" style="position:relative; display:inline-block;">
+                <input type="search" id="batch-search"
+                       placeholder="ব্যাচ নম্বর"
+                       autocomplete="off"
+                       style="width:155px; min-width:0; padding-right:26px;"
+                       onfocus="showBatchDropdown()"
+                       onclick="showBatchDropdown()"
+                       oninput="showBatchDropdown(this.value)"
+                       onkeydown="if(event.key === 'Enter') searchBatch()">
+                <span onclick="toggleBatchDropdown(event)" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); cursor:pointer; font-size:12px; color:#334155; user-select:none;">▼</span>
+                <div id="custom-batch-dropdown" style="display:none; position:absolute; top:105%; left:0; width:260px; max-height:380px; overflow-y:auto; background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; box-shadow:0 10px 25px rgba(0,0,0,0.18); z-index:9999;"></div>
+
+            </div>
+
+            <button type="button" class="btn btn-success" onclick="searchBatch()">Search</button>
+
+            <select id="batch-selector" onchange="switchBatch()" hidden></select>
+        </div>
+
+        <div class="batch-group">
+            <input type="text" id="new-batch-name" placeholder="নতুন ব্যাচের নাম">
+            <button type="button" class="btn btn-success" onclick="createBatch()">+ ব্যাচ তৈরি করুন</button>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="card bg-green">
+            <h4>মোট আয়</h4>
+            <p id="total-income">৳ ০</p>
+        </div>
+        <div class="card bg-red">
+            <h4>মোট ব্যয়</h4>
+            <p id="total-expense">৳ ০</p>
+        </div>
+        <div class="card bg-blue" id="balance-box">
+            <h4>নিট লাভ / ক্ষতি</h4>
+            <p id="net-balance">৳ ০</p>
+        </div>
+              <div class="card bg-purple">
+            <h4 style="white-space: nowrap; letter-spacing: -0.4px;">জীবিত মুরগি <span style="font-size: 15.5px; font-weight: 600; opacity: 0.95;">(মৃত্যু: <span id="dead-count">০</span>)</span></h4>
+            <p id="live-birds">০ টি</p>
+        </div>
+
+        <div class="card bg-orange">
+            <h4 style="white-space: nowrap; letter-spacing: -0.4px;">খাবার মজুদ <span style="font-size: 15.5px; font-weight: 600; opacity: 0.95;">(<span id="total-feed-count">০ বস্তা</span>)</span></h4>
+            <p id="feed-stock">০ বস্তা</p>
+        </div>
+
+
+    </div>
+
+    <div class="form-section no-print">
+        <h3 style="margin-top:0;">নতুন হিসাব / স্টক এন্ট্রি করুন</h3>
+        <div class="form-grid">
+            <div>
+                <div style="position: relative;">
+                    <label>তারিখ</label>
+                    <input type="hidden" id="date">
+                    <div id="bn-date-display" onclick="toggleBnCalendar()" style="width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 5px; font-size: 18px; background: #fff; cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none;">
+                        <span id="bn-date-text">২৯ নভে ২৬</span>
+        <span>📅</span>
+    </div>
+
+    <!-- কাস্টম বাংলা ক্যালেন্ডার পপআপ -->
+    <div id="bn-calendar-popup" style="display: none; position: absolute; top: 105%; left: 0; width: 280px; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.18); z-index: 9999; padding: 12px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: bold; color: #1e3799;">
+            <span id="bn-cal-month-year" style="font-size: 16px;"></span>
+            <div>
+                <button type="button" onclick="changeBnMonth(-1)" style="background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 8px; cursor: pointer; font-weight: bold;">↑</button>
+                <button type="button" onclick="changeBnMonth(1)" style="background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 8px; cursor: pointer; font-weight: bold;">↓</button>
+            </div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 13px; font-weight: bold; color: #475569; margin-bottom: 6px;">
+            <div>রবি</div><div>সোম</div><div>মঙ্গল</div><div>বুধ</div><div>বৃহ</div><div>শুক্র</div><div>শনি</div>
+        </div>
+        <div id="bn-cal-days" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 15px;"></div>
+        <div style="display: flex; justify-content: space-between; margin-top: 10px; padding-top: 8px; border-top: 1px solid #e2e8f0; font-size: 13px;">
+            <button type="button" onclick="setBnToday()" style="background: none; border: none; color: #1e3799; font-weight: bold; cursor: pointer;">আজকের তারিখ</button>
+            <button type="button" onclick="document.getElementById('bn-calendar-popup').style.display='none'" style="background: none; border: none; color: #e74c3c; font-weight: bold; cursor: pointer;">বন্ধ করুন</button>
+        </div>
+    </div>
+</div>
+
+            </div>
+            <div>
+                <label>কাজের ধরন (ক্যাটাগরি)</label>
+                               <select id="category" onchange="updatePlaceholders()">
+                    <option value="" selected disabled>নির্বাচন করুন...</option>
+                    <optgroup label="১. ব্যয় ও মালামাল কেনা:">
+                        <option value="chick_buy">i. মুরগির বাচ্চা কেনা</option>
+                        <option value="feed_buy">ii. খাবার/ফিড কেনা</option>
+                        <option value="medicine">iii. ওষুধ ও ভ্যাকসিন</option>
+                        <option value="other_expense">iv. বিদ্যুৎ বিল</option>
+                        <option value="custom_expense">v. অন্যান্য ব্যয় ..</option>
+                    </optgroup>
+                    <optgroup label="২. আয় ও বিক্রি:">
+                        <option value="bird_sell">i. মুরগি বিক্রি</option>
+                        <option value="egg_sell">ii. ডিম বিক্রি</option>
+                        <option value="litter_sell">iii. লিটার বিক্রি</option>
+                        <option value="sack_sell">iv. বস্তা বিক্রি</option>
+                        <option value="custom_income">v. অন্যান্য আয় ..</option>
+                    </optgroup>
+                    <optgroup label="৩. দৈনিক খামার আপডেট:">
+                        <option value="feed_use">i. দৈনিক খাবার ব্যবহার</option>
+                        <option value="bird_death">ii. মুরগি মৃত্যু</option>
+                        <option value="custom_stock">iii. অন্যান্য আপডেট ..</option>
+
+                    </optgroup>
+                </select>
+
+            </div>
+                              <div id="custom-cat-box" style="display:none;">
+                <label>ক্যাটাগরির নাম লিখুন</label>
+                <input type="text" id="custom-category-name" placeholder="নিজে লিখুন">
+            </div>
+
+            <div id="feed-type-box" style="display:none;">
+                <label>ফিডের ধরন</label>
+                <select id="feed-type" class="placeholder-select" onchange="this.style.color = this.value ? '#1e293b' : '#64748b'">
+                    <option value="" selected disabled>ফিড নির্বাচন করুন...</option>
+                    <option value="pre_starter">i. প্রি-স্টার্টার (বাচ্চা)</option>
+                    <option value="starter">ii. স্টার্টার</option>
+                    <option value="grower">iii. গ্রোয়ার / ফিনিশার</option>
+                </select>
+            </div>
+
+            <div id="feed-bag-size-box" style="display:none;">
+                <label>প্রতি বস্তার ওজন</label>
+                <select id="feed-bag-size" class="placeholder-select" onchange="this.style.color = this.value ? '#1e293b' : '#64748b'">
+                    <option value="" selected disabled>বস্তা নির্বাচন করুন...</option>
+                    <option value="25">i. ২৫ কেজি</option>
+                    <option value="40">ii. ৪০ কেজি</option>
+                    <option value="50">iii. ৫০ কেজি</option>
+                    <option value="60">iv. ৬০ কেজি</option>
+                    <option value="75">v. ৭৫ কেজি</option>
+                </select>
+            </div>
+
+            <div>
+                <label id="qty-label">পরিমাণ (সংখ্যা / বস্তা)</label>
+                <div class="input-unit-wrap">
+                    <input type="number" step="0.01" id="quantity" placeholder="0" oninput="autoCalc()">
+                    <span id="qty-unit-badge" class="unit-badge"></span>
+                </div>
+            </div>
+
+            <div id="weight-box" style="display:none;">
+                <label>মোট ওজন (কেজি)</label>
+                <div class="input-unit-wrap">
+                    <input type="number" step="0.01" id="weight" placeholder="0" oninput="autoCalc()">
+                    <span class="unit-badge">কেজি</span>
+                </div>
+            </div>
+
+            <div id="feed-kg-box" style="display:none;">
+                <label>অতিরিক্ত কেজি</label>
+                <div class="input-unit-wrap">
+                    <input type="number" step="0.01" id="feed-kg" placeholder="0">
+                    <span class="unit-badge">কেজি</span>
+                </div>
+            </div>
+
+
+            <div>
+                <label>দর (৳)</label>
+                <div class="input-unit-wrap">
+                    <input type="number" step="0.01" id="rate" placeholder="0" oninput="autoCalc()">
+                    <span class="unit-badge">টাকা</span>
+                </div>
+            </div>
+            <div>
+                <label>টাকার পরিমাণ (৳)</label>
+                <div class="input-unit-wrap">
+                    <input type="number" id="amount" placeholder="0" disabled style="background-color: #e9ecef;">
+                    <span class="unit-badge">টাকা</span>
+                </div>
+            </div>
+
+            <div>
+                <label>বিবরণ / নোট</label>
+                <input type="text" id="description" placeholder="বিস্তারিত লিখুন...">
+            </div>
+            <div>
+                <button type="button" id="save-btn" class="btn btn-primary" onclick="addEntry()">Save</button>
+            </div>
+        </div>
+    </div>
+
+
+
+
+ <!-- পার্টনারের মূলধন, লভ্যাংশ ও লেনদেন হিসাব সেকশন -->
+    <details id="partner-section" style="margin-top:20px; background:rgba(255,255,255,0.65); padding:15px; border-radius:12px; border:1.5px solid #94a3b8;">
+        <summary style="cursor:pointer; outline:none;">
+            <div style="display:inline-flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; width:calc(100% - 25px); vertical-align:middle;">
+                <h3 style="margin:0; color:#0f172a; font-size:22px;">🤝 পার্টনারের মূলধন ও লাভ-ক্ষতি হিসাব</h3>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;" onclick="event.stopPropagation();">
+                    <span id="cash-in-hand-badge" style="background:#f8fafc; color:#0f172a; border:1.5px solid #94a3b8; padding:6px 14px; border-radius:7px; font-size:17.5px; font-weight:bold; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+                        হাতে নগদ ক্যাশ: ০ ৳
+                    </span> 
+                    <span id="total-deposit-badge" style="background:#f8fafc; color:#0f172a; border:1.5px solid #94a3b8; padding:6px 14px; border-radius:7px; font-size:17.5px; font-weight:bold; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+                        মোট জমা হয়েছে: ০ ৳
+                    </span>
+                    <button type="button" class="btn no-print" style="background:#ffffff; color:#000000; border:1px solid #cbd5e1; padding:5px 10px; font-size:13px;" onclick="editPartnerNames()">✏️নাম সেট করুন</button>
+                </div>
+            </div>
+        </summary>
+
+        <div style="margin-top:12px;">
+            <!-- টাকা জমা বা টাকা দেওয়ার ছোট ফর্ম (প্রিন্টে আসবে না) -->
+            <div class="no-print" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap:8px; background:#ffffff; padding:10px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:12px;">
+               <div style="position:relative;">
+                    <label style="font-size:12.5px; font-weight:bold; display:block; margin-bottom:3px;">তারিখ</label>
+                    <input type="hidden" id="p-date">
+
+                    <div id="p-date-display" onclick="openPartnerDatePicker(event)" style="width:100%; padding:6px 10px; border:1px solid #cbd5e1; border-radius:5px; background:#ffffff; cursor:pointer; display:flex; justify-content:space-between; align-items:center; user-select:none;">
+                        <span id="p-date-text" style="color:#000000;">৩০ নভে ২৬</span>
+                        <span>📅</span>
+                    </div>
+                </div>
+
+                <div>
+                    <label style="font-size:12.5px; font-weight:bold; display:block; margin-bottom:3px;">পার্টনার নির্বাচন</label>
+                    <select id="p-member" onchange="this.style.color = this.value ? '#000000' : '#94a3b8'" style="width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:5px; font-size:14px; color:#94a3b8;">
+                        <option value="" disabled selected style="color:#94a3b8;">নির্বাচন করুন...</option>
+                        <option value="p1" style="color:#000000;">i. পার্টনার-১</option>
+                        <option value="p2" style="color:#000000;">ii. পার্টনার-২</option>
+                        <option value="p3" style="color:#000000;">iii. পার্টনার-৩</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-size:12.5px; font-weight:bold; display:block; margin-bottom:3px;">লেনদেনের ধরন</label>
+                    <select id="p-type" onchange="this.style.color = this.value ? '#000000' : '#94a3b8'" style="width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:5px; font-size:14px; color:#94a3b8;">
+                        <option value="" disabled selected style="color:#94a3b8;">নির্বাচন করুন...</option>
+                        <option value="deposit" style="color:#000000;">i. ফান্ডে টাকা জমা দিল (+)</option>
+                        <option value="withdraw" style="color:#000000;">ii. পার্টনারকে টাকা দেওয়া হলো (-)</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-size:12.5px; font-weight:bold; display:block; margin-bottom:3px;">টাকার পরিমাণ</label>
+                    <input type="number" id="p-amount" placeholder="0" style="width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:5px; font-size:14px;">
+                </div>
+                <div>
+                    <label style="font-size:12.5px; font-weight:bold; display:block; margin-bottom:3px;">মন্তব্য (ঐচ্ছিক)</label>
+                    <input type="text" id="p-note" placeholder="মূলধন / লভ্যাংশ" style="width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:5px; font-size:14px;">
+                </div>
+                <div style="display:flex; align-items:flex-end;">
+                    <button type="button" class="btn btn-primary" style="width:100%; padding:7px 10px; font-size:14px;" onclick="addPartnerTx()"> Save</button>
+                </div>
+            </div>
+
+            <!-- পার্টনারের চূড়ান্ত হিসাব সামারি টেবিল -->
+            <div style="overflow-x:auto; margin-bottom:8px;">
+                <table id="partner-summary-table" style="width:100%; border-collapse:collapse; background:#ffffff; font-size:14.5px;">
+                    <thead>
+                        <tr style="background:#e2e8f0;">
+                            <th style="border:1px solid #94a3b8; padding:7px; text-align:center;">পার্টনারের নাম</th>
+                            <th style="border:1px solid #94a3b8; padding:7px; text-align:center;">খরচের ভাগ (১/৩)</th>
+                            <th style="border:1px solid #94a3b8; padding:7px; text-align:center;">ফান্ডে জমা</th>
+                            <th style="border:1px solid #94a3b8; padding:7px; text-align:center;">চলতি জমা/ বাকি</th>
+                            <th style="border:1px solid #94a3b8; padding:7px; text-align:center;">লাভ / ক্ষতির ভাগ (১/৩)</th>
+                            <th style="border:1px solid #94a3b8; padding:7px; text-align:center;">ইতিমধ্যে নিয়েছেন</th>
+                            <th style="border:1px solid #94a3b8; padding:7px; text-align:center;">চূড়ান্ত নিষ্পত্তি (ব্যাচ শেষে)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="partner-summary-body"></tbody>
+                </table>
+            </div>
+
+            <!-- পার্টনারদের জমা ও উত্তোলনের বিস্তারিত তালিকা ও প্রিন্ট অপশন -->
+            <div id="partner-detail-wrapper" style="margin-top:12px; position:relative;">
+                <label class="no-print" style="position:absolute; right:0; top:0; display:inline-flex; align-items:center; gap:6px; background:#ffffff; color:#0f172a; border:1px solid #cbd5e1; padding:4px 10px; border-radius:6px; font-size:14px !important; font-weight:bold; cursor:pointer; margin:0; box-shadow:0 1px 2px rgba(0,0,0,0.06); z-index:2;">
+                    <input type="checkbox" id="include-partner-print" style="width:16px !important; height:16px !important; margin:0 !important; padding:0 !important; cursor:pointer;"> বিস্তারিত তালিকাসহ প্রিন্ট
+                </label>
+                <details id="partner-detail-box">
+                    <summary style="cursor:pointer; font-weight:bold; color:#0f172a; font-size:18px; margin-bottom:6px; padding-right:210px;">📋 পার্টনারদের টাকা জমা ও প্রদানের বিস্তারিত তালিকা</summary>
+
+                    <div style="overflow-x:auto;">
+                        <table id="partner-detail-table" style="width:100%; border-collapse:collapse; background:#ffffff; font-size:18px;">
+                            <thead>
+                                <tr>
+                                    <th style="white-space:nowrap;">ক্রমিক নং</th>
+                                    <th>তারিখ</th>
+                                    <th>পার্টনার</th>
+                                    <th>ধরন</th>
+                                    <th>বিবরণ</th>
+                                    <th>টাকা (৳)</th>
+                                    <th class="no-print">অ্যাকশন</th>
+                                </tr>
+                            </thead>
+                            <tbody id="partner-tx-list"></tbody>
+                        </table>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </details>
+
+
+
+
+
+              <div class="table-header">
+        <h3 style="margin:0;">ব্যাচের সকল হিসাব ও স্টক তালিকা</h3>
+        <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn" style="background:#ffffff; color:#000000; border:1px solid #cbd5e1; padding:5px 10px; font-size:13px; box-shadow:0 1px 2px rgba(0,0,0,0.06);" onclick="securePrint()">🖨 PDF / প্রিন্ট করুন</button>
+            <button type="button" class="btn" style="background:#ffffff; color:#000000; border:1px solid #cbd5e1; padding:5px 10px; font-size:13px; box-shadow:0 1px 2px rgba(0,0,0,0.06);" onclick="exportToCSV()">📊 Excel ডাউনলোড</button>
+            <button type="button" class="btn" style="background:#ffffff; color:#000000; border:1px solid #cbd5e1; padding:5px 10px; font-size:13px; box-shadow:0 1px 2px rgba(0,0,0,0.06);" onclick="shareOrDownloadBackup()">☁️ শেয়ার / সেভ</button>
+            <button type="button" class="btn" style="background:#ffffff; color:#000000; border:1px solid #cbd5e1; padding:5px 10px; font-size:13px; box-shadow:0 1px 2px rgba(0,0,0,0.06);" onclick="document.getElementById('merge-file-input').click()">🔗 অন্য ফাইল একত্রিত করুন</button>
+            <input type="file" id="merge-file-input" accept=".json" multiple style="display:none;" onchange="mergeBackups(event)">
+        </div>
+    </div>
+
+        <div id="storage-status-bar" class="no-print" style="font-size:13px; font-weight:bold; color:#15803d; margin-top:-6px; margin-bottom:-4px;"></div>
+
+
+    <div style="overflow-x:auto;">
+        <table id="hisab-table">
+            <thead>
+                <tr>
+                    <th style="white-space: nowrap;">ক্রমিক নং</th>
+                    <th>তারিখ</th>
+                    <th>ক্যাটাগরি</th>
+                    <th>বিবরণ</th>
+                    <th>পরিমাণ</th>
+                    <th>দর (৳)</th>
+                    <th>টাকা (৳)</th>
+                    <th class="no-print">অ্যাকশন</th>
+                </tr>
+            </thead>
+            <tbody id="transaction-list"></tbody>
+            <tfoot class="print-only-tfoot">
+                <tr>
+                    <td colspan="8"></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <div class="dev-footer">
+        Developed by <span>Mahbub Alam Bubul</span>
+    </div>
+
+
+</div>
+
+<div id="custom-alert-overlay" class="custom-modal-overlay" onclick="if(event.target === this) handleModalCancel()">
+    <div class="custom-modal-box">
+        <p id="custom-alert-msg" class="custom-modal-msg"></p>
+        <input type="text" id="custom-modal-input" class="custom-modal-input" style="display:none;" onkeydown="if(event.key === 'Enter') handleModalOk()">
+        <div class="custom-modal-actions">
+            <button type="button" id="custom-alert-cancel" class="custom-modal-cancel" style="display:none;" onclick="handleModalCancel()">বাতিল</button>
+            <button type="button" id="custom-alert-ok" class="custom-modal-btn" onclick="handleModalOk()">ঠিক আছে</button>
+        </div>
+    </div>
+</div>
+
+<script>
+
+       let alertFocusTarget = null;
+    let modalCallback = null;
+    let modalMode = 'alert';
+
+    function openCustomModal(options) {
+        const overlay = document.getElementById('custom-alert-overlay');
+        const msgEl = document.getElementById('custom-alert-msg');
+        const inputEl = document.getElementById('custom-modal-input');
+        const cancelBtn = document.getElementById('custom-alert-cancel');
+        const okBtn = document.getElementById('custom-alert-ok');
+
+        msgEl.textContent = options.msg || '';
+        modalMode = options.mode || 'alert';
+        modalCallback = options.callback || null;
+        alertFocusTarget = options.focusEl || null;
+
+        if (modalMode === 'prompt') {
+            inputEl.style.display = 'block';
+            inputEl.value = options.defaultValue || '';
+            cancelBtn.style.display = 'inline-block';
+            okBtn.textContent = 'সেভ করুন';
+        } else if (modalMode === 'confirm') {
+            inputEl.style.display = 'none';
+            cancelBtn.style.display = 'inline-block';
+            okBtn.textContent = 'হ্যাঁ, মুছুন';
+        } else {
+            inputEl.style.display = 'none';
+            cancelBtn.style.display = 'none';
+            okBtn.textContent = 'ঠিক আছে';
+        }
+
+        overlay.style.display = 'flex';
+        if (modalMode === 'prompt') {
+            inputEl.focus();
+            inputEl.select();
+        } else {
+            okBtn.focus();
+        }
+    }
+
+    function handleModalOk() {
+        const overlay = document.getElementById('custom-alert-overlay');
+        const inputVal = document.getElementById('custom-modal-input').value;
+        overlay.style.display = 'none';
+
+        if (modalMode === 'prompt' && modalCallback) {
+            modalCallback(inputVal);
+        } else if (modalMode === 'confirm' && modalCallback) {
+            modalCallback(true);
+        }
+        modalCallback = null;
+
+        if (alertFocusTarget) {
+            alertFocusTarget.focus();
+            alertFocusTarget = null;
+        }
+    }
+
+    function handleModalCancel() {
+        const overlay = document.getElementById('custom-alert-overlay');
+        overlay.style.display = 'none';
+        modalCallback = null;
+        if (alertFocusTarget) {
+            alertFocusTarget.focus();
+            alertFocusTarget = null;
+        }
+    }
+
+    window.alert = function(msg) {
+        openCustomModal({ mode: 'alert', msg: msg });
+    };
+
+
+    const STORAGE_KEY = 'tawakkulFarmData_Final_v1';
+
+    (function setToday() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        document.getElementById('date').value = yyyy + '-' + mm + '-' + dd;
+    })();
+
+    let farmData = null;
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) farmData = JSON.parse(saved);
+    } catch (e) {
+        farmData = null;
+    }
+
+    if (!farmData || !farmData.batches || Object.keys(farmData.batches).length === 0) {
+        farmData = {
+            currentBatch: 'ব্যাচ-০১',
+            batches: { 'ব্যাচ-০১': [] }
+        };
+    }
+
+    function saveData() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(farmData));
+        } catch (e) {}
+    }
+
+    const categoryNames = {
+        chick_buy: { text: 'বাচ্চা কেনা', type: 'expense', unit: 'টি' },
+        feed_buy: { text: 'ফিড কেনা', type: 'expense', unit: 'বস্তা' },
+        medicine: { text: 'ওষুধ ও ভ্যাকসিন', type: 'expense', unit: 'টাকা' },
+        other_expense: { text: 'বিদ্যুৎ বিল', type: 'expense', unit: 'টাকা' },
+        bird_sell: { text: 'মুরগি বিক্রি', type: 'income', unit: 'টি' },
+        egg_sell: { text: 'ডিম বিক্রি', type: 'income', unit: 'পিস/কেস' },
+        litter_sell: { text: 'লিটার বিক্রি', type: 'income', unit: 'বস্তা' },
+        sack_sell: { text: 'বস্তা বিক্রি', type: 'income', unit: 'টি' },
+        feed_use: { text: 'ফিড ব্যবহার', type: 'stock', unit: 'বস্তা' },
+        bird_death: { text: 'মুরগি মৃত্যু', type: 'stock', unit: 'টি' },
+        custom_expense: { text: 'অন্যান্য ব্যয়', type: 'expense', unit: 'টাকা' },
+        custom_income: { text: 'অন্যান্য আয়', type: 'income', unit: 'টাকা' },
+        custom_stock: { text: 'অন্যান্য আপডেট', type: 'stock', unit: '-' },
+
+    };
+
+    function toBengaliNumber(num) {
+        const digits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+        return String(num).replace(/\d/g, function(d) { return digits[d]; });
+    }
+
+    function toEnglishNumber(str) {
+        const bn = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+        return String(str).replace(/[০-৯]/g, function(d) {
+            return bn.indexOf(d);
+        });
+    }
+            function formatShortDate(dateStr) {
+        if (!dateStr) return '-';
+        const eng = toEnglishNumber(String(dateStr)).trim();
+        const parts = eng.split('-');
+        let d;
+        if (parts.length === 3) {
+            d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+        } else {
+            d = new Date(eng);
+        }
+        if (isNaN(d.getTime())) return dateStr;
+
+        const day = toBengaliNumber(String(d.getDate()).padStart(2, '0'));
+        const months = ['জানু', 'ফেব্রু', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে'];
+        const month = months[d.getMonth()];
+        const year = toBengaliNumber(String(d.getFullYear()).slice(-2));
+        return day + ' ' + month + ' ' + year;
+    }
+
+
+
+    function getBatchCustomName(batchKey) {
+        if (farmData.batchMeta && farmData.batchMeta[batchKey]) {
+            return farmData.batchMeta[batchKey];
+        }
+        return '';
+    }
+
+    function formatBatchTitle(name) {
+        const str = String(name).trim();
+        const eng = toEnglishNumber(str);
+        if (/^\d+$/.test(eng)) {
+            const num = parseInt(eng, 10);
+            const padded = num < 10 ? '0' + num : String(num);
+            return 'ব্যাচ-' + toBengaliNumber(padded);
+        }
+        const match = eng.match(/^ব্যাচ[-\s]*(\d+)$/);
+        if (match) {
+            const num = parseInt(match[1], 10);
+            const padded = num < 10 ? '0' + num : String(num);
+            return 'ব্যাচ-' + toBengaliNumber(padded);
+        }
+        return str;
+    }
+
+       function getSortedBatchKeys() {
+        return Object.keys(farmData.batches).sort(function(a, b) {
+            const numA = parseInt(toEnglishNumber(a).replace(/\D/g, ''), 10) || 0;
+            const numB = parseInt(toEnglishNumber(b).replace(/\D/g, ''), 10) || 0;
+            return numA - numB;
+        });
+    }
+
+    function updateBatchDisplay() {
+        const display = document.getElementById('current-batch-display');
+        const subtitle = document.getElementById('current-batch-subtitle');
+        const formatted = formatBatchTitle(farmData.currentBatch);
+        const customName = getBatchCustomName(farmData.currentBatch);
+
+        if (display) {
+            display.textContent = formatted;
+        }
+        if (subtitle) {
+            subtitle.textContent = customName;
+            subtitle.style.display = customName ? 'block' : 'none';
+        }
+
+                const printHeader = document.getElementById('print-batch-header');
+        if (printHeader) {
+            printHeader.textContent = customName ? formatted + ' (' + customName + ')' : formatted;
+        }
+        const datalist = document.getElementById('batch-options');
+        if (datalist) {
+            datalist.innerHTML = '';
+            const sortedKeys = getSortedBatchKeys();
+            sortedKeys.forEach(function(name) {
+                const opt = document.createElement('option');
+                const cName = getBatchCustomName(name);
+                opt.value = cName ? formatBatchTitle(name) + ' (' + cName + ')' : formatBatchTitle(name);
+                datalist.appendChild(opt);
+            });
+        }
+    }
+
+
+    function renderBatchSelector() {
+        const selector = document.getElementById('batch-selector');
+        if (!selector) return;
+        selector.innerHTML = '';
+        const batchKeys = Object.keys(farmData.batches);
+        
+        if (typeof farmData.currentBatch !== 'string' || !farmData.batches[farmData.currentBatch]) {
+            farmData.currentBatch = batchKeys[0];
+            saveData();
+        }
+
+        for (let i = 0; i < batchKeys.length; i++) {
+            const name = batchKeys[i];
+            const opt = document.createElement('option');
+            opt.value = name;
+            const cName = getBatchCustomName(name);
+            opt.textContent = cName ? formatBatchTitle(name) + ' - ' + cName : formatBatchTitle(name);
+            if (name === farmData.currentBatch) opt.selected = true;
+            selector.appendChild(opt);
+        }
+        updateBatchDisplay();
+    }
+
+    function searchBatch() {
+        const input = document.getElementById('batch-search');
+        if (!input) return;
+        const query = input.value.trim().toLowerCase();
+        if (!query) return;
+
+        const engQuery = toEnglishNumber(query);
+        const batchKeys = Object.keys(farmData.batches);
+
+        let found = batchKeys.find(function(name) {
+            const engName = toEnglishNumber(name).toLowerCase();
+            const cName = getBatchCustomName(name).toLowerCase();
+            const fullLabel = (formatBatchTitle(name) + ' (' + cName + ')').toLowerCase();
+            const numInName = engName.replace(/\D/g, '');
+            const numInQuery = engQuery.replace(/\D/g, '');
+            
+            return name.toLowerCase() === query || 
+                   engName.includes(engQuery) || 
+                   (cName && cName.includes(query)) ||
+                   fullLabel === query ||
+                   (numInName !== '' && numInQuery !== '' && Number(numInName) === Number(numInQuery));
+        });
+
+        if (found) {
+            farmData.currentBatch = found;
+            saveData();
+            updateBatchDisplay();
+
+            const selector = document.getElementById('batch-selector');
+            if (selector) selector.value = found;
+
+            renderDashboardAndTable();
+            input.value = '';
+        } else {
+            alert('"' + input.value + '" নামে কোনো ব্যাচ পাওয়া যায়নি!');
+        }
+    }
+    function showBatchDropdown(filterText = '') {
+        const dropdown = document.getElementById('custom-batch-dropdown');
+        if (!dropdown) return;
+        dropdown.innerHTML = '';
+
+        const sortedKeys = getSortedBatchKeys();
+        const query = toEnglishNumber(String(filterText).trim().toLowerCase());
+
+        const filteredKeys = sortedKeys.filter(name => {
+            if (!query) return true;
+            const cName = getBatchCustomName(name).toLowerCase();
+            const fullLabel = (formatBatchTitle(name) + (cName ? ' (' + cName + ')' : '')).toLowerCase();
+            return toEnglishNumber(fullLabel).includes(query);
+        });
+
+        const listToShow = filteredKeys.length > 0 ? filteredKeys : sortedKeys;
+
+        listToShow.forEach(name => {
+            const cName = getBatchCustomName(name);
+            const label = cName ? formatBatchTitle(name) + ' (' + cName + ')' : formatBatchTitle(name);
+            const item = document.createElement('div');
+            item.textContent = label;
+            item.style.cssText = 'padding:6px 12px; cursor:pointer; font-size:14.5px; border-bottom:1px solid #f1f5f9; color:#0f172a; font-weight:' + (name === farmData.currentBatch ? 'bold' : 'normal') + '; background:' + (name === farmData.currentBatch ? '#eff6ff' : '#ffffff') + ';';
+
+            item.onmouseover = () => { item.style.background = '#dbeafe'; };
+            item.onmouseout = () => { item.style.background = (name === farmData.currentBatch ? '#eff6ff' : '#ffffff'); };
+            item.onclick = () => {
+                document.getElementById('batch-search').value = label;
+                dropdown.style.display = 'none';
+            };
+            dropdown.appendChild(item);
+        });
+
+        dropdown.style.display = 'block';
+    }
+
+    function toggleBatchDropdown(e) {
+        if (e) e.stopPropagation();
+        const dropdown = document.getElementById('custom-batch-dropdown');
+        if (!dropdown) return;
+        if (dropdown.style.display === 'block') {
+            dropdown.style.display = 'none';
+        } else {
+            showBatchDropdown('');
+        }
+    }
+
+    document.addEventListener('click', function(e) {
+        const wrap = document.getElementById('batch-search-wrap');
+        const dropdown = document.getElementById('custom-batch-dropdown');
+        if (wrap && dropdown && !wrap.contains(e.target)) {
+            dropdown.style.display = 'none';
+        }
+    });
+
+    function createBatch() {
+        const input = document.getElementById('new-batch-name');
+        const customLabel = input.value.trim();
+        if (!customLabel) {
+            alert('অনুগ্রহ করে নতুন ব্যাচের নাম লিখুন!');
+            input.focus();
+            return;
+        }
+
+
+        let maxNum = 0;
+        Object.keys(farmData.batches).forEach(function(key) {
+            const eng = toEnglishNumber(key);
+            const digits = eng.replace(/\D/g, '');
+            if (digits) {
+                const n = parseInt(digits, 10);
+                if (n > maxNum) maxNum = n;
+            }
+        });
+
+        const nextNum = maxNum + 1;
+        const formatted = nextNum < 10 ? '0' + nextNum : String(nextNum);
+        const name = 'ব্যাচ-' + toBengaliNumber(formatted);
+
+        if (!farmData.batchMeta) {
+            farmData.batchMeta = {};
+        }
+        if (customLabel) {
+            farmData.batchMeta[name] = customLabel;
+        }
+
+        farmData.batches[name] = [];
+        farmData.currentBatch = name;
+        input.value = '';
+        saveData();
+        renderBatchSelector();
+        updateBatchDisplay();
+        renderDashboardAndTable();
+    }
+
+
+
+    function switchBatch() {
+        const selector = document.getElementById('batch-selector');
+        farmData.currentBatch = selector.value;
+        saveData();
+        updateBatchDisplay();
+        renderDashboardAndTable();
+    }
+        function renameCurrentBatch() {
+        const current = farmData.currentBatch;
+        const oldName = getBatchCustomName(current);
+        openCustomModal({
+            mode: 'prompt',
+            msg: formatBatchTitle(current) + '-এর নতুন নাম লিখুন:',
+            defaultValue: oldName,
+            callback: function(newName) {
+                if (!farmData.batchMeta) farmData.batchMeta = {};
+                const trimmed = newName.trim();
+                if (trimmed) {
+                    farmData.batchMeta[current] = trimmed;
+                } else {
+                    delete farmData.batchMeta[current];
+                }
+                saveData();
+                renderBatchSelector();
+                updateBatchDisplay();
+            }
+        });
+    }
+
+        // মাঝখানে বাদ পড়া সিরিয়াল (যেমন ০২, ০৪) স্বয়ংক্রিয়ভাবে পূরণ করার ফাংশন
+    (function fillMissingBatchSerials() {
+        let maxNum = 0;
+        const existingNums = new Set();
+        Object.keys(farmData.batches).forEach(function(key) {
+            const digits = toEnglishNumber(key).replace(/\D/g, '');
+            if (digits) {
+                const n = parseInt(digits, 10);
+                existingNums.add(n);
+                if (n > maxNum) maxNum = n;
+            }
+        });
+        let changed = false;
+        for (let i = 1; i <= maxNum; i++) {
+            if (!existingNums.has(i)) {
+                const padded = i < 10 ? '0' + i : String(i);
+                farmData.batches['ব্যাচ-' + toBengaliNumber(padded)] = [];
+                changed = true;
+            }
+        }
+        if (changed) saveData();
+    })();
+
+    function deleteCurrentBatch() {
+        const current = farmData.currentBatch;
+        const cName = getBatchCustomName(current);
+        const displayTitle = cName ? formatBatchTitle(current) + ' (' + cName + ')' : formatBatchTitle(current);
+
+        openCustomModal({
+            mode: 'confirm',
+            msg: 'আপনি কি নিশ্চিতভাবে "' + displayTitle + '"-এর সকল হিসাব মুছে ব্যাচটি খালি করতে চান? (ব্যাচ নম্বরটি থাকবে)',
+            callback: function() {
+                // শুধুমাত্র ব্যাচের ভেতরের সব হিসাব মুছে খালি করা হবে, ব্যাচটি থেকে যাবে
+                farmData.batches[current] = [];
+                if (farmData.batchMeta && farmData.batchMeta[current]) {
+                    delete farmData.batchMeta[current];
+                }
+
+                saveData();
+                renderBatchSelector();
+                updateBatchDisplay();
+                renderDashboardAndTable();
+            }
+        });
+    }
+
+
+
+        function autoCalc() {
+        const cat = document.getElementById('category').value;
+        const qty = parseFloat(document.getElementById('quantity').value) || 0;
+        const weight = parseFloat(document.getElementById('weight') ? document.getElementById('weight').value : 0) || 0;
+        const rate = parseFloat(document.getElementById('rate').value) || 0;
+        const amountInput = document.getElementById('amount');
+
+        if (rate > 0) {
+            amountInput.disabled = false;
+            amountInput.readOnly = false;
+            amountInput.style.backgroundColor = '#fff';
+            if (cat === 'bird_sell') {
+                if (weight > 0) {
+                    amountInput.value = Math.round(weight * rate);
+                }
+            } else if (qty > 0) {
+                amountInput.value = Math.round(qty * rate);
+            }
+        } else {
+            amountInput.value = '';
+            amountInput.disabled = true;
+            amountInput.style.backgroundColor = '#e9ecef';
+        }
+    }
+
+
+
+    function updatePlaceholders() {
+        const cat = document.getElementById('category').value;
+        const qtyInput = document.getElementById('quantity');
+        const amountInput = document.getElementById('amount');
+        const rateInput = document.getElementById('rate');
+        const qtyLabel = document.getElementById('qty-label');
+            const customBox = document.getElementById('custom-cat-box');
+      if (customBox) {
+          customBox.style.display = (cat === 'custom_expense' || cat === 'custom_income' || cat === 'custom_stock') ? 'block' : 'none';
+      }
+        const weightBox = document.getElementById('weight-box');
+        if (weightBox) {
+            weightBox.style.display = (cat === 'bird_sell') ? 'block' : 'none';
+            if (cat !== 'bird_sell' && document.getElementById('weight')) {
+                document.getElementById('weight').value = '';
+            }
+        }
+
+                const isFeed = (cat === 'feed_buy' || cat === 'feed_use');
+        const feedTypeBox = document.getElementById('feed-type-box');
+        const feedBagSizeBox = document.getElementById('feed-bag-size-box');
+        const feedKgBox = document.getElementById('feed-kg-box');
+        if (feedTypeBox) feedTypeBox.style.display = isFeed ? 'block' : 'none';
+        if (feedBagSizeBox) feedBagSizeBox.style.display = (cat === 'feed_buy') ? 'block' : 'none';
+        if (feedKgBox) {
+            feedKgBox.style.display = (cat === 'feed_use') ? 'block' : 'none';
+            if (cat !== 'feed_use' && document.getElementById('feed-kg')) {
+                document.getElementById('feed-kg').value = '';
+            }
+        }
+
+
+         if (cat === 'feed_use' || cat === 'bird_death' || cat === 'custom_stock') {
+            amountInput.value = '';
+            rateInput.value = '';
+            amountInput.disabled = true;
+            rateInput.disabled = true;
+            amountInput.style.backgroundColor = '#e9ecef';
+            rateInput.style.backgroundColor = '#e9ecef';
+        } else {
+            rateInput.disabled = false;
+            rateInput.readOnly = false;
+            rateInput.style.backgroundColor = '#fff';
+            autoCalc();
+        }
+
+
+                if (cat === 'chick_buy' || cat === 'bird_sell' || cat === 'bird_death') {
+            qtyLabel.textContent = 'মুরগির সংখ্যা';
+            qtyInput.placeholder = '0';
+        } else if (cat === 'feed_buy' || cat === 'feed_use') {
+            qtyLabel.textContent = 'ফিডের পরিমাণ';
+            qtyInput.placeholder = '0';
+        } else {
+            qtyLabel.textContent = 'পরিমাণ';
+            qtyInput.placeholder = '0';
+        }
+ const unitBadge = document.getElementById('qty-unit-badge');
+        if (unitBadge) {
+            const info = categoryNames[cat];
+            unitBadge.textContent = (info && info.unit && info.unit !== '-') ? info.unit : '';
+        }
+    }
+
+        let editingId = null;
+
+    function editEntry(id) {
+        const current = farmData.currentBatch;
+        const records = farmData.batches[current] || [];
+        const item = records.find(function(r) { return r.id === id; });
+        if (!item) return;
+
+        document.getElementById('date').value = item.date;
+        document.getElementById('category').value = item.category;
+        updatePlaceholders();
+
+        document.getElementById('quantity').value = item.quantity;
+        if (document.getElementById('weight')) {
+            document.getElementById('weight').value = item.weight || '';
+        }
+                if (document.getElementById('feed-type')) {
+            document.getElementById('feed-type').value = item.feedType || '';
+            document.getElementById('feed-type').style.color = item.feedType ? '#1e293b' : '#64748b';
+        }
+        if (document.getElementById('feed-bag-size')) {
+            document.getElementById('feed-bag-size').value = item.bagSize || '';
+            document.getElementById('feed-bag-size').style.color = item.bagSize ? '#1e293b' : '#64748b';
+        }
+
+
+        if (document.getElementById('feed-kg')) {
+            document.getElementById('feed-kg').value = item.feedKg || '';
+        }
+
+        document.getElementById('rate').value = item.rate || 0;
+        document.getElementById('amount').value = item.amount;
+        document.getElementById('description').value = item.description;
+
+        editingId = id;
+        const saveBtn = document.getElementById('save-btn');
+        saveBtn.textContent = 'আপডেট করুন';
+        saveBtn.style.background = '#e67e22';
+        
+        document.querySelector('.form-section').scrollIntoView({ behavior: 'smooth' });
+    }
+   function addEntry() {
+        const dateVal = document.getElementById('date').value;
+        const catVal = document.getElementById('category').value;
+        if (!catVal) {
+            alert('অনুগ্রহ করে কাজের ধরন (ক্যাটাগরি) নির্বাচন করুন!');
+            document.getElementById('category').focus();
+            return;
+        }
+        const qtyVal = parseFloat(document.getElementById('quantity').value) || 0;
+     const weightVal = (catVal === 'bird_sell' && document.getElementById('weight')) ? (parseFloat(document.getElementById('weight').value) || 0) : 0;
+     const isFeedCat = (catVal === 'feed_buy' || catVal === 'feed_use');
+     const feedTypeVal = (isFeedCat && document.getElementById('feed-type')) ? document.getElementById('feed-type').value : '';
+     const feedKgVal = (isFeedCat && document.getElementById('feed-kg')) ? (parseFloat(document.getElementById('feed-kg').value) || 0) : 0;
+     const bagSizeVal = (catVal === 'feed_buy' && document.getElementById('feed-bag-size')) ? (parseFloat(document.getElementById('feed-bag-size').value) || 50) : 50;
+        if (isFeedCat && !feedTypeVal) {
+            alert('অনুগ্রহ করে ফিডের ধরন নির্বাচন করুন!');
+            document.getElementById('feed-type').focus();
+            return;
+        }
+        if (catVal === 'feed_buy' && !document.getElementById('feed-bag-size').value) {
+            alert('অনুগ্রহ করে প্রতি বস্তার ওজন নির্বাচন করুন!');
+            document.getElementById('feed-bag-size').focus();
+            return;
+        }
+
+        const rateVal = parseFloat(document.getElementById('rate').value) || 0;
+        const amtVal = parseFloat(document.getElementById('amount').value) || 0;
+        let descVal = document.getElementById('description').value.trim();
+        let customCatVal = '';
+
+	if (catVal === 'custom_expense' || catVal === 'custom_income' || catVal === 'custom_stock') {
+            customCatVal = document.getElementById('custom-category-name').value.trim();
+            if (!customCatVal) {
+                alert('অনুগ্রহ করে ক্যাটাগরির নামটি লিখুন!');
+                return;
+            }
+        }
+
+        const current = farmData.currentBatch;
+        if (!Array.isArray(farmData.batches[current])) {
+            farmData.batches[current] = [];
+        } // <--- এই ব্র্যাকেটটি এখানে বন্ধ করতে হবে
+
+        // ফান্ডে পর্যাপ্ত নগদ ক্যাশ না থাকলে ব্যয় (Expense) এন্ট্রি বন্ধ রাখা
+        const entryInfo = categoryNames[catVal] || { type: 'expense' };
+        if (entryInfo.type === 'expense') {
+            ensurePartnerData();
+            const curRecords = farmData.batches[current] || [];
+            const curPartnerTx = farmData.partnerTx[current] || [];
+
+            let fInc = 0, fExp = 0;
+            curRecords.forEach(item => {
+                if (editingId !== null && item.id === editingId) return;
+                const inf = categoryNames[item.category] || { type: 'expense' };
+                if (inf.type === 'income') fInc += Number(item.amount) || 0;
+                if (inf.type === 'expense') fExp += Number(item.amount) || 0;
+            });
+
+            let pDep = 0, pWit = 0;
+            curPartnerTx.forEach(tx => {
+                if (tx.type === 'deposit') pDep += Number(tx.amount) || 0;
+                else pWit += Number(tx.amount) || 0;
+            });
+
+            const availableCash = (pDep + fInc) - (fExp + pWit);
+            if (amtVal > availableCash) {
+                alert('⚠️ ফান্ডে পর্যাপ্ত টাকা জমা নেই! খরচ করার আগে পার্টনারদের ফান্ডে টাকা জমা দিন।\n\nবর্তমান হাতে নগদ ক্যাশ: ' + toBengaliNumber(Math.max(0, Math.round(availableCash)).toLocaleString()) + ' ৳');
+                return;
+            }
+        }
+
+        if (editingId !== null) {
+            const index = farmData.batches[current].findIndex(function(item) {
+                return item.id === editingId;
+            });
+            if (index !== -1) {
+                farmData.batches[current][index] = {
+                    id: editingId,
+                    date: dateVal,
+                    category: catVal,
+                    quantity: qtyVal,
+                    weight: weightVal,
+                 feedType: feedTypeVal,
+                 feedKg: feedKgVal,
+                    bagSize: bagSizeVal,
+                    rate: rateVal,
+                    amount: amtVal,
+                    description: descVal,
+                    customCategory: customCatVal
+                };
+            }
+            editingId = null;
+            const saveBtn = document.getElementById('save-btn');
+            saveBtn.textContent = 'হিসাব সেভ করুন';
+            saveBtn.style.background = '#1e3799';
+        } else {
+            farmData.batches[current].push({
+                id: Date.now() + Math.floor(Math.random() * 10000),
+                date: dateVal,
+                category: catVal,
+                quantity: qtyVal,
+     		weight: weightVal,
+                feedType: feedTypeVal,
+                feedKg: feedKgVal,
+                    bagSize: bagSizeVal,
+
+                rate: rateVal,
+                amount: amtVal,
+                description: descVal,
+                customCategory: customCatVal
+            });
+        }
+
+        saveData();
+        renderDashboardAndTable();
+
+        document.getElementById('category').value = '';
+        document.getElementById('quantity').value = '';
+     if (document.getElementById('weight')) document.getElementById('weight').value = '';
+     if (document.getElementById('feed-kg')) document.getElementById('feed-kg').value = '';
+        if (document.getElementById('feed-type')) {
+            document.getElementById('feed-type').value = '';
+            document.getElementById('feed-type').style.color = '#64748b';
+        }
+        if (document.getElementById('feed-bag-size')) {
+            document.getElementById('feed-bag-size').value = '';
+            document.getElementById('feed-bag-size').style.color = '#64748b';
+        }
+
+        document.getElementById('rate').value = '';
+        document.getElementById('amount').value = '';
+        document.getElementById('description').value = '';
+
+        if (document.getElementById('custom-category-name')) {
+            document.getElementById('custom-category-name').value = '';
+        }
+        updatePlaceholders();
+    }
+
+
+       function deleteEntry(id) {
+        openCustomModal({
+            mode: 'confirm',
+            msg: 'এই এন্ট্রিটি মুছে ফেলতে চান?',
+            callback: function() {
+                const current = farmData.currentBatch;
+                farmData.batches[current] = farmData.batches[current].filter(function(item) {
+                    return item.id !== id;
+                });
+                saveData();
+                renderDashboardAndTable();
+            }
+        });
+    }
+
+
+        function renderDashboardAndTable() {
+        const tbody = document.getElementById('transaction-list');
+        if (tbody) tbody.innerHTML = '';
+
+        let totalIncome = 0, totalExpense = 0;
+        let totalBirdsBought = 0, totalBirdsSold = 0, totalBirdsDead = 0;
+        let feedStockKg = { pre_starter: 0, starter: 0, grower: 0 };
+        let feedBagWeight = { pre_starter: 50, starter: 50, grower: 50 };
+        const feedTypeLabels = { pre_starter: 'প্রি-স্টার্টার', starter: 'স্টার্টার', grower: 'গ্রোয়ার' };
+
+        const current = farmData.currentBatch;
+        const records = farmData.batches[current] || [];
+
+        for (let i = 0; i < records.length; i++) {
+            const item = records[i];
+            const info = categoryNames[item.category] || { text: 'অন্যান্য', type: 'expense', unit: '-' };
+            
+            if (info.type === 'income') totalIncome += Number(item.amount) || 0;
+            if (info.type === 'expense') totalExpense += Number(item.amount) || 0;
+
+            if (item.category === 'chick_buy') totalBirdsBought += Number(item.quantity) || 0;
+            if (item.category === 'bird_sell') totalBirdsSold += Number(item.quantity) || 0;
+            if (item.category === 'bird_death') totalBirdsDead += Number(item.quantity) || 0;
+
+            if (item.category === 'feed_buy') {
+                const bags = Number(item.quantity) || 0;
+                const bSize = Number(item.bagSize) || 50;
+                const fType = item.feedType || 'pre_starter';
+                feedBagWeight[fType] = bSize;
+                feedStockKg[fType] = (feedStockKg[fType] || 0) + (bags * bSize);
+            }
+            if (item.category === 'feed_use') {
+                const bags = Number(item.quantity) || 0;
+                const kgs = Number(item.feedKg) || 0;
+                const fType = item.feedType || 'pre_starter';
+                const bSize = feedBagWeight[fType] || 50;
+                feedStockKg[fType] = (feedStockKg[fType] || 0) - ((bags * bSize) + kgs);
+            }
+
+            if (tbody) {
+                const tr = document.createElement('tr');
+                const badgeClass = info.type === 'income' ? 'badge-in' : (info.type === 'expense' ? 'badge-out' : 'badge-stock');
+                let displayCatName = item.customCategory ? item.customCategory : info.text;
+                if ((item.category === 'feed_buy' || item.category === 'feed_use') && item.feedType) {
+                    displayCatName += ' (' + (feedTypeLabels[item.feedType] || '') + ')';
+                }
+
+                let qtyText = item.quantity > 0 ? toBengaliNumber(item.quantity) + ' ' + info.unit : '-';
+                if (item.category === 'bird_sell' && item.weight > 0) {
+                    qtyText += ' (' + toBengaliNumber(item.weight) + ' কেজি)';
+                }
+                if (item.category === 'feed_buy' && item.bagSize) {
+                    qtyText += ' (' + toBengaliNumber(item.bagSize) + ' কেজি/বস্তা)';
+                }
+                if (item.category === 'feed_use' && item.feedKg > 0) {
+                    qtyText = item.quantity > 0
+                        ? toBengaliNumber(item.quantity) + ' বস্তা ' + toBengaliNumber(item.feedKg) + ' কেজি'
+                        : toBengaliNumber(item.feedKg) + ' কেজি';
+                }
+
+                const rateText = item.rate && item.rate > 0 ? toBengaliNumber(Number(item.rate).toLocaleString()) + ' ৳' : '-';
+                const amtText = item.amount > 0 ? toBengaliNumber(Number(item.amount).toLocaleString()) + ' ৳' : '-';
+               
+	        const serial = toBengaliNumber(i + 1);
+                tr.innerHTML = 
+                    '<td><strong>' + serial + '</strong></td>' +
+                    '<td style="white-space:nowrap;">' + formatShortDate(item.date) + '</td>' +
+                    '<td><span class="' + badgeClass + '">' + displayCatName + '</span></td>' +
+                    '<td>' + (item.description || '-') + '</td>' +
+                                        '<td>' + qtyText + '</td>' +
+                    '<td>' + rateText + '</td>' +
+                    '<td class="' + badgeClass + '">' + amtText + '</td>' +
+                    '<td class="no-print" style="white-space:nowrap;">' +
+                        '<button type="button" class="btn btn-edit" onclick="editEntry(' + item.id + ')">Edit</button>' +
+                        '<button type="button" class="btn btn-delete" onclick="deleteEntry(' + item.id + ')">Delete</button>' +
+                    '</td>';
+
+                
+                tbody.appendChild(tr);
+            }
+        }
+
+        const netBalance = totalIncome - totalExpense;
+        const liveBirds = totalBirdsBought - (totalBirdsSold + totalBirdsDead);
+
+        const setEl = (id, text) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text;
+        };
+
+        setEl('total-income', '৳ ' + toBengaliNumber(totalIncome.toLocaleString()));
+        setEl('total-expense', '৳ ' + toBengaliNumber(totalExpense.toLocaleString()));
+        
+                        const balanceEl = document.getElementById('net-balance');
+        const balanceBox = document.getElementById('balance-box');
+        if (balanceEl) balanceEl.textContent = '৳ ' + toBengaliNumber(netBalance.toLocaleString());
+
+        if (balanceBox) {
+            const headerEl = balanceBox.querySelector('h4');
+            if (netBalance >= 0) {
+                balanceBox.style.borderTop = '4px solid #15803d';
+                if (headerEl) {
+                    headerEl.style.setProperty('background', '#15803d', 'important');
+                    headerEl.style.setProperty('color', '#ffffff', 'important');
+                    headerEl.style.borderRadius = '5px';
+                    headerEl.style.padding = '4px 6px';
+                    headerEl.style.borderBottom = '2.5px solid #064e3b';
+                }
+            } else {
+                balanceBox.style.borderTop = '4px solid #be123c';
+                if (headerEl) {
+                    headerEl.style.setProperty('background', '#be123c', 'important');
+                    headerEl.style.setProperty('color', '#ffffff', 'important');
+                    headerEl.style.borderRadius = '5px';
+                    headerEl.style.padding = '4px 6px';
+                    headerEl.style.borderBottom = '2.5px solid #881337';
+                }
+            }
+        }
+
+        setEl('live-birds', toBengaliNumber(liveBirds) + ' টি');
+        setEl('dead-count', toBengaliNumber(totalBirdsDead));
+
+        const formatKgToBag = (totalKg, bSize) => {
+            const rounded = Math.round(totalKg);
+            const b = Math.trunc(rounded / bSize);
+            const k = Math.abs(rounded % bSize);
+            if (b !== 0 && k > 0) return toBengaliNumber(b) + ' বস্তা ' + toBengaliNumber(k) + ' কেজি';
+            if (b === 0 && k > 0) return (rounded < 0 ? '-' : '') + toBengaliNumber(k) + ' কেজি';
+            return toBengaliNumber(b) + ' বস্তা';
+        };
+        let sumWholeBags = 0;
+        let sumLooseKg = 0;
+        ['pre_starter', 'starter', 'grower'].forEach((key) => {
+            const kg = Math.round(feedStockKg[key] || 0);
+            const bSize = feedBagWeight[key] || 50;
+            sumWholeBags += Math.trunc(kg / bSize);
+            sumLooseKg += (kg % bSize);
+        });
+
+        let totalFeedText = '';
+        if (sumWholeBags !== 0 && sumLooseKg !== 0) {
+            totalFeedText = toBengaliNumber(sumWholeBags) + ' বস্তা ' + toBengaliNumber(Math.abs(sumLooseKg)) + ' কেজি';
+        } else if (sumWholeBags === 0 && sumLooseKg !== 0) {
+            totalFeedText = toBengaliNumber(sumLooseKg) + ' কেজি';
+        } else {
+            totalFeedText = toBengaliNumber(sumWholeBags) + ' বস্তা';
+        }
+        setEl('total-feed-count', totalFeedText);
+
+
+                const feedEl = document.getElementById('feed-stock');
+        if (feedEl) {
+            const romanNums = ['i.', 'ii.', 'iii.'];
+            let breakdown = [];
+            ['pre_starter', 'starter', 'grower'].forEach((key, idx) => {
+                if (feedStockKg[key] !== 0) {
+                    breakdown.push(romanNums[idx] + ' ' + feedTypeLabels[key] + ': ' + formatKgToBag(feedStockKg[key], feedBagWeight[key]));
+                }
+            });
+                if (breakdown.length > 0) {
+                feedEl.innerHTML = '<div style="display:block; width:100%; text-align:left; font-size:17.5px; line-height:1.55; font-weight:600;">' + breakdown.join('<br>') + '</div>';
+
+            }
+		else {
+                feedEl.textContent = '০ বস্তা';
+            }
+        }
+
+    }
+
+    function exportToCSV() {
+        const current = farmData.currentBatch;
+        const records = farmData.batches[current] || [];
+        if (records.length === 0) {
+            alert('ডাউনলোড করার মতো কোনো তথ্য নেই!');
+            return;
+        }
+
+        const cName = getBatchCustomName(current);
+        const batchTitle = cName ? formatBatchTitle(current) + ' (' + cName + ')' : formatBatchTitle(current);
+        const feedTypeLabels = { pre_starter: 'প্রি-স্টার্টার', starter: 'স্টার্টার', grower: 'গ্রোয়ার' };
+
+        const totalIncomeText = document.getElementById('total-income').textContent;
+        const totalExpenseText = document.getElementById('total-expense').textContent;
+        const netBalanceText = document.getElementById('net-balance').textContent;
+        const liveBirdsText = document.getElementById('live-birds').textContent;
+        const deadCountText = document.getElementById('dead-count').textContent;
+        const feedStockText = document.getElementById('feed-stock').innerText.replace(/\n/g, ' | ');
+
+        let rowsHtml = '';
+        records.forEach(function(item, index) {
+            const catObj = categoryNames[item.category] || { text: item.category, unit: '' };
+            let catDisplay = item.customCategory ? item.customCategory : catObj.text;
+            if ((item.category === 'feed_buy' || item.category === 'feed_use') && item.feedType) {
+                catDisplay += ' (' + (feedTypeLabels[item.feedType] || '') + ')';
+            }
+
+            let qtyDisplay = item.quantity > 0 ? item.quantity + (catObj.unit && catObj.unit !== '-' ? ' ' + catObj.unit : '') : '-';
+            if (item.category === 'bird_sell' && item.weight > 0) {
+                qtyDisplay += ' (' + item.weight + ' কেজি)';
+            }
+            if (item.category === 'feed_buy' && item.bagSize) {
+                qtyDisplay += ' (' + item.bagSize + ' কেজি/বস্তা)';
+            }
+            if (item.category === 'feed_use' && item.feedKg > 0) {
+                qtyDisplay = item.quantity > 0
+                    ? item.quantity + ' বস্তা ' + item.feedKg + ' কেজি'
+                    : item.feedKg + ' কেজি';
+            }
+
+            const rateDisplay = item.rate > 0 ? item.rate : '-';
+            const amountDisplay = item.amount > 0 ? item.amount : '-';
+
+            rowsHtml += `
+                <tr>
+                    <td style="text-align:center;">${index + 1}</td>
+                    <td style="text-align:center; mso-number-format:'\\@';">${formatShortDate(item.date)}</td>
+                    <td>${catDisplay}</td>
+                    <td>${item.description || '-'}</td>
+                    <td style="text-align:center;">${qtyDisplay}</td>
+                    <td style="text-align:right;">${rateDisplay}</td>
+                    <td style="text-align:right; font-weight:bold;">${amountDisplay}</td>
+                </tr>
+            `;
+        });
+
+
+
+    const excelTemplate = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://w3.org">
+        <head>
+            <meta charset="UTF-8">
+            <!--[if gte mso 9]>
+            <xml>
+                <x:ExcelWorkbook>
+                    <x:ExcelWorksheets>
+                        <x:ExcelWorksheet>
+                            <x:Name>${formatBatchTitle(current)}</x:Name>
+                            <x:WorksheetOptions>
+                                <x:Print>
+                                    <x:ValidPrinterInfo/>
+                                    <x:PaperSizeIndex>9</x:PaperSizeIndex>
+                                    <x:HorizontalResolution>600</x:HorizontalResolution>
+                                    <x:VerticalResolution>600</x:VerticalResolution>
+                                </x:Print>
+                                <x:PageBreakZoom>100</x:PageBreakZoom>
+                                <x:Selected/>
+                                <x:ProtectContents>False</x:ProtectContents>
+                                <x:ProtectObjects>False</x:ProtectObjects>
+                                <x:ProtectScenarios>False</x:ProtectScenarios>
+                            </x:WorksheetOptions>
+                        </x:ExcelWorksheet>
+                    </x:ExcelWorksheets>
+                </x:ExcelWorkbook>
+            </xml>
+            <![endif]-->
+            <style>
+                @page {
+                    size: A4 portrait;
+                    margin: 0.5in 0.5in 0.65in 0.5in;
+                    mso-footer-data: "&R&8Developed by &B Mahbub Alam Bubul";
+                }
+
+                                body, table, th, td { font-family: 'Arial', 'Nikosh', 'SutonnyMJ', 'SolaimanLipi', sans-serif; }
+                table { border-collapse: collapse; width: 100%; }
+                th, td { border: 1px solid #000000; padding: 6px 8px; font-size: 11pt; vertical-align: middle; }
+                .title-cell { font-size: 16pt; font-weight: bold; text-align: center; border: none; padding: 6px; }
+                .sub-cell { font-size: 11pt; font-weight: bold; text-align: center; border: none; padding-bottom: 10px; }
+                .summary-box { text-align: center; font-weight: bold; background-color: #f2f2f2; }
+                .table-header th { background-color: #e6e6e6; font-weight: bold; text-align: center; }
+               /* পার্টনার সেকশনের ফন্ট (English: Arial, Bangla: Nikosh) ও সাইজ */
+        #partner-section,
+        #partner-section * {
+            font-family: 'Arial', 'Nikosh', 'SolaimanLipi', 'Kalpurush', sans-serif !important;
+        }
+        #partner-section h3 {
+            font-size: 16pt !important;
+        }
+        #partner-section label,
+        #partner-section input,
+        #partner-section select,
+        #partner-section option,
+        #partner-section button,
+        #partner-section span,
+        #partner-section th,
+        #partner-section td,
+        #partner-section summary {
+            font-size: 14pt !important;
+        }
+    
+
+           </style>
+        </head>
+        <body>
+            <table>
+                <col width="50">
+                <col width="110">
+                <col width="160">
+                <col width="180">
+                <col width="100">
+                <col width="90">
+                <col width="110">
+
+                <tr><td colspan="7" class="title-cell">Tawakkul Agro Farm</td></tr>
+                <tr><td colspan="7" class="sub-cell">${batchTitle}</td></tr>
+
+                <tr>
+                    <td colspan="2" class="summary-box">মোট আয়<br>${totalIncomeText}</td>
+                    <td class="summary-box">মোট ব্যয়<br>${totalExpenseText}</td>
+                    <td class="summary-box">নিট লাভ / ক্ষতি<br>${netBalanceText}</td>
+                    <td colspan="2" class="summary-box">জীবিত মুরগি (মৃত্যু: ${deadCountText})<br>${liveBirdsText}</td>
+                    <td class="summary-box">খাবার মজুদ<br>${feedStockText}</td>
+                </tr>
+                <tr><td colspan="7" style="border:none; height:10px;"></td></tr>
+
+                <tr class="table-header">
+                    <th>নং</th>
+                    <th>তারিখ</th>
+                    <th>ক্যাটাগরি</th>
+                    <th>বিবরণ</th>
+                    <th>পরিমাণ</th>
+                    <th>দর (৳)</th>
+                    <th>টাকা (৳)</th>
+                </tr>
+                ${rowsHtml}
+            </table>
+        </body>
+        </html>
+    `;
+
+    const blob = new Blob(['\ufeff' + excelTemplate], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'Tawakkul_Agro_' + formatBatchTitle(current) + '.xls';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+}
+
+
+renderBatchSelector();
+updatePlaceholders();
+renderDashboardAndTable();
+    // বাংলা ক্যালেন্ডার কন্ট্রোলার
+    let bnCalCurrent = new Date();
+    const bnFullMonths = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+
+    function syncBnDateDisplay() {
+        const val = document.getElementById('date').value;
+        const textEl = document.getElementById('bn-date-text');
+        if (textEl && val) {
+            textEl.textContent = formatShortDate(val);
+            const parts = val.split('-');
+            if (parts.length === 3) {
+                bnCalCurrent = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+            }
+        }
+    }
+
+    (function hookDateInput() {
+        const dateInput = document.getElementById('date');
+        if (!dateInput) return;
+        const descriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+        Object.defineProperty(dateInput, 'value', {
+            get: function() { return descriptor.get.call(this); },
+            set: function(val) {
+                descriptor.set.call(this, val);
+                syncBnDateDisplay();
+            }
+        });
+        syncBnDateDisplay();
+    })();
+
+    function toggleBnCalendar() {
+        const popup = document.getElementById('bn-calendar-popup');
+        if (popup.style.display === 'none') {
+            renderBnCalendar();
+            popup.style.display = 'block';
+        } else {
+            popup.style.display = 'none';
+        }
+    }
+
+    function changeBnMonth(step) {
+        bnCalCurrent.setMonth(bnCalCurrent.getMonth() + step);
+        renderBnCalendar();
+    }
+
+    function setBnToday() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        document.getElementById('date').value = yyyy + '-' + mm + '-' + dd;
+        document.getElementById('bn-calendar-popup').style.display = 'none';
+    }
+
+    function renderBnCalendar() {
+        const year = bnCalCurrent.getFullYear();
+        const month = bnCalCurrent.getMonth();
+        document.getElementById('bn-cal-month-year').textContent = bnFullMonths[month] + ' ' + toBengaliNumber(year);
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const selectedVal = document.getElementById('date').value;
+
+        const daysGrid = document.getElementById('bn-cal-days');
+        daysGrid.innerHTML = '';
+
+        for (let i = 0; i < firstDay; i++) {
+            daysGrid.innerHTML += '<div></div>';
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+            const mm = String(month + 1).padStart(2, '0');
+            const dd = String(day).padStart(2, '0');
+            const fullDateStr = year + '-' + mm + '-' + dd;
+            const isSelected = (fullDateStr === selectedVal);
+
+            const cell = document.createElement('div');
+            cell.textContent = toBengaliNumber(day);
+            cell.style.padding = '6px 0';
+            cell.style.borderRadius = '5px';
+            cell.style.cursor = 'pointer';
+            cell.style.fontWeight = isSelected ? 'bold' : 'normal';
+            cell.style.background = isSelected ? '#1e3799' : 'transparent';
+            cell.style.color = isSelected ? '#fff' : '#1e293b';
+
+            cell.onmouseover = function() { if (!isSelected) this.style.background = '#e2e8f0'; };
+            cell.onmouseout = function() { if (!isSelected) this.style.background = 'transparent'; };
+            cell.onclick = function() {
+                document.getElementById('date').value = fullDateStr;
+                document.getElementById('bn-calendar-popup').style.display = 'none';
+            };
+            daysGrid.appendChild(cell);
+        }
+    }
+
+    document.addEventListener('click', function(e) {
+        const popup = document.getElementById('bn-calendar-popup');
+        const display = document.getElementById('bn-date-display');
+        if (popup && display && !popup.contains(e.target) && !display.contains(e.target)) {
+            popup.style.display = 'none';
+        }
+    });
+    (function loadHtml2Canvas() {
+        const s = document.createElement('script');
+        s.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+        document.head.appendChild(s);
+    })();
+
+         function securePrint() {
+        const container = document.querySelector('.container');
+        const clone = container.cloneNode(true);
+
+        // প্রিন্টে অপ্রয়োজনীয় বাটন ও স্ট্যাটাস বার বাদ দেওয়া
+        clone.querySelectorAll('.no-print, .dev-footer, #storage-status-bar').forEach(el => el.remove());
+
+
+                const includeDetailList = document.getElementById('include-partner-print')?.checked;
+        const pSec = clone.querySelector('#partner-section');
+        if (pSec) {
+            pSec.setAttribute('open', 'true');
+            pSec.style.background = '#ffffff';
+            pSec.style.border = '1.2pt solid #000000';
+            pSec.style.marginTop = '12px';
+            pSec.style.padding = '8px';
+            pSec.style.width = '100%';
+            pSec.style.pageBreakInside = 'auto';
+
+            const pTitle = pSec.querySelector('h3');
+            if (pTitle) pTitle.style.setProperty('font-size', '15pt', 'important');
+
+
+            pSec.querySelectorAll('#partner-summary-table th, #partner-summary-table td').forEach(cell => {
+                cell.style.setProperty('font-size', '9.5pt', 'important');
+                cell.style.setProperty('padding', '4px 4px', 'important');
+                cell.style.setProperty('white-space', 'normal', 'important');
+                cell.style.setProperty('height', 'auto', 'important');
+            });
+
+            const detailWrapper = pSec.querySelector('#partner-detail-wrapper');
+            if (!includeDetailList) {
+                if (detailWrapper) detailWrapper.remove();
+            } else {
+                const detailBox = pSec.querySelector('#partner-detail-box');
+                if (detailBox) detailBox.setAttribute('open', 'true');
+
+                const detailSummary = pSec.querySelector('#partner-detail-box summary');
+                if (detailSummary) {
+                    detailSummary.style.setProperty('font-size', '15pt', 'important');
+                    detailSummary.style.setProperty('margin-top', '10px', 'important');
+                    detailSummary.style.setProperty('margin-bottom', '6px', 'important');
+                    detailSummary.style.setProperty('color', '#000000', 'important');
+                }
+
+                // প্রিন্টে বিস্তারিত তালিকা থেকে অ্যাকশন কলাম (এডিট/মুছুন) সম্পূর্ণ বাদ দেওয়া
+                pSec.querySelectorAll('#partner-detail-table tr').forEach(row => {
+                    if (row.cells.length > 6) row.deleteCell(6);
+                });
+
+                pSec.querySelectorAll('#partner-detail-table th').forEach(th => {
+                    th.style.setProperty('font-size', '14pt', 'important');
+                    th.style.setProperty('text-align', 'center', 'important');
+                    th.style.setProperty('white-space', 'nowrap', 'important');
+                    th.style.setProperty('padding', '5px 4px', 'important');
+                    th.style.setProperty('height', 'auto', 'important');
+                });
+
+                pSec.querySelectorAll('#partner-detail-table td').forEach(td => {
+                    td.style.setProperty('font-size', '14pt', 'important');
+                    td.style.setProperty('white-space', 'nowrap', 'important');
+                    td.style.setProperty('padding', '4px 6px', 'important');
+                    td.style.setProperty('height', 'auto', 'important');
+                    if (td.cellIndex === 0) {
+                        td.style.setProperty('text-align', 'center', 'important');
+                    } else {
+                        td.style.setProperty('text-align', 'left', 'important');
+                    }
+                });
+            }
+
+            clone.appendChild(pSec);
+        }
+
+
+        const cashBadgePrint = clone.querySelector('#cash-in-hand-badge');
+        if (cashBadgePrint) {
+            cashBadgePrint.style.background = '#f0f0f0';
+            cashBadgePrint.style.color = '#000000';
+            cashBadgePrint.style.border = '1pt solid #000000';
+            cashBadgePrint.style.setProperty('font-size', '10.5pt', 'important');
+            cashBadgePrint.style.setProperty('padding', '3px 8px', 'important');
+        }
+        const totalDepPrint = clone.querySelector('#total-deposit-badge');
+        if (totalDepPrint) {
+            totalDepPrint.style.background = '#f0f0f0';
+            totalDepPrint.style.color = '#000000';
+            totalDepPrint.style.border = '1pt solid #000000';
+            totalDepPrint.style.setProperty('font-size', '10.5pt', 'important');
+            totalDepPrint.style.setProperty('padding', '3px 8px', 'important');
+        }
+
+
+        const printFeedDiv = clone.querySelector('#feed-stock div');
+        if (printFeedDiv) {
+            printFeedDiv.style.fontSize = '10.5pt';
+            printFeedDiv.style.lineHeight = '1.25';
+            printFeedDiv.style.whiteSpace = 'nowrap';
+        }
+        const printBalanceHeader = clone.querySelector('#balance-box h4');
+        if (printBalanceHeader) {
+            printBalanceHeader.style.removeProperty('background');
+            printBalanceHeader.style.removeProperty('color');
+            printBalanceHeader.style.borderRadius = '0';
+            printBalanceHeader.style.padding = '';
+            printBalanceHeader.style.borderBottom = '';
+        }
+
+        const oldFrame = document.getElementById('secure-print-frame');
+        if (oldFrame) oldFrame.remove();
+
+        const iframe = document.createElement('iframe');
+        iframe.id = 'secure-print-frame';
+        iframe.style.position = 'fixed';
+        iframe.style.right = '0';
+        iframe.style.bottom = '0';
+        iframe.style.width = '0';
+        iframe.style.height = '0';
+        iframe.style.border = '0';
+        document.body.appendChild(iframe);
+
+        const doc = iframe.contentWindow.document;
+        doc.open();
+        doc.write(`
+            <!DOCTYPE html>
+            <html lang="bn">
+                       <head>
+                <meta charset="UTF-8">
+                <title>Tawakkul Agro Farm - Official Report</title>
+	 <style>
+                    @page {
+                        size: A4 portrait;
+                        margin: 12mm 12mm 16mm 12mm;
+                    }
+                    * {
+                        box-sizing: border-box;
+                        font-family: 'Arial', 'Nikosh', 'SolaimanLipi', sans-serif !important;
+                        -webkit-print-color-adjust: exact !important;
+                        print-color-adjust: exact !important;
+                    }
+                    html, body {
+                        margin: 0;
+                        padding: 0;
+                        width: 100%;
+                        background: #ffffff !important;
+                        color: #000000 !important;
+                        font-family: 'Arial', 'Nikosh', 'SolaimanLipi', sans-serif !important;
+                    }
+
+                    .container {
+                        width: 100% !important;
+                        max-width: 100% !important;
+                        margin: 0 !important;
+                        padding: 0 !important;
+                        background: #ffffff !important;
+                        border: none !important;
+                        box-shadow: none !important;
+                    }
+                    .farm-header {
+                        text-align: center;
+                        margin: 0 0 8px 0 !important;
+                    }
+                    .farm-header h1 {
+                        color: #000000 !important;
+                        font-size: 24pt !important;
+                        font-weight: bold !important;
+                        margin: 0 !important;
+                    }
+                    .print-batch-title {
+                        display: block !important;
+                        font-size: 18pt !important;
+                        font-weight: bold !important;
+                        color: #000000 !important;
+                        margin-top: 3px !important;
+                    }
+                    .header-graphic {
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 10px;
+                        margin-top: 6px !important;
+                    }
+                    .header-line-left, .header-line-right {
+                        height: 1.5px;
+                        width: 120px;
+                        background: #000000 !important;
+                    }
+                    .header-emblem {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 5px;
+                    }
+                    .emblem-dot {
+                        width: 5px;
+                        height: 5px;
+                        background: #000000 !important;
+                        border-radius: 50%;
+                    }
+                    .emblem-diamond {
+                        width: 8px;
+                        height: 8px;
+                        background: #000000 !important;
+                        transform: rotate(45deg);
+                    }
+                    .dashboard-grid {
+                        display: grid !important;
+                        grid-template-columns: repeat(5, 1fr) !important;
+                        gap: 6px !important;
+                        margin: 0 0 10px 0 !important;
+                    }
+                    .card {
+                        background: #ffffff !important;
+                        color: #000000 !important;
+                        border: 1.2pt solid #000000 !important;
+                        border-radius: 6px !important;
+                        padding: 5px 4px !important;
+                        text-align: center !important;
+                        box-shadow: none !important;
+                    }
+                    .card h4 {
+                        color: #000000 !important;
+                        font-size: 14pt !important;
+                        font-weight: bold !important;
+                        margin: 0 0 4px 0 !important;
+                        padding-bottom: 3px !important;
+                        border-bottom: 0.8pt solid #666666 !important;
+                    }
+                    .card h4 span {
+                        font-size: 10.5pt !important;
+                    }
+                    .card p {
+                        color: #000000 !important;
+                        font-size: 12.5pt !important;
+                        font-weight: bold !important;
+                        margin: 0 !important;
+                    }
+                    #feed-stock div {
+                        font-size: 8.5pt !important;
+                        line-height: 1.25 !important;
+                        color: #000000 !important;
+                        white-space: nowrap !important;
+                    }
+
+                    .table-header {
+                        margin: 0 0 5px 0 !important;
+                    }
+                    .table-header h3 {
+                        color: #000000 !important;
+                        font-size: 16pt !important;
+                        font-weight: bold !important;
+                        margin: 0 !important;
+                    }
+                    div[style*="overflow-x"] {
+                        overflow: visible !important;
+                        width: 100% !important;
+                    }
+                   table {
+                        width: 100% !important;
+                        border-collapse: collapse !important;
+                        font-family: 'Arial', 'Nikosh', 'SolaimanLipi', 'Kalpurush', sans-serif !important;
+                        font-size: 14pt !important;
+                        color: #000000 !important;
+                    }
+                    thead {
+                        display: table-header-group;
+                    }
+                    tr {
+                        page-break-inside: avoid;
+                        break-inside: avoid;
+                        height: 26pt !important;
+                    }
+                    th {
+                        background-color: #f0f0f0 !important;
+                        color: #000000 !important;
+                        border: 1pt solid #000000 !important;
+                        padding: 5px 4px !important;
+                        font-family: 'Arial', 'Nikosh', 'SolaimanLipi', 'Kalpurush', sans-serif !important;
+                        font-size: 14pt !important;
+                        font-weight: bold !important;
+                        text-align: center !important;
+                        white-space: nowrap !important;
+                    }
+                    td {
+                        color: #000000 !important;
+                        border: 1pt solid #000000 !important;
+                        padding: 4px 5px !important;
+                        font-family: 'Arial', 'Nikosh', 'SolaimanLipi', 'Kalpurush', sans-serif !important;
+                        font-size: 14pt !important;
+                        vertical-align: middle !important;
+                        white-space: nowrap !important;
+                        height: 26pt !important;
+                    }
+
+                    td:first-child, th:first-child {
+                        text-align: center !important;
+                        width: 60px !important;
+                    }
+                    td:nth-child(6), td:nth-child(7) {
+                        text-align: left !important;
+                    }
+
+
+                    .badge-in, .badge-out, .badge-stock {
+                        color: #000000 !important;
+                        font-weight: bold !important;
+                    }
+                    .print-only-tfoot {
+                        display: table-footer-group !important;
+                    }
+                    .print-only-tfoot td {
+                        border: none !important;
+                        height: 18px !important;
+                    }
+                    .vector-footer {
+                        position: fixed;
+                        bottom: 0;
+                        right: 0;
+                        font-size: 9.5pt;
+                        color: #000000;
+                        background: #ffffff;
+                    }
+                    .vector-footer span {
+                        font-weight: bold;
+                    }
+                </style>
+            </head>
+            <body>
+                ${clone.outerHTML}
+                <div class="vector-footer">Developed by <span>Mahbub Alam Bubul</span></div>
+            </body>
+            </html>
+        `);
+        doc.close();
+
+        iframe.onload = function() {
+            setTimeout(() => {
+                iframe.contentWindow.focus();
+                iframe.contentWindow.print();
+            }, 200);
+        };
+    }
+
+
+            // ১. ৩-৪ জনের ব্যাকআপ ফাইল একসাথে মার্জ (Merge) করার আপডেট ফাংশন (মূল হিসাব + পার্টনার হিসাবসহ)
+    async function mergeBackups(event) {
+        const files = Array.from(event.target.files);
+        if (!files.length) return;
+
+        let addedEntriesCount = 0;
+        let addedPartnerTxCount = 0;
+        let validFilesCount = 0;
+
+        for (const file of files) {
+            try {
+                const text = await file.text();
+                const importedData = JSON.parse(text);
+
+                if (importedData && importedData.batches && typeof importedData.batches === 'object') {
+                    validFilesCount++;
+
+                    // মূল হিসাব ও স্টক মার্জ
+                    Object.keys(importedData.batches).forEach(function(batchKey) {
+                        const incomingRecords = importedData.batches[batchKey];
+                        if (!Array.isArray(incomingRecords)) return;
+
+                        if (!Array.isArray(farmData.batches[batchKey])) {
+                            farmData.batches[batchKey] = [];
+                        }
+
+                        const existingIds = new Set(farmData.batches[batchKey].map(item => String(item.id)));
+
+                        incomingRecords.forEach(function(record) {
+                            if (record && !existingIds.has(String(record.id))) {
+                                farmData.batches[batchKey].push(record);
+                                existingIds.add(String(record.id));
+                                addedEntriesCount++;
+                            }
+                        });
+
+                        farmData.batches[batchKey].sort(function(a, b) {
+                            return (a.date || '').localeCompare(b.date || '');
+                        });
+                    });
+
+                    // ব্যাচের কাস্টম নাম মার্জ
+                    if (importedData.batchMeta && typeof importedData.batchMeta === 'object') {
+                        if (!farmData.batchMeta) farmData.batchMeta = {};
+                        Object.keys(importedData.batchMeta).forEach(function(key) {
+                            if (!farmData.batchMeta[key] && importedData.batchMeta[key]) {
+                                farmData.batchMeta[key] = importedData.batchMeta[key];
+                            }
+                        });
+                    }
+
+                    // পার্টনারদের নাম মার্জ (যদি ডিফল্ট নাম পরিবর্তন করা থাকে)
+                    if (importedData.partnerNames && typeof importedData.partnerNames === 'object') {
+                        ensurePartnerData();
+                        ['p1', 'p2', 'p3'].forEach(function(pKey, idx) {
+                            const defaultName = 'পার্টনার-' + toBengaliNumber(idx + 1);
+                            if (farmData.partnerNames[pKey] === defaultName && importedData.partnerNames[pKey] && importedData.partnerNames[pKey] !== defaultName) {
+                                farmData.partnerNames[pKey] = importedData.partnerNames[pKey];
+                            }
+                        });
+                    }
+
+                    // পার্টনারদের টাকা জমা ও উত্তোলনের লেনদেন (partnerTx) মার্জ
+                    if (importedData.partnerTx && typeof importedData.partnerTx === 'object') {
+                        if (!farmData.partnerTx) farmData.partnerTx = {};
+                        Object.keys(importedData.partnerTx).forEach(function(batchKey) {
+                            const incomingTx = importedData.partnerTx[batchKey];
+                            if (!Array.isArray(incomingTx)) return;
+
+                            if (!Array.isArray(farmData.partnerTx[batchKey])) {
+                                farmData.partnerTx[batchKey] = [];
+                            }
+
+                            const existingTxIds = new Set(farmData.partnerTx[batchKey].map(tx => String(tx.id)));
+
+                            incomingTx.forEach(function(tx) {
+                                if (tx && !existingTxIds.has(String(tx.id))) {
+                                    farmData.partnerTx[batchKey].push(tx);
+                                    existingTxIds.add(String(tx.id));
+                                    addedPartnerTxCount++;
+                                }
+                            });
+
+                            farmData.partnerTx[batchKey].sort(function(a, b) {
+                                return (a.date || '').localeCompare(b.date || '');
+                            });
+                        });
+                    }
+                }
+            } catch (err) {
+                console.error('ফাইল পড়তে ত্রুটি:', file.name, err);
+            }
+        }
+
+        event.target.value = '';
+
+        if (validFilesCount > 0) {
+            saveData();
+            renderBatchSelector();
+            updateBatchDisplay();
+            renderDashboardAndTable();
+            renderPartnerSection();
+            alert(`✅ সফলভাবে ${toBengaliNumber(validFilesCount)}টি ফাইল থেকে মোট ${toBengaliNumber(addedEntriesCount)}টি হিসাব এবং ${toBengaliNumber(addedPartnerTxCount)}টি পার্টনার লেনদেন একত্রিত করা হয়েছে!`);
+        } else {
+            alert('❌ কোনো সঠিক ব্যাকআপ ফাইল পাওয়া যায়নি!');
+        }
+    }
+
+
+    // ২. অটোমেটিক স্টোরেজ ফাইল তৈরি ও সংরক্ষণ সিস্টেম
+    let fileHandle = null;
+    const DB_NAME = 'TawakkulAutoStorageDB';
+    const STORE_NAME = 'handles';
+    const SETUP_DONE_KEY = 'tawakkulStorageSetupDone_v1';
+
+    function saveHandleToDB(handle) {
+        return new Promise((resolve) => {
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = () => req.result.createObjectStore(STORE_NAME);
+            req.onsuccess = () => {
+                const tx = req.result.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).put(handle, 'mainFile');
+                tx.oncomplete = () => resolve();
+            };
+        });
+    }
+
+    function getHandleFromDB() {
+        return new Promise((resolve) => {
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = () => req.result.createObjectStore(STORE_NAME);
+            req.onsuccess = () => {
+                const tx = req.result.transaction(STORE_NAME, 'readonly');
+                const getReq = tx.objectStore(STORE_NAME).get('mainFile');
+                getReq.onsuccess = () => resolve(getReq.result || null);
+                getReq.onerror = () => resolve(null);
+            };
+            req.onerror = () => resolve(null);
+        });
+    }
+
+    async function autoCreateMainStorageFile() {
+        localStorage.setItem(SETUP_DONE_KEY, 'true');
+
+        if (window.showSaveFilePicker) {
+            try {
+                fileHandle = await window.showSaveFilePicker({
+                    suggestedName: 'Tawakkul_Agro_Farm.json',
+                    types: [{ description: 'Tawakkul Agro Database', accept: { 'application/json': ['.json'] } }]
+                });
+                await saveHandleToDB(fileHandle);
+                await writeToConnectedFile();
+                updateStorageStatus('✅ স্থায়ী ফাইল সংযুক্ত: ' + fileHandle.name + ' (সব হিসাব অটোমেটিক এই ফাইলে সেভ হচ্ছে)', '#15803d');
+                return;
+            } catch (err) {
+                if (err.name === 'AbortError') return;
+            }
+        }
+
+        if (navigator.storage && navigator.storage.persist) {
+            await navigator.storage.persist();
+        }
+        saveData();
+        const dataStr = JSON.stringify(farmData, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Tawakkul_Agro_Farm.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        updateStorageStatus('✅ ফোনের স্থায়ী মেমোরিতে অটো-সেভ চালু আছে (Tawakkul_Agro_Farm.json তৈরি হয়েছে)', '#15803d');
+    }
+
+    async function loadFromConnectedFile() {
+        if (!fileHandle) return false;
+        try {
+            const perm = await fileHandle.requestPermission({ mode: 'readwrite' });
+            if (perm !== 'granted') return false;
+
+            const file = await fileHandle.getFile();
+            const text = await file.text();
+            if (text.trim()) {
+                const importedData = JSON.parse(text);
+                if (importedData && importedData.batches) {
+                    farmData = importedData;
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(farmData));
+                    renderBatchSelector();
+                    updateBatchDisplay();
+                    renderDashboardAndTable();
+                }
+            }
+            updateStorageStatus('✅ স্থায়ী ফাইল সংযুক্ত: ' + fileHandle.name + ' (অটো-সেভ চালু)', '#15803d');
+            return true;
+        } catch (err) {
+            return false;
+        }
+    }
+
+    async function writeToConnectedFile() {
+        if (!fileHandle) return;
+        try {
+            let perm = await fileHandle.queryPermission({ mode: 'readwrite' });
+            if (perm !== 'granted') {
+                perm = await fileHandle.requestPermission({ mode: 'readwrite' });
+            }
+            if (perm === 'granted') {
+                const writable = await fileHandle.createWritable();
+                await writable.write(JSON.stringify(farmData, null, 2));
+                await writable.close();
+                updateStorageStatus('✅ সংযুক্ত ফাইল: ' + fileHandle.name + ' (সর্বশেষ অটো-সেভ: ' + new Date().toLocaleTimeString('bn-BD') + ')', '#15803d');
+            }
+        } catch (err) {
+            console.error('অটো-সেভ ত্রুটি:', err);
+        }
+    }
+
+    function updateStorageStatus(htmlText, color) {
+        const bar = document.getElementById('storage-status-bar');
+        if (bar) {
+            bar.innerHTML = htmlText;
+            bar.style.color = color || '#1e3799';
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', async function() {
+        const savedHandle = await getHandleFromDB();
+
+        if (savedHandle) {
+            fileHandle = savedHandle;
+            const perm = await fileHandle.queryPermission({ mode: 'readwrite' });
+            if (perm === 'granted') {
+                await loadFromConnectedFile();
+            } else {
+         updateStorageStatus('🔄 সংযুক্ত ফাইল (' + fileHandle.name + ') চালু হচ্ছে... পেজের যেকোনো জায়গায় ক্লিক করুন।', '#15803d');
+                const autoUnlock = async () => {
+                    document.removeEventListener('click', autoUnlock);
+                    await loadFromConnectedFile();
+                };
+                document.addEventListener('click', autoUnlock);
+            }
+        } else if (!localStorage.getItem(SETUP_DONE_KEY)) {
+            setTimeout(() => {
+                openCustomModal({
+                    mode: 'confirm',
+                    msg: 'আপনার স্টোরেজে "Tawakkul_Agro_Farm.json" নামে একটি স্থায়ী ডেটা ফাইল তৈরি করতে চান? (একবার তৈরি করলে এরপর থেকে সব হিসাব অটোমেটিক এই ফাইলেই সেভ হবে)',
+                    callback: function() {
+                        autoCreateMainStorageFile();
+                    }
+                });
+                const okBtn = document.getElementById('custom-alert-ok');
+                if (okBtn) okBtn.textContent = 'হ্যাঁ, তৈরি করুন';
+                const cancelBtn = document.getElementById('custom-alert-cancel');
+                if (cancelBtn) cancelBtn.style.display = 'none';
+            }, 400);
+        } else {
+            updateStorageStatus('✅ স্থায়ী স্টোরেজে অটো-সেভ চালু আছে', '#15803d');
+        }
+    });
+
+    const originalSaveData = saveData;
+    saveData = function() {
+        originalSaveData();
+        if (fileHandle) {
+            writeToConnectedFile();
+        }
+    };
+    // Google Drive / Gmail / WhatsApp-এ সরাসরি ব্যাকআপ পাঠানো বা ডাউনলোড করা
+        // Google Drive / Gmail / WhatsApp-এ সরাসরি ব্যাকআপ পাঠানো বা ডাউনলোড করা
+    
+async function shareOrDownloadBackup() {
+        try {
+            saveData();
+            const dataStr = JSON.stringify(farmData, null, 2);
+            const fileName = 'Tawakkul_Agro_Farm.json';
+            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+            // শুধুমাত্র মোবাইল ফোনে থাকলে শেয়ার মেনু (Drive / Gmail / WhatsApp) ওপেন করার চেষ্টা করবে
+            if (isMobile && navigator.share && navigator.canShare) {
+                try {
+                    const file = new File([dataStr], fileName, { type: 'application/json' });
+                    if (navigator.canShare({ files: [file] })) {
+                        await navigator.share({
+                            title: 'Tawakkul Agro Farm Backup',
+                            text: 'তাওয়াক্কুল এগ্রো ফার্মের হিসাবের ব্যাকআপ ফাইল',
+                            files: [file]
+                        });
+                        return;
+                    }
+                } catch (shareErr) {
+                    if (shareErr.name === 'AbortError') return;
+                    // শেয়ার কাজ না করলে নিচের ডাউনলোড অপশন চলবে
+                }
+            }
+
+            // পিসিতে (বা ফোনে শেয়ার সাপোর্ট না করলে) সরাসরি ফাইল ডাউনলোড হবে
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            alert('✅ "' + fileName + '" ডাউনলোড হয়েছে! এখন এটি আপনার Google Drive বা Gmail-এ আপলোড করে রাখতে পারেন।');
+        } catch (err) {
+            alert('❌ ব্যাকআপ তৈরি করতে সমস্যা হয়েছে!');
+        }
+      }
+    // ================= ৩ পার্টনারের মূলধন ও লাভ-ক্ষতি হিসাব সিস্টেম =================
+    function ensurePartnerData() {
+        if (!farmData.partnerNames) {
+            farmData.partnerNames = { p1: 'পার্টনার-১', p2: 'পার্টনার-২', p3: 'পার্টনার-৩' };
+        }
+        if (!farmData.partnerTx) {
+            farmData.partnerTx = {};
+        }
+        const current = farmData.currentBatch;
+        if (!Array.isArray(farmData.partnerTx[current])) {
+            farmData.partnerTx[current] = [];
+        }
+    }
+
+    function editPartnerNames() {
+        ensurePartnerData();
+        const n1 = prompt('১ম পার্টনারের নাম লিখুন:', farmData.partnerNames.p1);
+        if (n1 === null) return;
+        const n2 = prompt('২য় পার্টনারের নাম লিখুন:', farmData.partnerNames.p2);
+        if (n2 === null) return;
+        const n3 = prompt('৩য় পার্টনারের নাম লিখুন:', farmData.partnerNames.p3);
+        if (n3 === null) return;
+
+        if (n1.trim()) farmData.partnerNames.p1 = n1.trim();
+        if (n2.trim()) farmData.partnerNames.p2 = n2.trim();
+        if (n3.trim()) farmData.partnerNames.p3 = n3.trim();
+
+        saveData();
+        renderPartnerSection();
+   }
+
+
+
+           let editingPartnerTxId = null;
+
+    function addPartnerTx() {
+        ensurePartnerData();
+        const dateVal = document.getElementById('p-date').value || document.getElementById('date').value;
+        const memberEl = document.getElementById('p-member');
+        const typeEl = document.getElementById('p-type');
+        const memberVal = memberEl.value;
+        const typeVal = typeEl.value;
+        const amtVal = parseFloat(document.getElementById('p-amount').value) || 0;
+        const noteVal = document.getElementById('p-note').value.trim();
+
+        if (!memberVal) {
+            alert('অনুগ্রহ করে পার্টনার নির্বাচন করুন!');
+            memberEl.focus();
+            return;
+        }
+        if (!typeVal) {
+            alert('অনুগ্রহ করে লেনদেনের ধরন নির্বাচন করুন!');
+            typeEl.focus();
+            return;
+        }
+        if (amtVal <= 0) {
+            alert('অনুগ্রহ করে সঠিক টাকার পরিমাণ লিখুন!');
+            document.getElementById('p-amount').focus();
+            return;
+        }
+
+        const current = farmData.currentBatch;
+
+        if (editingPartnerTxId !== null) {
+            const idx = farmData.partnerTx[current].findIndex(t => t.id === editingPartnerTxId);
+            if (idx !== -1) {
+                farmData.partnerTx[current][idx] = {
+                    id: editingPartnerTxId,
+                    date: dateVal,
+                    member: memberVal,
+                    type: typeVal,
+                    amount: amtVal,
+                    note: noteVal
+                };
+            }
+            editingPartnerTxId = null;
+            const pSaveBtn = document.querySelector('#partner-section .btn-primary');
+            if (pSaveBtn) pSaveBtn.textContent = 'Save';
+        } else {
+            farmData.partnerTx[current].push({
+                id: Date.now() + Math.floor(Math.random() * 10000),
+                date: dateVal,
+                member: memberVal,
+                type: typeVal,
+                amount: amtVal,
+                note: noteVal
+            });
+        }
+
+        memberEl.value = '';
+        memberEl.style.color = '#94a3b8';
+        typeEl.value = '';
+        typeEl.style.color = '#94a3b8';
+        document.getElementById('p-amount').value = '';
+        document.getElementById('p-note').value = '';
+
+        saveData();
+        renderPartnerSection();
+    }
+
+    function editPartnerTx(id) {
+        ensurePartnerData();
+        const current = farmData.currentBatch;
+        const tx = farmData.partnerTx[current].find(t => t.id === id);
+        if (!tx) return;
+
+        editingPartnerTxId = id;
+        if (typeof syncPartnerDateDisplay === 'function') {
+            syncPartnerDateDisplay(tx.date);
+        } else {
+            document.getElementById('p-date').value = tx.date;
+        }
+
+        const memberEl = document.getElementById('p-member');
+        const typeEl = document.getElementById('p-type');
+        memberEl.value = tx.member;
+        memberEl.style.color = '#000000';
+        typeEl.value = tx.type;
+        typeEl.style.color = '#000000';
+
+        document.getElementById('p-amount').value = tx.amount;
+        document.getElementById('p-note').value = tx.note || '';
+
+        const pSaveBtn = document.querySelector('#partner-section .btn-primary');
+        if (pSaveBtn) pSaveBtn.textContent = 'আপডেট করুন';
+
+        document.getElementById('partner-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function deletePartnerTx(id) {
+        openCustomModal({
+            mode: 'confirm',
+            msg: 'পার্টনারের এই লেনদেনটি মুছে ফেলতে চান?',
+            callback: function() {
+                ensurePartnerData();
+                const current = farmData.currentBatch;
+                farmData.partnerTx[current] = farmData.partnerTx[current].filter(t => t.id !== id);
+                saveData();
+                renderPartnerSection();
+            }
+        });
+    }
+
+    function renderPartnerSection() {
+        ensurePartnerData();
+        const current = farmData.currentBatch;
+        const names = farmData.partnerNames;
+        const txList = farmData.partnerTx[current] || [];
+
+        const sel = document.getElementById('p-member');
+        if (sel && sel.options.length >= 4) {
+            sel.options[1].text = 'i. ' + names.p1;
+            sel.options[2].text = 'ii. ' + names.p2;
+            sel.options[3].text = 'iii. ' + names.p3;
+        }
+
+        const records = farmData.batches[current] || [];
+        let farmIncome = 0, farmExpense = 0;
+        records.forEach(item => {
+            const info = categoryNames[item.category] || { type: 'expense' };
+            if (info.type === 'income') farmIncome += Number(item.amount) || 0;
+            if (info.type === 'expense') farmExpense += Number(item.amount) || 0;
+        });
+        const netProfit = farmIncome - farmExpense;
+        const equalShare = netProfit / 3;
+
+        const stats = {
+            p1: { deposit: 0, withdraw: 0 },
+            p2: { deposit: 0, withdraw: 0 },
+            p3: { deposit: 0, withdraw: 0 }
+        };
+
+        let totalDepositAll = 0;
+        let totalWithdrawAll = 0;
+
+        txList.forEach(tx => {
+            if (stats[tx.member]) {
+                if (tx.type === 'deposit') {
+                    stats[tx.member].deposit += Number(tx.amount) || 0;
+                    totalDepositAll += Number(tx.amount) || 0;
+                } else {
+                    stats[tx.member].withdraw += Number(tx.amount) || 0;
+                    totalWithdrawAll += Number(tx.amount) || 0;
+                }
+            }
+        });
+
+        const cashInHand = (totalDepositAll + farmIncome) - (farmExpense + totalWithdrawAll);
+        const totalDepBadge = document.getElementById('total-deposit-badge');
+        if (totalDepBadge) {
+            totalDepBadge.textContent = 'মোট জমা হয়েছে: ' + toBengaliNumber(Math.round(totalDepositAll).toLocaleString()) + ' ৳';
+        }
+
+        const cashBadge = document.getElementById('cash-in-hand-badge');
+        if (cashBadge) {
+            cashBadge.textContent = 'হাতে নগদ ক্যাশ: ' + toBengaliNumber(Math.round(cashInHand).toLocaleString()) + ' ৳';
+            if (cashInHand >= 0) {
+                cashBadge.style.background = '#f8fafc';
+                cashBadge.style.color = '#0f172a';
+                cashBadge.style.borderColor = '#94a3b8';
+            } else {
+                cashBadge.style.background = '#fff1f2';
+                cashBadge.style.color = '#be123c';
+                cashBadge.style.borderColor = '#fda4af';
+            }
+        }
+
+        const tbody = document.getElementById('partner-summary-body');
+        if (tbody) {
+            tbody.innerHTML = '';
+            const equalExpense = farmExpense / 3;
+
+            ['p1', 'p2', 'p3'].forEach(key => {
+                const dep = stats[key].deposit;
+                const dueDeposit = Math.round(equalExpense - dep);
+                const wit = stats[key].withdraw;
+                const finalDue = Math.round(dep + equalShare - wit);
+
+                let dueDepositLabel = '';
+                if (dueDeposit > 0) {
+                    dueDepositLabel = '<span style="color:#be123c; font-weight:bold;">বাকি: ' + toBengaliNumber(dueDeposit.toLocaleString()) + ' ৳</span>';
+                } else if (dueDeposit < 0) {
+                    dueDepositLabel = '<span style="color:#15803d; font-weight:bold;">সমান (বেশি: ' + toBengaliNumber(Math.abs(dueDeposit).toLocaleString()) + ' ৳)</span>';
+                } else {
+                    dueDepositLabel = '<span style="color:#15803d; font-weight:bold;">সমান (০ ৳)</span>';
+                }
+
+                const shareText = (equalShare >= 0 ? '+' : '') + toBengaliNumber(Math.round(equalShare).toLocaleString()) + ' ৳';
+                const dueLabel = finalDue >= 0
+                    ? '<span style="color:#15803d; font-weight:bold;">পাবে: ' + toBengaliNumber(finalDue.toLocaleString()) + ' ৳</span>'
+                    : '<span style="color:#be123c; font-weight:bold;">ফেরত দেবে: ' + toBengaliNumber(Math.abs(finalDue).toLocaleString()) + ' ৳</span>';
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="border:1px solid #94a3b8; padding:7px 8px; text-align:left; white-space:nowrap; font-weight:bold;">${names[key]}</td>
+                    <td style="border:1px solid #94a3b8; padding:7px 8px; text-align:left; white-space:nowrap; font-weight:600;">${toBengaliNumber(Math.round(equalExpense).toLocaleString())} ৳</td>
+                    <td style="border:1px solid #94a3b8; padding:7px 8px; text-align:left; white-space:nowrap;">${toBengaliNumber(dep.toLocaleString())} ৳</td>
+                    <td style="border:1px solid #94a3b8; padding:7px 8px; text-align:left; white-space:nowrap;">${dueDepositLabel}</td>
+                    <td style="border:1px solid #94a3b8; padding:7px 8px; text-align:left; white-space:nowrap; color:${equalShare >= 0 ? '#15803d' : '#be123c'}; font-weight:bold;">${shareText}</td>
+                    <td style="border:1px solid #94a3b8; padding:7px 8px; text-align:left; white-space:nowrap;">${toBengaliNumber(wit.toLocaleString())} ৳</td>
+                    <td style="border:1px solid #94a3b8; padding:7px 8px; text-align:left; white-space:nowrap;">${dueLabel}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+                const txBody = document.getElementById('partner-tx-list');
+        if (txBody) {
+            txBody.innerHTML = '';
+            if (txList.length === 0) {
+                txBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:12px; color:#64748b;">এখনো কোনো লেনদেন যুক্ত করা হয়নি</td></tr>`;
+            } else {
+                txList.forEach((tx, index) => {
+                    const tr = document.createElement('tr');
+                    const typeBadge = tx.type === 'deposit'
+                        ? '<span class="badge-in">ফান্ডে জমা (+)</span>'
+                        : '<span class="badge-out">প্রদান করা হলো (-)</span>';
+
+                    tr.innerHTML = `
+                        <td style="text-align:center;">${toBengaliNumber(index + 1)}</td>
+                        <td style="white-space:nowrap;">${formatShortDate(tx.date)}</td>
+                        <td style="font-weight:bold;">${names[tx.member] || tx.member}</td>
+                        <td>${typeBadge}</td>
+                        <td>${tx.note || '-'}</td>
+                        <td style="text-align:right; font-weight:bold; white-space:nowrap;">${toBengaliNumber(Number(tx.amount).toLocaleString())} ৳</td>
+                        <td style="text-align:center; white-space:nowrap;">
+                      <button type="button" class="btn btn-edit" onclick="editPartnerTx(${tx.id})">Edit</button>
+                       <button type="button" class="btn btn-delete" onclick="deletePartnerTx(${tx.id})">Delete</button>
+
+                        </td>
+                    `;
+                    txBody.appendChild(tr);
+                });
+            }
+        }
+    }
+
+        const originalRenderDashboard = renderDashboardAndTable;
+    renderDashboardAndTable = function() {
+        originalRenderDashboard();
+        renderPartnerSection();
+        const batchTitleEl = document.getElementById('print-batch-name');
+        if (batchTitleEl && farmData && farmData.currentBatch) {
+            batchTitleEl.textContent = farmData.currentBatch;
+        }
+    };
+    if (document.getElementById('print-batch-name') && farmData && farmData.currentBatch) {
+        document.getElementById('print-batch-name').textContent = farmData.currentBatch;
+    }
+
+    renderPartnerSection();
+       // ================= পার্টনার সেকশনের নিজস্ব বাংলা ক্যালেন্ডার পিকার =================
+    let pCalYear = new Date().getFullYear();
+    let pCalMonth = new Date().getMonth();
+
+    function syncPartnerDateDisplay(isoStr) {
+        const pDateEl = document.getElementById('p-date');
+        const pTextEl = document.getElementById('p-date-text');
+        if (!pDateEl) return;
+        const targetIso = isoStr || pDateEl.value || document.getElementById('date').value;
+        pDateEl.value = targetIso;
+        if (pTextEl && targetIso) {
+            pTextEl.textContent = typeof formatShortDate === 'function' ? formatShortDate(targetIso) : targetIso;
+        }
+    }
+
+    function openPartnerDatePicker(event) {
+        if (event) event.stopPropagation();
+        let popup = document.getElementById('partner-cal-popup');
+        if (!popup) {
+            popup = document.createElement('div');
+            popup.id = 'partner-cal-popup';
+            popup.style.cssText = 'position:fixed; background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; box-shadow:0 10px 25px rgba(0,0,0,0.18); padding:12px; z-index:99999; width:275px; display:none;';
+            popup.onclick = (e) => e.stopPropagation();
+            document.body.appendChild(popup);
+            document.addEventListener('click', () => { popup.style.display = 'none'; });
+        }
+
+        if (popup.style.display === 'block') {
+            popup.style.display = 'none';
+            return;
+        }
+
+        const curVal = document.getElementById('p-date').value || document.getElementById('date').value;
+        if (curVal) {
+            const parts = curVal.split('-');
+            pCalYear = parseInt(parts[0], 10);
+            pCalMonth = parseInt(parts[1], 10) - 1;
+
+        }
+
+        renderPartnerCalPopup();
+
+        const btn = document.getElementById('p-date-display');
+        const rect = btn.getBoundingClientRect();
+        popup.style.top = (rect.bottom + 5) + 'px';
+        popup.style.left = Math.min(rect.left, window.innerWidth - 290) + 'px';
+        popup.style.display = 'block';
+    }
+
+    function changePartnerCalMonth(step) {
+        pCalMonth += step;
+        if (pCalMonth < 0) { pCalMonth = 11; pCalYear--; }
+        if (pCalMonth > 11) { pCalMonth = 0; pCalYear++; }
+        renderPartnerCalPopup();
+    }
+
+    function selectPartnerCalDate(isoStr) {
+        syncPartnerDateDisplay(isoStr);
+        const popup = document.getElementById('partner-cal-popup');
+        if (popup) popup.style.display = 'none';
+    }
+
+    function renderPartnerCalPopup() {
+        const popup = document.getElementById('partner-cal-popup');
+        if (!popup) return;
+
+        const bnMonths = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+        const bnDays = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহ', 'শুক্র', 'শনি'];
+        const selectedIso = document.getElementById('p-date').value;
+
+        const firstDay = new Date(pCalYear, pCalMonth, 1).getDay();
+        const totalDays = new Date(pCalYear, pCalMonth + 1, 0).getDate();
+
+        let html = `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span style="font-weight:bold; color:#1e3799; font-size:15px;">${bnMonths[pCalMonth]} ${toBengaliNumber(pCalYear)}</span>
+                <div style="display:flex; gap:4px;">
+                    <button type="button" onclick="changePartnerCalMonth(-1)" style="padding:2px 8px; border:1px solid #cbd5e1; background:#f8fafc; border-radius:4px; cursor:pointer;">↑</button>
+                    <button type="button" onclick="changePartnerCalMonth(1)" style="padding:2px 8px; border:1px solid #cbd5e1; background:#f8fafc; border-radius:4px; cursor:pointer;">↓</button>
+                </div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(7, 1fr); text-align:center; font-size:12px; font-weight:bold; color:#64748b; margin-bottom:4px;">
+                ${bnDays.map(d => `<div>${d}</div>`).join('')}
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(7, 1fr); gap:2px; text-align:center;">
+        `;
+
+        for (let i = 0; i < firstDay; i++) {
+            html += `<div></div>`;
+        }
+
+        for (let d = 1; d <= totalDays; d++) {
+            const iso = `${pCalYear}-${String(pCalMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const isSel = iso === selectedIso;
+            const bg = isSel ? '#1e3799' : 'transparent';
+            const col = isSel ? '#ffffff' : '#0f172a';
+            const fw = isSel ? 'bold' : 'normal';
+            html += `<div onclick="selectPartnerCalDate('${iso}')" style="padding:5px 0; border-radius:6px; cursor:pointer; font-size:13.5px; background:${bg}; color:${col}; font-weight:${fw};">${toBengaliNumber(d)}</div>`;
+        }
+
+        const todayObj = new Date();
+        const todayIso = `${todayObj.getFullYear()}-${String(todayObj.getMonth() + 1).padStart(2, '0')}-${String(todayObj.getDate()).padStart(2, '0')}`;
+
+        html += `
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-top:8px; padding-top:6px; border-top:1px solid #e2e8f0; font-size:12.5px; font-weight:bold;">
+                <span onclick="selectPartnerCalDate('${todayIso}')" style="color:#1e3799; cursor:pointer;">আজকের তারিখ</span>
+                <span onclick="document.getElementById('partner-cal-popup').style.display='none'" style="color:#dc2626; cursor:pointer;">বন্ধ করুন</span>
+            </div>
+        `;
+        popup.innerHTML = html;
+    }
+
+    const origRenderPartnerForDate = renderPartnerSection;
+    renderPartnerSection = function() {
+        origRenderPartnerForDate();
+        syncPartnerDateDisplay();
+    };
+    syncPartnerDateDisplay();
+
+    // ================= GOOGLE FIREBASE লাইভ সিঙ্ক + ৩ জনের ফোনে অটো-ব্যাকআপ =================
+    const firebaseConfig = {
+        apiKey: "AIzaSyB5-riBtKE7oEq94c3oLm6YlChTB2JLAjo",
+        authDomain: "tawakkulagrofarm-bda96.firebaseapp.com",
+        databaseURL: "https://tawakkulagrofarm-bda96-default-rtdb.firebaseio.com",
+        projectId: "tawakkulagrofarm-bda96",
+        storageBucket: "tawakkulagrofarm-bda96.firebasestorage.app",
+        messagingSenderId: "137963760891",
+        appId: "1:137963760891:web:a15c1699b53397c205145e",
+        measurementId: "G-WPXQQCQS5T"
+    };
+
+    if (typeof firebase !== 'undefined' && firebaseConfig.apiKey !== "আপনার_API_KEY_এখানে_দিন") {
+        firebase.initializeApp(firebaseConfig);
+        const cloudRef = firebase.database().ref('tawakkul_farm_live_data');
+        let isSyncingFromCloud = false;
+
+        // ১. ক্লাউড থেকে ডেটা আসলে ৩ জনের ফোনেই অটো আপডেট ও ফোনের স্টোরেজে সেভ
+        cloudRef.on('value', function(snapshot) {
+            const cloudData = snapshot.val();
+            if (cloudData && cloudData.batches) {
+                isSyncingFromCloud = true;
+                farmData = cloudData;
+
+                // ৩ জনের ফোনের ব্রাউজার ও ফাইল স্টোরেজে অটো-ব্যাকআপ সেভ
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(farmData));
+                if (typeof fileHandle !== 'undefined' && fileHandle) {
+                    writeToConnectedFile();
+                }
+
+                renderBatchSelector();
+                updateBatchDisplay();
+                renderDashboardAndTable();
+                if (typeof renderPartnerSection === 'function') {
+                    renderPartnerSection();
+                }
+                updateStorageStatus('☁️ অনলাইন সিঙ্ক চালু: ৩ পার্টনারের হিসাব লাইভ ও ফোনে সেভ আছে', '#15803d');
+                isSyncingFromCloud = false;
+            }
+        });
+
+        // ২. যেকোনো পার্টনার হিসাব এন্ট্রি/এডিট/ডিলিট করলে ক্লাউডে পাঠানো
+        const baseSaveData = saveData;
+        saveData = function() {
+            baseSaveData();
+            if (!isSyncingFromCloud) {
+                cloudRef.set(farmData).catch(function(err) {
+                    console.error('ক্লাউড সিঙ্ক ত্রুটি:', err);
+                });
+            }
+        };
+    }
+
+
+</script>
+
+</body>
+</html>
