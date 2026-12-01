@@ -6,8 +6,11 @@
         <title>Tawakkul Agro Farm</title>
 
     <style>
-        * { box-sizing: border-box; font-family: 'Arial', 'Nikosh', 'SolaimanLipi', 'Kalpurush', sans-serif; }
 
+        * {
+            box-sizing: border-box;
+            font-family: 'Nikosh', 'SolaimanLipi', 'Kalpurush', 'Arial', sans-serif !important;
+        }
                 body {
             background: linear-gradient(135deg, #dce6f2 0%, #cbd5e1 100%);
             min-height: 100vh;
@@ -3325,6 +3328,11 @@ async function shareOrDownloadBackup() {
             }
         };
     }
+    // Nikosh ফন্ট লোড করার কোড
+    const nikoshLink = document.createElement('link');
+    nikoshLink.rel = 'stylesheet';
+    nikoshLink.href = 'https://' + 'fonts.maateen.me' + '/nikosh/font.css';
+    document.head.appendChild(nikoshLink);
 
 
 </script>
