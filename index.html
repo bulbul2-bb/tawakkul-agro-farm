@@ -516,16 +516,18 @@
                 font-size: 16px !important;
                 margin: 0 !important;
             }
-            table {
-                width: 100% !important;
-                max-width: 100% !important;
+           table {
+                width: 99.5% !important; /* এখানে 100% এর বদলে 99.5% দেওয়া হয়েছে */
+                max-width: 99.5% !important;
+                margin-left: auto !important;
+                margin-right: auto !important;
                 table-layout: auto !important;
                 box-sizing: border-box !important;
                 border-collapse: collapse !important;
                 margin-top: 2px !important;
                 color: #000 !important;
                 background: #fff !important;
-                border: none !important;
+                border-right: 1px solid #000 !important; /* ডান পাশের শেষ বর্ডার লাইন নিশ্চিত করতে */
                 page-break-inside: auto !important;
                 break-inside: auto !important;
             }
