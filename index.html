@@ -4,10 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Tawakkul Agro Farm</title>
-
+   
     <style>
-
-        * {
+	* {
             box-sizing: border-box;
             font-family: 'Nikosh', 'SolaimanLipi', 'Kalpurush', 'Arial', sans-serif !important;
         }
@@ -182,7 +181,7 @@
             color: #000000 !important;
         }
         #feed-stock div {
-            font-size: 18px !important;
+            font-size: 16px !important;
             line-height: 1.25 !important;
             white-space: nowrap !important;
             color: #000000 !important;
@@ -248,7 +247,7 @@
         /* পার্টনার সেকশনের ফন্ট ও সাইজ হুবহু মূল ফর্মের মতো */
         #partner-section,
         #partner-section * {
-            font-family: 'Arial', 'Nikosh', 'SolaimanLipi', 'Kalpurush', sans-serif !important;
+            font-family: 'Nikosh','Arial', 'SolaimanLipi', 'Kalpurush', sans-serif !important;
         }
         #partner-section h3 {
             font-size: 22px !important;
@@ -829,20 +828,22 @@
 
  <!-- পার্টনারের মূলধন, লভ্যাংশ ও লেনদেন হিসাব সেকশন -->
     <details id="partner-section" style="margin-top:20px; background:rgba(255,255,255,0.65); padding:15px; border-radius:12px; border:1.5px solid #94a3b8;">
-        <summary style="cursor:pointer; outline:none;">
-            <div style="display:inline-flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; width:calc(100% - 25px); vertical-align:middle;">
-                <h3 style="margin:0; color:#0f172a; font-size:22px;">🤝 পার্টনারের মূলধন ও লাভ-ক্ষতি হিসাব</h3>
-                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;" onclick="event.stopPropagation();">
-                    <span id="cash-in-hand-badge" style="background:#f8fafc; color:#0f172a; border:1.5px solid #94a3b8; padding:6px 14px; border-radius:7px; font-size:17.5px; font-weight:bold; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
-                        হাতে নগদ ক্যাশ: ০ ৳
-                    </span> 
-                    <span id="total-deposit-badge" style="background:#f8fafc; color:#0f172a; border:1.5px solid #94a3b8; padding:6px 14px; border-radius:7px; font-size:17.5px; font-weight:bold; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
-                        মোট জমা হয়েছে: ০ ৳
-                    </span>
-                    <button type="button" class="btn no-print" style="background:#ffffff; color:#000000; border:1px solid #cbd5e1; padding:5px 10px; font-size:13px;" onclick="editPartnerNames()">✏️নাম সেট করুন</button>
-                </div>
+        
+	        <summary style="cursor:pointer; outline:none; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:nowrap;">
+            <div style="display:flex; align-items:center; gap:6px; white-space:nowrap;">
+                <h3 style="margin:0; color:#0f172a; font-size:18px !important; white-space:nowrap;">🤝 পার্টনারের মূলধন ও লাভ-ক্ষতি হিসাব</h3>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:nowrap;" onclick="event.stopPropagation();">
+                <span id="cash-in-hand-badge" style="background:#f8fafc; color:#0f172a; border:1.5px solid #94a3b8; padding:4px 10px; border-radius:6px; font-size:14.5px !important; font-weight:bold; white-space:nowrap; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+                    হাতে নগদ ক্যাশ: ০ ৳
+                </span> 
+                <span id="total-deposit-badge" style="background:#f8fafc; color:#0f172a; border:1.5px solid #94a3b8; padding:4px 10px; border-radius:6px; font-size:14.5px !important; font-weight:bold; white-space:nowrap; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+                    মোট জমা হয়েছে: ০ ৳
+                </span>
+                <button type="button" class="btn no-print" style="background:#ffffff; color:#000000; border:1px solid #cbd5e1; padding:4px 8px; font-size:12.5px !important; white-space:nowrap;" onclick="editPartnerNames()">✏️নাম সেট করুন</button>
             </div>
         </summary>
+
 
         <div style="margin-top:12px;">
             <!-- টাকা জমা বা টাকা দেওয়ার ছোট ফর্ম (প্রিন্টে আসবে না) -->
@@ -1895,7 +1896,7 @@
                 }
             });
                 if (breakdown.length > 0) {
-                feedEl.innerHTML = '<div style="display:block; width:100%; text-align:left; font-size:17.5px; line-height:1.55; font-weight:600;">' + breakdown.join('<br>') + '</div>';
+                feedEl.innerHTML = '<div style="display:block; width:100%; text-align:left; font-size:16px; line-height:1.55; font-weight:600;">' + breakdown.join('<br>') + '</div>';
 
             }
 		else {
@@ -2000,7 +2001,7 @@
                     mso-footer-data: "&R&8Developed by &B Mahbub Alam Bubul";
                 }
 
-                                body, table, th, td { font-family: 'Arial', 'Nikosh', 'SutonnyMJ', 'SolaimanLipi', sans-serif; }
+                                body, table, th, td { font-family: 'Nikosh', 'SolaimanLipi', 'Kalpurush', 'Arial', sans-serif; }
                 table { border-collapse: collapse; width: 100%; }
                 th, td { border: 1px solid #000000; padding: 6px 8px; font-size: 11pt; vertical-align: middle; }
                 .title-cell { font-size: 16pt; font-weight: bold; text-align: center; border: none; padding: 6px; }
@@ -2010,7 +2011,7 @@
                /* পার্টনার সেকশনের ফন্ট (English: Arial, Bangla: Nikosh) ও সাইজ */
         #partner-section,
         #partner-section * {
-            font-family: 'Arial', 'Nikosh', 'SolaimanLipi', 'Kalpurush', sans-serif !important;
+            font-family: 'Nikosh', 'SolaimanLipi', 'Kalpurush', 'Arial', sans-serif !important;
         }
         #partner-section h3 {
             font-size: 16pt !important;
@@ -2184,13 +2185,22 @@ renderDashboardAndTable();
             popup.style.display = 'none';
         }
     });
+    
     (function loadHtml2Canvas() {
         const s = document.createElement('script');
         s.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
         document.head.appendChild(s);
     })();
+    (function loadNikoshFont() {
+        const fontUrl = 'https://' + 'fonts.maateen.me' + '/nikosh/font.css';
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = fontUrl;
+        document.head.appendChild(link);
+    })();
 
-         function securePrint() {
+        
+	 function securePrint() {
         const container = document.querySelector('.container');
         const clone = container.cloneNode(true);
 
@@ -2207,18 +2217,45 @@ renderDashboardAndTable();
             pSec.style.marginTop = '12px';
             pSec.style.padding = '8px';
             pSec.style.width = '100%';
+            pSec.style.marginBottom = '25px';
             pSec.style.pageBreakInside = 'auto';
 
             const pTitle = pSec.querySelector('h3');
             if (pTitle) pTitle.style.setProperty('font-size', '15pt', 'important');
 
 
-            pSec.querySelectorAll('#partner-summary-table th, #partner-summary-table td').forEach(cell => {
-                cell.style.setProperty('font-size', '9.5pt', 'important');
-                cell.style.setProperty('padding', '4px 4px', 'important');
-                cell.style.setProperty('white-space', 'normal', 'important');
-                cell.style.setProperty('height', 'auto', 'important');
+                        const sumTable = pSec.querySelector('#partner-summary-table');
+            if (sumTable) {
+                sumTable.style.setProperty('width', '100%', 'important');
+                sumTable.style.setProperty('table-layout', 'auto', 'important');
+            }
+
+            pSec.querySelectorAll('#partner-summary-table th').forEach(th => {
+                th.style.setProperty('font-size', '10.5pt', 'important');
+                th.style.setProperty('padding', '4px 2px', 'important');
+                th.style.setProperty('white-space', 'normal', 'important');
+                th.style.setProperty('line-height', '1.2', 'important');
+                th.style.setProperty('height', 'auto', 'important');
             });
+
+            pSec.querySelectorAll('#partner-summary-table td').forEach(td => {
+                td.style.setProperty('font-size', '11pt', 'important');
+                td.style.setProperty('padding', '4px 3px', 'important');
+                td.style.setProperty('line-height', '1.25', 'important');
+                td.style.setProperty('height', 'auto', 'important');
+                if (td.cellIndex === 0) {
+                    td.style.setProperty('white-space', 'normal', 'important');
+                    td.style.setProperty('min-width', '85px', 'important');
+                } else {
+                    td.style.setProperty('white-space', 'nowrap', 'important');
+                }
+            });
+
+            pSec.querySelectorAll('#partner-summary-table span').forEach(sp => {
+                sp.style.setProperty('font-size', '11pt', 'important');
+                sp.style.setProperty('color', '#000000', 'important');
+            });
+
 
             const detailWrapper = pSec.querySelector('#partner-detail-wrapper');
             if (!includeDetailList) {
@@ -2285,7 +2322,7 @@ renderDashboardAndTable();
 
         const printFeedDiv = clone.querySelector('#feed-stock div');
         if (printFeedDiv) {
-            printFeedDiv.style.fontSize = '10.5pt';
+            printFeedDiv.style.fontSize = '8.5pt';
             printFeedDiv.style.lineHeight = '1.25';
             printFeedDiv.style.whiteSpace = 'nowrap';
         }
@@ -2312,21 +2349,24 @@ renderDashboardAndTable();
         document.body.appendChild(iframe);
 
         const doc = iframe.contentWindow.document;
-        doc.open();
+                doc.open();
         doc.write(`
             <!DOCTYPE html>
             <html lang="bn">
                        <head>
                 <meta charset="UTF-8">
                 <title>Tawakkul Agro Farm - Official Report</title>
+              <link rel="stylesheet" href="${'https://' + 'fonts.maateen.me' + '/nikosh/font.css'}">
+
 	 <style>
-                    @page {
+                 
+		  @page {
                         size: A4 portrait;
                         margin: 12mm 12mm 16mm 12mm;
                     }
                     * {
                         box-sizing: border-box;
-                        font-family: 'Arial', 'Nikosh', 'SolaimanLipi', sans-serif !important;
+                        font-family: 'Nikosh', 'SolaimanLipi', 'Arial', sans-serif !important;
                         -webkit-print-color-adjust: exact !important;
                         print-color-adjust: exact !important;
                     }
@@ -2336,7 +2376,7 @@ renderDashboardAndTable();
                         width: 100%;
                         background: #ffffff !important;
                         color: #000000 !important;
-                        font-family: 'Arial', 'Nikosh', 'SolaimanLipi', sans-serif !important;
+                        font-family: 'Nikosh', 'SolaimanLipi', 'Arial', sans-serif !important;
                     }
 
                     .container {
@@ -2394,44 +2434,53 @@ renderDashboardAndTable();
                         background: #000000 !important;
                         transform: rotate(45deg);
                     }
-                    .dashboard-grid {
+                                        .dashboard-grid {
                         display: grid !important;
-                        grid-template-columns: repeat(5, 1fr) !important;
-                        gap: 6px !important;
+                        grid-template-columns: 1fr 1fr 1.15fr 1.25fr 1.55fr !important;
+                        gap: 5px !important;
                         margin: 0 0 10px 0 !important;
+                        width: 100% !important;
                     }
                     .card {
+                        min-width: 0 !important;
                         background: #ffffff !important;
                         color: #000000 !important;
                         border: 1.2pt solid #000000 !important;
                         border-radius: 6px !important;
-                        padding: 5px 4px !important;
+                        padding: 5px 3px !important;
                         text-align: center !important;
                         box-shadow: none !important;
+                        display: flex !important;
+                        flex-direction: column !important;
+                        justify-content: space-between !important;
                     }
                     .card h4 {
                         color: #000000 !important;
-                        font-size: 14pt !important;
+                        font-size: 10.5pt !important;
                         font-weight: bold !important;
                         margin: 0 0 4px 0 !important;
                         padding-bottom: 3px !important;
                         border-bottom: 0.8pt solid #666666 !important;
+                        white-space: nowrap !important;
                     }
                     .card h4 span {
-                        font-size: 10.5pt !important;
+                        font-size: 8.5pt !important;
                     }
                     .card p {
                         color: #000000 !important;
-                        font-size: 12.5pt !important;
+                        font-size: 11.5pt !important;
                         font-weight: bold !important;
-                        margin: 0 !important;
+                        margin: auto 0 !important;
+                        white-space: nowrap !important;
                     }
                     #feed-stock div {
-                        font-size: 8.5pt !important;
+                        font-size: 7.5pt !important;
                         line-height: 1.25 !important;
                         color: #000000 !important;
                         white-space: nowrap !important;
+                        text-align: left !important;
                     }
+
 
                     .table-header {
                         margin: 0 0 5px 0 !important;
@@ -2446,11 +2495,13 @@ renderDashboardAndTable();
                         overflow: visible !important;
                         width: 100% !important;
                     }
-                   table {
+                    table {
                         width: 100% !important;
+                        max-width: 100% !important;
+                        table-layout: auto !important;
                         border-collapse: collapse !important;
-                        font-family: 'Arial', 'Nikosh', 'SolaimanLipi', 'Kalpurush', sans-serif !important;
-                        font-size: 14pt !important;
+                        font-family: 'Nikosh', 'SolaimanLipi', 'Kalpurush', 'Arial', sans-serif !important;
+                        font-size: 11.5pt !important;
                         color: #000000 !important;
                     }
                     thead {
@@ -2459,15 +2510,15 @@ renderDashboardAndTable();
                     tr {
                         page-break-inside: avoid;
                         break-inside: avoid;
-                        height: 26pt !important;
+                        height: auto !important;
                     }
                     th {
                         background-color: #f0f0f0 !important;
                         color: #000000 !important;
                         border: 1pt solid #000000 !important;
-                        padding: 5px 4px !important;
-                        font-family: 'Arial', 'Nikosh', 'SolaimanLipi', 'Kalpurush', sans-serif !important;
-                        font-size: 14pt !important;
+                        padding: 4px 3px !important;
+                        font-family: 'Nikosh', 'SolaimanLipi', 'Kalpurush', 'Arial', sans-serif !important;
+                        font-size: 11.5pt !important;
                         font-weight: bold !important;
                         text-align: center !important;
                         white-space: nowrap !important;
@@ -2475,17 +2526,22 @@ renderDashboardAndTable();
                     td {
                         color: #000000 !important;
                         border: 1pt solid #000000 !important;
-                        padding: 4px 5px !important;
-                        font-family: 'Arial', 'Nikosh', 'SolaimanLipi', 'Kalpurush', sans-serif !important;
-                        font-size: 14pt !important;
+                        padding: 3.5px 4px !important;
+                        font-family: 'Nikosh', 'SolaimanLipi', 'Kalpurush', 'Arial', sans-serif !important;
+                        font-size: 11.5pt !important;
                         vertical-align: middle !important;
-                        white-space: nowrap !important;
-                        height: 26pt !important;
+                        white-space: normal !important;
+                        word-break: break-word !important;
+                        height: auto !important;
                     }
 
                     td:first-child, th:first-child {
                         text-align: center !important;
-                        width: 60px !important;
+                        width: 48px !important;
+                        white-space: nowrap !important;
+                    }
+                    td:nth-child(2), td:nth-child(6), td:nth-child(7) {
+                        white-space: nowrap !important;
                     }
                     td:nth-child(6), td:nth-child(7) {
                         text-align: left !important;
@@ -2499,22 +2555,41 @@ renderDashboardAndTable();
                     .print-only-tfoot {
                         display: table-footer-group !important;
                     }
-                    .print-only-tfoot td {
+                                        .print-only-tfoot td {
                         border: none !important;
                         height: 18px !important;
                     }
+                    @media print {
+                        .vector-footer {
+                            position: fixed !important;
+                            bottom: 0mm !important;
+                            right: 0mm !important;
+                            left: 0 !important;
+                            width: 100% !important;
+                            text-align: right !important;
+                            font-size: 7.5pt !important;
+                            color: #000000 !important;
+                            background: transparent !important;
+                            z-index: 9999 !important;
+                        }
+                    }
                     .vector-footer {
                         position: fixed;
-                        bottom: 0;
-                        right: 0;
-                        font-size: 9.5pt;
+                        bottom: 0mm;
+                        right: 0mm;
+                        left: 0;
+                        width: 100%;
+                        text-align: right;
+                        font-size: 7.5pt;
                         color: #000000;
-                        background: #ffffff;
+                        background: transparent;
+                        z-index: 9999;
                     }
                     .vector-footer span {
-                        font-weight: bold;
+                        font-weight: bold !important;
                     }
                 </style>
+
             </head>
             <body>
                 ${clone.outerHTML}
