@@ -597,6 +597,7 @@
 <!-- Firebase Live Sync SDK -->
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 
 </head>
 
@@ -993,7 +994,18 @@
         </div>
     </div>
 </div>
-
+<div id="login-overlay" class="custom-modal-overlay">
+    <div class="custom-modal-box">
+        <p class="custom-modal-msg">🔒 লাইভ সিঙ্কের জন্য লগইন করুন</p>
+        <input type="email" id="login-email" class="custom-modal-input" placeholder="ইমেইল">
+        <input type="password" id="login-pass" class="custom-modal-input" placeholder="পাসওয়ার্ড" onkeydown="if(event.key === 'Enter') doLogin()">
+        <p id="login-error" style="color:#be123c; font-size:13px; margin:-8px 0 12px; display:none;"></p>
+        <div class="custom-modal-actions">
+            <button type="button" class="custom-modal-cancel" onclick="document.getElementById('login-overlay').style.display='none'">পরে করব</button>
+            <button type="button" class="custom-modal-btn" onclick="doLogin()">লগইন</button>
+        </div>
+    </div>
+</div>
 <script>
 
        let alertFocusTarget = null;
@@ -1422,28 +1434,34 @@
         if (changed) saveData();
     })();
 
-    function deleteCurrentBatch() {
-        const current = farmData.currentBatch;
-        const cName = getBatchCustomName(current);
-        const displayTitle = cName ? formatBatchTitle(current) + ' (' + cName + ')' : formatBatchTitle(current);
+   function deleteCurrentBatch() {
+    const current = farmData.currentBatch;
+    const cName = getBatchCustomName(current);
+    const displayTitle = cName ? formatBatchTitle(current) + ' (' + cName + ')' : formatBatchTitle(current);
 
-        openCustomModal({
-            mode: 'confirm',
-            msg: 'আপনি কি নিশ্চিতভাবে "' + displayTitle + '"-এর সকল হিসাব মুছে ব্যাচটি খালি করতে চান? (ব্যাচ নম্বরটি থাকবে)',
-            callback: function() {
-                // শুধুমাত্র ব্যাচের ভেতরের সব হিসাব মুছে খালি করা হবে, ব্যাচটি থেকে যাবে
-                farmData.batches[current] = [];
-                if (farmData.batchMeta && farmData.batchMeta[current]) {
-                    delete farmData.batchMeta[current];
-                }
+    openCustomModal({
+        mode: 'confirm',
+        msg: 'আপনি কি নিশ্চিতভাবে "' + displayTitle + '"-এর সকল হিসাব ও পার্টনার লেনদেন মুছে ব্যাচটি খালি করতে চান? (ব্যাচ নম্বরটি থাকবে)',
+        callback: function() {
+            (farmData.batches[current] || []).forEach(function(item) { markDeleted(item.id); });
+            farmData.batches[current] = [];
 
-                saveData();
-                renderBatchSelector();
-                updateBatchDisplay();
-                renderDashboardAndTable();
+            if (farmData.partnerTx && Array.isArray(farmData.partnerTx[current])) {
+                farmData.partnerTx[current].forEach(function(tx) { markDeleted(tx.id); });
+                farmData.partnerTx[current] = [];
             }
-        });
-    }
+
+            if (farmData.batchMeta && farmData.batchMeta[current]) {
+                delete farmData.batchMeta[current];
+            }
+
+            saveData();
+            renderBatchSelector();
+            updateBatchDisplay();
+            renderDashboardAndTable();
+        }
+    });
+}
 
 
 
@@ -1667,12 +1685,13 @@
                     rate: rateVal,
                     amount: amtVal,
                     description: descVal,
-                    customCategory: customCatVal
+                    customCategory: customCatVal,
+		updatedAt: Date.now()
                 };
             }
             editingId = null;
             const saveBtn = document.getElementById('save-btn');
-            saveBtn.textContent = 'হিসাব সেভ করুন';
+            saveBtn.textContent = 'Save';
             saveBtn.style.background = '#1e3799';
         } else {
             farmData.batches[current].push({
@@ -1688,7 +1707,8 @@
                 rate: rateVal,
                 amount: amtVal,
                 description: descVal,
-                customCategory: customCatVal
+                customCategory: customCatVal,
+		updatedAt: Date.now()
             });
         }
 
@@ -1724,6 +1744,7 @@
             mode: 'confirm',
             msg: 'এই এন্ট্রিটি মুছে ফেলতে চান?',
             callback: function() {
+		markDeleted(id);
                 const current = farmData.currentBatch;
                 farmData.batches[current] = farmData.batches[current].filter(function(item) {
                     return item.id !== id;
@@ -2993,7 +3014,8 @@ async function shareOrDownloadBackup() {
                     member: memberVal,
                     type: typeVal,
                     amount: amtVal,
-                    note: noteVal
+                    note: noteVal,
+			updatedAt: Date.now()
                 };
             }
             editingPartnerTxId = null;
@@ -3006,7 +3028,8 @@ async function shareOrDownloadBackup() {
                 member: memberVal,
                 type: typeVal,
                 amount: amtVal,
-                note: noteVal
+                note: noteVal,
+		updatedAt: Date.now()
             });
         }
 
@@ -3055,6 +3078,7 @@ async function shareOrDownloadBackup() {
             mode: 'confirm',
             msg: 'পার্টনারের এই লেনদেনটি মুছে ফেলতে চান?',
             callback: function() {
+		markDeleted(id);
                 ensurePartnerData();
                 const current = farmData.currentBatch;
                 farmData.partnerTx[current] = farmData.partnerTx[current].filter(t => t.id !== id);
@@ -3332,58 +3356,186 @@ async function shareOrDownloadBackup() {
     };
     syncPartnerDateDisplay();
 
-    // ================= GOOGLE FIREBASE লাইভ সিঙ্ক + ৩ জনের ফোনে অটো-ব্যাকআপ =================
-    const firebaseConfig = {
-        apiKey: "AIzaSyB5-riBtKE7oEq94c3oLm6YlChTB2JLAjo",
-        authDomain: "tawakkulagrofarm-bda96.firebaseapp.com",
-        databaseURL: "https://tawakkulagrofarm-bda96-default-rtdb.firebaseio.com",
-        projectId: "tawakkulagrofarm-bda96",
-        storageBucket: "tawakkulagrofarm-bda96.firebasestorage.app",
-        messagingSenderId: "137963760891",
-        appId: "1:137963760891:web:a15c1699b53397c205145e",
-        measurementId: "G-WPXQQCQS5T"
+
+   // ================= GOOGLE FIREBASE লাইভ সিঙ্ক (লগইন + নিরাপদ মার্জ) =================
+const firebaseConfig = {
+    apiKey: "AIzaSyB5-riBtKE7oEq94c3oLm6YlChTB2JLAjo",
+    authDomain: "tawakkulagrofarm-bda96.firebaseapp.com",
+    databaseURL: "https://tawakkulagrofarm-bda96-default-rtdb.firebaseio.com",
+    projectId: "tawakkulagrofarm-bda96",
+    storageBucket: "tawakkulagrofarm-bda96.firebasestorage.app",
+    messagingSenderId: "137963760891",
+    appId: "1:137963760891:web:a15c1699b53397c205145e",
+    measurementId: "G-WPXQQCQS5T"
+};
+
+// মুছে ফেলা এন্ট্রির চিহ্ন রাখা (যাতে অন্য ফোন থেকে আবার ফিরে না আসে)
+function markDeleted(id) {
+    if (!farmData.deleted) farmData.deleted = {};
+    farmData.deleted[String(id)] = Date.now();
+}
+
+// Firebase কখনো লিস্টকে অবজেক্ট বানিয়ে দেয়, তাই আবার লিস্টে রূপান্তর
+function toArr(x) {
+    if (Array.isArray(x)) return x.filter(Boolean);
+    if (x && typeof x === 'object') return Object.values(x);
+    return [];
+}
+
+// দুই দিকের এন্ট্রি মিলিয়ে একটা লিস্ট: যেটা নতুন আপডেট হয়েছে সেটা থাকবে, মুছে ফেলাগুলো বাদ যাবে
+function mergeList(a, b, deleted) {
+    const map = {};
+    toArr(a).concat(toArr(b)).forEach(function(r) {
+        if (!r || r.id == null) return;
+        const k = String(r.id);
+        if (deleted[k]) return;
+        if (!map[k] || (Number(r.updatedAt) || 0) > (Number(map[k].updatedAt) || 0)) {
+            map[k] = r;
+        }
+    });
+    return Object.values(map).sort(function(x, y) {
+        return (x.date || '').localeCompare(y.date || '') || (Number(x.id) - Number(y.id));
+    });
+}
+
+// ক্লাউড আর ফোনের ডেটা মার্জ করা
+function mergeFarmData(cloud, local, metaFrom) {
+    cloud = cloud || {};
+    local = local || {};
+    const deleted = Object.assign({}, cloud.deleted || {}, local.deleted || {});
+    const metaSrc = metaFrom === 'local' ? local : cloud;
+
+    const out = {
+        deleted: deleted,
+        batches: {},
+        partnerTx: {},
+        batchMeta: metaSrc.batchMeta || {},
+        partnerNames: metaSrc.partnerNames || local.partnerNames || cloud.partnerNames,
+        currentBatch: local.currentBatch || cloud.currentBatch
     };
 
-    if (typeof firebase !== 'undefined' && firebaseConfig.apiKey !== "আপনার_API_KEY_এখানে_দিন") {
-        firebase.initializeApp(firebaseConfig);
-        const cloudRef = firebase.database().ref('tawakkul_farm_live_data');
-        let isSyncingFromCloud = false;
+    const bKeys = new Set(Object.keys(cloud.batches || {})
+        .concat(Object.keys(local.batches || {}))
+        .concat(Object.keys(out.batchMeta)));
+    bKeys.forEach(function(k) {
+        out.batches[k] = mergeList((cloud.batches || {})[k], (local.batches || {})[k], deleted);
+    });
 
-        // ১. ক্লাউড থেকে ডেটা আসলে ৩ জনের ফোনেই অটো আপডেট ও ফোনের স্টোরেজে সেভ
-        cloudRef.on('value', function(snapshot) {
-            const cloudData = snapshot.val();
-            if (cloudData && cloudData.batches) {
-                isSyncingFromCloud = true;
-                farmData = cloudData;
+    const pKeys = new Set(Object.keys(cloud.partnerTx || {}).concat(Object.keys(local.partnerTx || {})));
+    pKeys.forEach(function(k) {
+        out.partnerTx[k] = mergeList((cloud.partnerTx || {})[k], (local.partnerTx || {})[k], deleted);
+    });
 
-                // ৩ জনের ফোনের ব্রাউজার ও ফাইল স্টোরেজে অটো-ব্যাকআপ সেভ
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(farmData));
-                if (typeof fileHandle !== 'undefined' && fileHandle) {
-                    writeToConnectedFile();
-                }
+    if (!out.partnerNames) delete out.partnerNames;
+    return out;
+}
 
-                renderBatchSelector();
-                updateBatchDisplay();
-                renderDashboardAndTable();
-                if (typeof renderPartnerSection === 'function') {
-                    renderPartnerSection();
-                }
-                updateStorageStatus('☁️ অনলাইন সিঙ্ক চালু: ৩ পার্টনারের হিসাব লাইভ ও ফোনে সেভ আছে', '#15803d');
-                isSyncingFromCloud = false;
-            }
-        });
-
-        // ২. যেকোনো পার্টনার হিসাব এন্ট্রি/এডিট/ডিলিট করলে ক্লাউডে পাঠানো
-        const baseSaveData = saveData;
-        saveData = function() {
-            baseSaveData();
-            if (!isSyncingFromCloud) {
-                cloudRef.set(farmData).catch(function(err) {
-                    console.error('ক্লাউড সিঙ্ক ত্রুটি:', err);
-                });
-            }
-        };
+// ফোনে এমন কিছু আছে কি না যা এখনো ক্লাউডে যায়নি (যেমন অফলাইনে দেওয়া এন্ট্রি)
+function needsPush(cloud, local) {
+    cloud = cloud || {};
+    const cDel = cloud.deleted || {};
+    for (const k in (local.deleted || {})) {
+        if (!cDel[k]) return true;
     }
+    function check(cMap, lMap) {
+        for (const b in (lMap || {})) {
+            const cIndex = {};
+            toArr((cMap || {})[b]).forEach(function(r) { cIndex[String(r.id)] = r; });
+            const lList = toArr(lMap[b]);
+            for (let i = 0; i < lList.length; i++) {
+                const r = lList[i];
+                const c = cIndex[String(r.id)];
+                if (cDel[String(r.id)]) continue;
+                if (!c || (Number(r.updatedAt) || 0) > (Number(c.updatedAt) || 0)) return true;
+            }
+        }
+        return false;
+    }
+    return check(cloud.batches, local.batches) || check(cloud.partnerTx, local.partnerTx);
+}
+
+let cloudRef = null;
+let isSyncingFromCloud = false;
+let cloudSyncStarted = false;
+
+// পুরো ডেটা ওভাররাইট না করে, ক্লাউডের ডেটার সাথে মিলিয়ে সেভ
+function pushToCloud() {
+    if (!cloudRef) return;
+    cloudRef.transaction(function(cloud) {
+        return mergeFarmData(cloud, farmData, 'local');
+    }, function(err) {
+        if (err) {
+            console.error('ক্লাউড সিঙ্ক ত্রুটি:', err);
+            updateStorageStatus('⚠️ ক্লাউডে সেভ হয়নি — ইন্টারনেট বা লগইন চেক করুন (ফোনে সেভ আছে)', '#be123c');
+        }
+    }, false);
+}
+
+function startCloudSync() {
+    if (cloudSyncStarted) return;
+    cloudSyncStarted = true;
+    cloudRef = firebase.database().ref('tawakkul_farm_live_data');
+
+    cloudRef.on('value', function(snapshot) {
+        const cloudData = snapshot.val();
+        const merged = mergeFarmData(cloudData, farmData, cloudData ? 'cloud' : 'local');
+
+        isSyncingFromCloud = true;
+        farmData = merged;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(farmData));
+        if (fileHandle) writeToConnectedFile();
+
+        renderBatchSelector();
+        updateBatchDisplay();
+        renderDashboardAndTable();
+        updateStorageStatus('☁️ অনলাইন সিঙ্ক চালু: ৩ পার্টনারের হিসাব লাইভ ও ফোনে সেভ আছে', '#15803d');
+        isSyncingFromCloud = false;
+
+        if (needsPush(cloudData, farmData)) pushToCloud();
+    }, function(err) {
+        console.error(err);
+        cloudSyncStarted = false;
+        updateStorageStatus('⚠️ ক্লাউডে অ্যাক্সেস নেই — সঠিক অ্যাকাউন্টে লগইন করুন', '#be123c');
+    });
+}
+
+function doLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const pass = document.getElementById('login-pass').value;
+    const errEl = document.getElementById('login-error');
+    errEl.style.display = 'none';
+
+    if (!email || !pass) {
+        errEl.textContent = 'ইমেইল ও পাসওয়ার্ড দুটোই লিখুন';
+        errEl.style.display = 'block';
+        return;
+    }
+    firebase.auth().signInWithEmailAndPassword(email, pass).catch(function() {
+        errEl.textContent = '❌ ইমেইল বা পাসওয়ার্ড ভুল';
+        errEl.style.display = 'block';
+    });
+}
+
+if (typeof firebase !== 'undefined') {
+    firebase.initializeApp(firebaseConfig);
+
+    firebase.auth().onAuthStateChanged(function(user) {
+        const overlay = document.getElementById('login-overlay');
+        if (user) {
+            overlay.style.display = 'none';
+            startCloudSync();
+        } else {
+            updateStorageStatus('🔒 লাইভ সিঙ্ক বন্ধ — লগইন করুন (হিসাব শুধু এই ফোনে সেভ হচ্ছে)', '#be123c');
+            overlay.style.display = 'flex';
+        }
+    });
+
+    const baseSaveData = saveData;
+    saveData = function() {
+        baseSaveData();
+        if (!isSyncingFromCloud) pushToCloud();
+    };
+}
     // Nikosh ফন্ট লোড করার কোড
     const nikoshLink = document.createElement('link');
     nikoshLink.rel = 'stylesheet';
