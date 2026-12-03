@@ -1119,7 +1119,7 @@
         } else if (modalMode === 'confirm') {
             inputEl.style.display = 'none';
             cancelBtn.style.display = 'inline-block';
-            okBtn.textContent = 'হ্যাঁ, মুছুন';
+            okBtn.textContent = options.okText || 'হ্যাঁ, মুছুন';
         } else {
             inputEl.style.display = 'none';
             cancelBtn.style.display = 'none';
@@ -1136,22 +1136,24 @@
     }
 
     function handleModalOk() {
-        const overlay = document.getElementById('custom-alert-overlay');
-        const inputVal = document.getElementById('custom-modal-input').value;
-        overlay.style.display = 'none';
+    const overlay = document.getElementById('custom-alert-overlay');
+    const inputVal = document.getElementById('custom-modal-input').value;
+    const cb = modalCallback;
+    const mode = modalMode;
+    const focusEl = alertFocusTarget;
 
-        if (modalMode === 'prompt' && modalCallback) {
-            modalCallback(inputVal);
-        } else if (modalMode === 'confirm' && modalCallback) {
-            modalCallback(true);
-        }
-        modalCallback = null;
+    modalCallback = null;
+    alertFocusTarget = null;
+    overlay.style.display = 'none';
 
-        if (alertFocusTarget) {
-            alertFocusTarget.focus();
-            alertFocusTarget = null;
-        }
+    if (mode === 'prompt' && cb) {
+        cb(inputVal);
+    } else if (mode === 'confirm' && cb) {
+        cb(true);
     }
+
+    if (focusEl) focusEl.focus();
+}
 
     function handleModalCancel() {
         const overlay = document.getElementById('custom-alert-overlay');
@@ -1286,12 +1288,16 @@
     }
 
     function sortBatchKeys(keys) {
-        return keys.slice().sort(function(a, b) {
-            const numA = parseInt(toEnglishNumber(a).replace(/\D/g, ''), 10) || 0;
-            const numB = parseInt(toEnglishNumber(b).replace(/\D/g, ''), 10) || 0;
-            return numA - numB;
-        });
-    }
+    const num = function(k) {
+        const n = parseInt(toEnglishNumber(k).replace(/\D/g, ''), 10);
+        return isNaN(n) ? 0 : n;
+    };
+    return keys.slice().sort(function(a, b) {
+        const diff = num(a) - num(b);
+        if (diff !== 0) return diff;
+        return a < b ? -1 : (a > b ? 1 : 0);
+    });
+}
 
        function getSortedBatchKeys() {
         return sortBatchKeys(Object.keys(farmData.batches));
@@ -1762,6 +1768,7 @@
 
         openCustomModal({
             mode: 'confirm',
+			okText: 'হ্যাঁ, ফিরিয়ে আনুন',
             msg: '"' + (item.batchTitle || '') + (item.batchName ? ' (' + item.batchName + ')' : '') + '"-এর মুছে ফেলা অংশ (হিসাব ' + toBengaliNumber(nRec) + 'টি, লেনদেন ' + toBengaliNumber(nTx) + 'টি) ফিরিয়ে আনতে চান?',
             callback: function() {
                 ensurePartnerData();
@@ -1803,7 +1810,7 @@
                 alert('✅ ফিরিয়ে আনা হয়েছে: ' + getBatchFullLabel(target));
             }
         });
-        document.getElementById('custom-alert-ok').textContent = 'হ্যাঁ, ফিরিয়ে আনুন';
+       
     }
 
     function deleteArchiveItem(id) {
@@ -2344,7 +2351,7 @@
     const excelTemplate = `
         <html xmlns:o="urn:schemas-microsoft-com:office:office"
               xmlns:x="urn:schemas-microsoft-com:office:excel"
-              xmlns="http://w3.org">
+              xmlns="http://www.w3.org/TR/REC-html40">
         <head>
             <meta charset="UTF-8">
             <!--[if gte mso 9]>
@@ -3232,13 +3239,12 @@ renderDashboardAndTable();
             setTimeout(() => {
                 openCustomModal({
                     mode: 'confirm',
+					okText: 'হ্যাঁ, তৈরি করুন',
                     msg: 'আপনার স্টোরেজে "Tawakkul_Agro_Farm.json" নামে একটি স্থায়ী ডেটা ফাইল তৈরি করতে চান? (একবার তৈরি করলে এরপর থেকে সব হিসাব অটোমেটিক এই ফাইলেই সেভ হবে)',
                     callback: function() {
                         autoCreateMainStorageFile();
                     }
                 });
-                const okBtn = document.getElementById('custom-alert-ok');
-                if (okBtn) okBtn.textContent = 'হ্যাঁ, তৈরি করুন';
                 const cancelBtn = document.getElementById('custom-alert-cancel');
                 if (cancelBtn) cancelBtn.style.display = 'none';
             }, 400);
@@ -3311,26 +3317,37 @@ async function shareOrDownloadBackup() {
         }
     }
 
-    function editPartnerNames() {
-        ensurePartnerData();
-        const n1 = prompt('১ম পার্টনারের নাম লিখুন:', farmData.partnerNames.p1);
-        if (n1 === null) return;
-        const n2 = prompt('২য় পার্টনারের নাম লিখুন:', farmData.partnerNames.p2);
-        if (n2 === null) return;
-        const n3 = prompt('৩য় পার্টনারের নাম লিখুন:', farmData.partnerNames.p3);
-        if (n3 === null) return;
+   function editPartnerNames() {
+    ensurePartnerData();
+    const keys = ['p1', 'p2', 'p3'];
+    const labels = ['১ম', '২য়', '৩য়'];
+    const newNames = {};
 
-        if (n1.trim()) farmData.partnerNames.p1 = n1.trim();
-        if (n2.trim()) farmData.partnerNames.p2 = n2.trim();
-        if (n3.trim()) farmData.partnerNames.p3 = n3.trim();
+    function ask(i) {
+        if (i >= keys.length) {
+            keys.forEach(function(k) {
+                if (newNames[k]) farmData.partnerNames[k] = newNames[k];
+            });
+            saveData();
+            renderPartnerSection();
+            return;
+        }
+        openCustomModal({
+            mode: 'prompt',
+            msg: labels[i] + ' পার্টনারের নাম লিখুন:',
+            defaultValue: farmData.partnerNames[keys[i]],
+            callback: function(val) {
+                newNames[keys[i]] = (val || '').trim();
+                ask(i + 1);
+            }
+        });
+    }
+    ask(0);
+}
 
-        saveData();
-        renderPartnerSection();
-   }
 
 
-
-           let editingPartnerTxId = null;
+  let editingPartnerTxId = null;
 
     function addPartnerTx() {
         ensurePartnerData();
