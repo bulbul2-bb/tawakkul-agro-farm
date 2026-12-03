@@ -840,7 +840,13 @@
                     <span id="qty-unit-badge" class="unit-badge"></span>
                 </div>
             </div>
-
+            <div id="litter-unit-box" style="display:none;">
+                <label>লিটারের একক</label>
+                <select id="litter-unit" onchange="updatePlaceholders()">
+                    <option value="বস্তা" selected>i. বস্তা</option>
+                    <option value="কেজি">ii. কেজি</option>
+                </select>
+            </div>
             <div id="weight-box" style="display:none;">
                 <label>মোট ওজন (কেজি)</label>
                 <div class="input-unit-wrap">
@@ -1913,10 +1919,16 @@
             qtyLabel.textContent = 'পরিমাণ';
             qtyInput.placeholder = '0';
         }
- const unitBadge = document.getElementById('qty-unit-badge');
+        const litterBox = document.getElementById('litter-unit-box');
+        if (litterBox) litterBox.style.display = (cat === 'litter_sell') ? 'block' : 'none';
+
+        const unitBadge = document.getElementById('qty-unit-badge');
         if (unitBadge) {
             const info = categoryNames[cat];
             unitBadge.textContent = (info && info.unit && info.unit !== '-') ? info.unit : '';
+            if (cat === 'litter_sell') {
+                unitBadge.textContent = document.getElementById('litter-unit').value;
+            }
         }
     }
 
@@ -1933,6 +1945,8 @@
         updatePlaceholders();
 
         document.getElementById('quantity').value = item.quantity;
+		document.getElementById('litter-unit').value = item.qtyUnit || 'বস্তা';
+        updatePlaceholders();
         if (document.getElementById('weight')) {
             document.getElementById('weight').value = item.weight || '';
         }
@@ -1985,7 +1999,7 @@
             document.getElementById('feed-bag-size').focus();
             return;
         }
-
+        const qtyUnitVal = (catVal === 'litter_sell') ? document.getElementById('litter-unit').value : '';
         const rateVal = parseFloat(document.getElementById('rate').value) || 0;
         const amtVal = parseFloat(document.getElementById('amount').value) || 0;
         let descVal = document.getElementById('description').value.trim();
@@ -2050,6 +2064,7 @@
                     amount: amtVal,
                     description: descVal,
                     customCategory: customCatVal,
+					qtyUnit: qtyUnitVal,
                     updatedAt: Date.now()
                 };
             }
@@ -2071,6 +2086,7 @@
                 amount: amtVal,
                 description: descVal,
                 customCategory: customCatVal,
+				qtyUnit: qtyUnitVal,
                 updatedAt: Date.now()
             });
         }
@@ -2090,7 +2106,7 @@
             document.getElementById('feed-bag-size').value = '';
             document.getElementById('feed-bag-size').style.color = '#64748b';
         }
-
+        document.getElementById('litter-unit').value = 'বস্তা';
         document.getElementById('rate').value = '';
         document.getElementById('amount').value = '';
         document.getElementById('description').value = '';
@@ -2166,7 +2182,7 @@
                     displayCatName += ' (' + (feedTypeLabels[item.feedType] || '') + ')';
                 }
 
-                let qtyText = item.quantity > 0 ? toBengaliNumber(item.quantity) + ' ' + info.unit : '-';
+                let qtyText = item.quantity > 0 ? toBengaliNumber(item.quantity) + ' ' + (item.qtyUnit || info.unit) : '-';
                 if (item.category === 'bird_sell' && item.weight > 0) {
                     qtyText += ' (' + toBengaliNumber(item.weight) + ' কেজি)';
                 }
@@ -2317,7 +2333,8 @@
                 catDisplay += ' (' + (feedTypeLabels[item.feedType] || '') + ')';
             }
 
-            let qtyDisplay = item.quantity > 0 ? item.quantity + (catObj.unit && catObj.unit !== '-' ? ' ' + catObj.unit : '') : '-';
+            const unitForRow = item.qtyUnit || catObj.unit;
+            let qtyDisplay = item.quantity > 0 ? item.quantity + (unitForRow && unitForRow !== '-' ? ' ' + unitForRow : '') : '-';
             if (item.category === 'bird_sell' && item.weight > 0) {
                 qtyDisplay += ' (' + item.weight + ' কেজি)';
             }
