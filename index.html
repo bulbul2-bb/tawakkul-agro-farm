@@ -280,7 +280,7 @@
         #partner-section summary {
             font-size: 16px !important;
         }
-        /* পার্টনার টেবিলের ব্যাকগ্রাউন্ড উজ্জ্বল সাদার বদলে চোখে আরামদায়ক সফট শেড */
+        /* পার্টনার টেবিলের ব্যাকগ্রাউন্ড উজ্জ্বল সাদার বদলে চোখে আরামদায়ক সফট শেড */
         #partner-summary-table,
         #partner-detail-table {
             background: #e2e8f0 !important;
@@ -376,6 +376,64 @@
         .custom-modal-cancel:hover {
             background: #cbd5e1;
         }
+        /* ব্যাচ মোছার অপশন ও আর্কাইভ */
+        .bd-opt {
+            display: flex !important;
+            align-items: center;
+            gap: 10px;
+            font-size: 15px !important;
+            font-weight: 600;
+            color: #1e293b;
+            padding: 9px 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 7px;
+            margin-bottom: 8px !important;
+            cursor: pointer;
+            text-align: left;
+            line-height: 1.35;
+        }
+        .bd-opt:hover { background: #f8fafc; }
+        .bd-opt input {
+            width: 18px !important;
+            height: 18px !important;
+            min-width: 18px;
+            padding: 0 !important;
+            margin: 0 !important;
+            cursor: pointer;
+        }
+        .bd-full { border-color: #fca5a5; background: #fff1f2; }
+        .bd-full:hover { background: #ffe4e6; }
+        .bd-note {
+            font-size: 13px;
+            color: #475569;
+            margin: 6px 0 16px 0;
+            text-align: left;
+            line-height: 1.4;
+        }
+        .arch-item {
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            text-align: left;
+            font-size: 14px;
+            color: #1e293b;
+            line-height: 1.5;
+            background: #f8fafc;
+        }
+        .arch-item strong { font-size: 15.5px; color: #0f172a; }
+        .arch-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+        .arch-actions button {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #0f172a;
+        }
+        .arch-actions button:hover { background: #f1f5f9; }
 	.dev-footer {
             text-align: right;
             margin-top: 22px;
@@ -516,7 +574,7 @@
                 margin: 0 !important;
             }
            table {
-                width: 99.5% !important; /* এখানে 100% এর বদলে 99.5% দেওয়া হয়েছে */
+                width: 99.5% !important; /* এখানে 100% এর বদলে 99.5% দেওয়া হয়েছে */
                 max-width: 99.5% !important;
                 margin-left: auto !important;
                 margin-right: auto !important;
@@ -631,7 +689,8 @@
                 </div>
                 <div class="batch-actions">
                     <button type="button" class="icon-btn icon-btn-edit" onclick="renameCurrentBatch()" title="ব্যাচের নাম পরিবর্তন করুন">✏️</button>
-                    <button type="button" class="icon-btn icon-btn-delete" onclick="deleteCurrentBatch()" title="এই ব্যাচটি মুছে ফেলুন">🗑️</button>
+                    <button type="button" id="batch-delete-btn" class="icon-btn icon-btn-delete" onclick="openBatchDeleteModal()" title="ব্যাচ বা ব্যাচের অংশ মুছুন" style="display:none;">🗑️</button>
+                    <button type="button" id="archive-btn" class="icon-btn icon-btn-edit" onclick="openArchive()" title="মুছে ফেলা অংশের আর্কাইভ" style="display:none;">🗂️</button>
                 </div>
             </div>
 
@@ -663,11 +722,11 @@
 
     <div class="dashboard-grid">
         <div class="card bg-green">
-            <h4>মোট আয়</h4>
+            <h4>মোট আয়</h4>
             <p id="total-income">৳ ০</p>
         </div>
         <div class="card bg-red">
-            <h4>মোট ব্যয়</h4>
+            <h4>মোট ব্যয়</h4>
             <p id="total-expense">৳ ০</p>
         </div>
         <div class="card bg-blue" id="balance-box">
@@ -724,19 +783,19 @@
                 <label>কাজের ধরন (ক্যাটাগরি)</label>
                                <select id="category" onchange="updatePlaceholders()">
                     <option value="" selected disabled>নির্বাচন করুন...</option>
-                    <optgroup label="১. ব্যয় ও মালামাল কেনা:">
+                    <optgroup label="১. ব্যয় ও মালামাল কেনা:">
                         <option value="chick_buy">i. মুরগির বাচ্চা কেনা</option>
                         <option value="feed_buy">ii. খাবার/ফিড কেনা</option>
                         <option value="medicine">iii. ওষুধ ও ভ্যাকসিন</option>
                         <option value="other_expense">iv. বিদ্যুৎ বিল</option>
-                        <option value="custom_expense">v. অন্যান্য ব্যয় ..</option>
+                        <option value="custom_expense">v. অন্যান্য ব্যয় ..</option>
                     </optgroup>
-                    <optgroup label="২. আয় ও বিক্রি:">
+                    <optgroup label="২. আয় ও বিক্রি:">
                         <option value="bird_sell">i. মুরগি বিক্রি</option>
                         <option value="egg_sell">ii. ডিম বিক্রি</option>
                         <option value="litter_sell">iii. লিটার বিক্রি</option>
                         <option value="sack_sell">iv. বস্তা বিক্রি</option>
-                        <option value="custom_income">v. অন্যান্য আয় ..</option>
+                        <option value="custom_income">v. অন্যান্য আয় ..</option>
                     </optgroup>
                     <optgroup label="৩. দৈনিক খামার আপডেট:">
                         <option value="feed_use">i. দৈনিক খাবার ব্যবহার</option>
@@ -758,7 +817,7 @@
                     <option value="" selected disabled>ফিড নির্বাচন করুন...</option>
                     <option value="pre_starter">i. প্রি-স্টার্টার (বাচ্চা)</option>
                     <option value="starter">ii. স্টার্টার</option>
-                    <option value="grower">iii. গ্রোয়ার / ফিনিশার</option>
+                    <option value="grower">iii. গ্রোয়ার / ফিনিশার</option>
                 </select>
             </div>
 
@@ -839,7 +898,7 @@
                     হাতে নগদ ক্যাশ: ০ ৳
                 </span> 
                 <span id="total-deposit-badge" style="background:#f8fafc; color:#0f172a; border:1.5px solid #94a3b8; padding:4px 10px; border-radius:6px; font-size:14.5px !important; font-weight:bold; white-space:nowrap; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
-                    মোট জমা হয়েছে: ০ ৳
+                    মোট জমা হয়েছে: ০ ৳
                 </span>
                 <button type="button" class="btn no-print" style="background:#ffffff; color:#000000; border:1px solid #cbd5e1; padding:4px 8px; font-size:12.5px !important; white-space:nowrap;" onclick="editPartnerNames()">✏️নাম সেট করুন</button>
             </div>
@@ -847,7 +906,7 @@
 
 
         <div style="margin-top:12px;">
-            <!-- টাকা জমা বা টাকা দেওয়ার ছোট ফর্ম (প্রিন্টে আসবে না) -->
+            <!-- টাকা জমা বা টাকা দেওয়ার ছোট ফর্ম (প্রিন্টে আসবে না) -->
             <div class="no-print" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap:8px; background:#ffffff; padding:10px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:12px;">
                <div style="position:relative;">
                     <label style="font-size:12.5px; font-weight:bold; display:block; margin-bottom:3px;">তারিখ</label>
@@ -873,7 +932,7 @@
                     <select id="p-type" onchange="this.style.color = this.value ? '#000000' : '#94a3b8'" style="width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:5px; font-size:14px; color:#94a3b8;">
                         <option value="" disabled selected style="color:#94a3b8;">নির্বাচন করুন...</option>
                         <option value="deposit" style="color:#000000;">i. ফান্ডে টাকা জমা দিল (+)</option>
-                        <option value="withdraw" style="color:#000000;">ii. পার্টনারকে টাকা দেওয়া হলো (-)</option>
+                        <option value="withdraw" style="color:#000000;">ii. পার্টনারকে টাকা দেওয়া হলো (-)</option>
                     </select>
                 </div>
                 <div>
@@ -889,7 +948,7 @@
                 </div>
             </div>
 
-            <!-- পার্টনারের চূড়ান্ত হিসাব সামারি টেবিল -->
+            <!-- পার্টনারের চূড়ান্ত হিসাব সামারি টেবিল -->
             <div style="overflow-x:auto; margin-bottom:8px;">
                 <table id="partner-summary-table" style="width:100%; border-collapse:collapse; background:#ffffff; font-size:14.5px;">
                     <thead>
@@ -899,8 +958,8 @@
                             <th style="border:1px solid #94a3b8; padding:7px; text-align:center;">ফান্ডে জমা</th>
                             <th style="border:1px solid #94a3b8; padding:7px; text-align:center;">চলতি জমা/ বাকি</th>
                             <th style="border:1px solid #94a3b8; padding:7px; text-align:center;">লাভ / ক্ষতির ভাগ (১/৩)</th>
-                            <th style="border:1px solid #94a3b8; padding:7px; text-align:center;">ইতিমধ্যে নিয়েছেন</th>
-                            <th style="border:1px solid #94a3b8; padding:7px; text-align:center;">চূড়ান্ত নিষ্পত্তি (ব্যাচ শেষে)</th>
+                            <th style="border:1px solid #94a3b8; padding:7px; text-align:center;">ইতিমধ্যে নিয়েছেন</th>
+                            <th style="border:1px solid #94a3b8; padding:7px; text-align:center;">চূড়ান্ত নিষ্পত্তি (ব্যাচ শেষে)</th>
                         </tr>
                     </thead>
                     <tbody id="partner-summary-body"></tbody>
@@ -945,7 +1004,7 @@
         <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
             <button type="button" class="btn" style="background:#ffffff; color:#000000; border:1px solid #cbd5e1; padding:5px 10px; font-size:13px; box-shadow:0 1px 2px rgba(0,0,0,0.06);" onclick="securePrint()">🖨 PDF / প্রিন্ট করুন</button>
             <button type="button" class="btn" style="background:#ffffff; color:#000000; border:1px solid #cbd5e1; padding:5px 10px; font-size:13px; box-shadow:0 1px 2px rgba(0,0,0,0.06);" onclick="exportToCSV()">📊 Excel ডাউনলোড</button>
-            <button type="button" class="btn" style="background:#ffffff; color:#000000; border:1px solid #cbd5e1; padding:5px 10px; font-size:13px; box-shadow:0 1px 2px rgba(0,0,0,0.06);" onclick="shareOrDownloadBackup()">☁️ শেয়ার / সেভ</button>
+            <button type="button" class="btn" style="background:#ffffff; color:#000000; border:1px solid #cbd5e1; padding:5px 10px; font-size:13px; box-shadow:0 1px 2px rgba(0,0,0,0.06);" onclick="shareOrDownloadBackup()">☁️ শেয়ার / সেভ</button>
             <button type="button" class="btn" style="background:#ffffff; color:#000000; border:1px solid #cbd5e1; padding:5px 10px; font-size:13px; box-shadow:0 1px 2px rgba(0,0,0,0.06);" onclick="document.getElementById('merge-file-input').click()">🔗 অন্য ফাইল একত্রিত করুন</button>
             <input type="file" id="merge-file-input" accept=".json" multiple style="display:none;" onchange="mergeBackups(event)">
         </div>
@@ -1006,6 +1065,34 @@
         </div>
     </div>
 </div>
+
+<!-- ব্যাচ মোছার অপশন (শুধু মেইন পার্টনার) -->
+<div id="batch-delete-overlay" class="custom-modal-overlay" style="z-index:9990;" onclick="if(event.target === this) closeBatchDeleteModal()">
+    <div class="custom-modal-box" style="max-width:440px; border-top-color:#be123c;">
+        <p id="bd-title" class="custom-modal-msg" style="margin-bottom:14px;"></p>
+        <label class="bd-opt"><input type="checkbox" id="bd-records"> <span>খামারের সব হিসাব ও স্টক এন্ট্রি (<span id="bd-records-count">০</span>টি)</span></label>
+        <label class="bd-opt"><input type="checkbox" id="bd-partner"> <span>পার্টনারদের টাকা জমা ও প্রদানের লেনদেন (<span id="bd-partner-count">০</span>টি)</span></label>
+        <label class="bd-opt"><input type="checkbox" id="bd-name"> <span>ব্যাচের নাম (<span id="bd-name-text">-</span>)</span></label>
+        <label class="bd-opt bd-full"><input type="checkbox" id="bd-full" onchange="onFullDeleteToggle()"> <span>🗑️ পুরো ব্যাচ নম্বরসহ মুছে ফেলুন<br><small style="font-weight:600; color:#be123c;">পরের ব্যাচগুলোর নম্বর এক ঘর করে এগিয়ে আসবে, নাম একই থাকবে</small></span></label>
+        <p class="bd-note">📁 যা মুছবেন তার একটা কপি আপনার আর্কাইভে (🗂️) থাকবে, আর এই ফোনে একটা ফাইলও ডাউনলোড হবে।</p>
+        <div class="custom-modal-actions">
+            <button type="button" class="custom-modal-cancel" onclick="closeBatchDeleteModal()">বাতিল</button>
+            <button type="button" class="custom-modal-btn" style="background:#be123c;" onclick="confirmBatchDelete()">মুছে ফেলুন</button>
+        </div>
+    </div>
+</div>
+
+<!-- মুছে ফেলা অংশের আর্কাইভ (শুধু মেইন পার্টনার) -->
+<div id="archive-overlay" class="custom-modal-overlay" style="z-index:9990;" onclick="if(event.target === this) closeArchive()">
+    <div class="custom-modal-box" style="max-width:560px;">
+        <p class="custom-modal-msg" style="margin-bottom:12px;">🗂️ মুছে ফেলা অংশের আর্কাইভ</p>
+        <div id="archive-list" style="max-height:60vh; overflow-y:auto; margin-bottom:14px;"></div>
+        <div class="custom-modal-actions">
+            <button type="button" class="custom-modal-cancel" onclick="closeArchive()">বন্ধ করুন</button>
+        </div>
+    </div>
+</div>
+
 <script>
 
        let alertFocusTarget = null;
@@ -1123,8 +1210,8 @@
         sack_sell: { text: 'বস্তা বিক্রি', type: 'income', unit: 'টি' },
         feed_use: { text: 'ফিড ব্যবহার', type: 'stock', unit: 'বস্তা' },
         bird_death: { text: 'মুরগি মৃত্যু', type: 'stock', unit: 'টি' },
-        custom_expense: { text: 'অন্যান্য ব্যয়', type: 'expense', unit: 'টাকা' },
-        custom_income: { text: 'অন্যান্য আয়', type: 'income', unit: 'টাকা' },
+        custom_expense: { text: 'অন্যান্য ব্যয়', type: 'expense', unit: 'টাকা' },
+        custom_income: { text: 'অন্যান্য আয়', type: 'income', unit: 'টাকা' },
         custom_stock: { text: 'অন্যান্য আপডেট', type: 'stock', unit: '-' },
 
     };
@@ -1168,7 +1255,15 @@
         return '';
     }
 
+    // ব্যাচের নম্বর এখন ক্রম অনুযায়ী হিসাব হয় (মাঝের ব্যাচ মুছলে পরেরগুলো এগিয়ে আসে)
     function formatBatchTitle(name) {
+        if (farmData && farmData.batches && Object.prototype.hasOwnProperty.call(farmData.batches, name)) {
+            const idx = getSortedBatchKeys().indexOf(name);
+            if (idx !== -1) {
+                const num = idx + 1;
+                return 'ব্যাচ-' + toBengaliNumber(num < 10 ? '0' + num : String(num));
+            }
+        }
         const str = String(name).trim();
         const eng = toEnglishNumber(str);
         if (/^\d+$/.test(eng)) {
@@ -1185,12 +1280,30 @@
         return str;
     }
 
-       function getSortedBatchKeys() {
-        return Object.keys(farmData.batches).sort(function(a, b) {
+    function getBatchFullLabel(key) {
+        const cName = getBatchCustomName(key);
+        return cName ? formatBatchTitle(key) + ' (' + cName + ')' : formatBatchTitle(key);
+    }
+
+    function sortBatchKeys(keys) {
+        return keys.slice().sort(function(a, b) {
             const numA = parseInt(toEnglishNumber(a).replace(/\D/g, ''), 10) || 0;
             const numB = parseInt(toEnglishNumber(b).replace(/\D/g, ''), 10) || 0;
             return numA - numB;
         });
+    }
+
+       function getSortedBatchKeys() {
+        return sortBatchKeys(Object.keys(farmData.batches));
+    }
+
+    // নতুন ব্যাচের জন্য স্থায়ী, অনন্য কী (একসাথে দুই ফোনে ব্যাচ বানালেও মিশে যাবে না)
+    function createBatchKey() {
+        let key = 'b' + Date.now();
+        while (farmData.batches[key] || (farmData.deletedBatches && farmData.deletedBatches[key])) {
+            key = 'b' + (Date.now() + Math.floor(Math.random() * 1000));
+        }
+        return key;
     }
 
     function updateBatchDisplay() {
@@ -1217,8 +1330,7 @@
             const sortedKeys = getSortedBatchKeys();
             sortedKeys.forEach(function(name) {
                 const opt = document.createElement('option');
-                const cName = getBatchCustomName(name);
-                opt.value = cName ? formatBatchTitle(name) + ' (' + cName + ')' : formatBatchTitle(name);
+                opt.value = getBatchFullLabel(name);
                 datalist.appendChild(opt);
             });
         }
@@ -1229,7 +1341,7 @@
         const selector = document.getElementById('batch-selector');
         if (!selector) return;
         selector.innerHTML = '';
-        const batchKeys = Object.keys(farmData.batches);
+        const batchKeys = getSortedBatchKeys();
         
         if (typeof farmData.currentBatch !== 'string' || !farmData.batches[farmData.currentBatch]) {
             farmData.currentBatch = batchKeys[0];
@@ -1255,21 +1367,29 @@
         if (!query) return;
 
         const engQuery = toEnglishNumber(query);
-        const batchKeys = Object.keys(farmData.batches);
+        const numQuery = engQuery.replace(/\D/g, '');
+        const batchKeys = getSortedBatchKeys();
 
-        let found = batchKeys.find(function(name) {
-            const engName = toEnglishNumber(name).toLowerCase();
-            const cName = getBatchCustomName(name).toLowerCase();
-            const fullLabel = (formatBatchTitle(name) + ' (' + cName + ')').toLowerCase();
-            const numInName = engName.replace(/\D/g, '');
-            const numInQuery = engQuery.replace(/\D/g, '');
-            
-            return name.toLowerCase() === query || 
-                   engName.includes(engQuery) || 
-                   (cName && cName.includes(query)) ||
-                   fullLabel === query ||
-                   (numInName !== '' && numInQuery !== '' && Number(numInName) === Number(numInQuery));
+        // ১. ড্রপডাউন থেকে বেছে নেওয়া পুরো লেবেল হুবহু মিললে
+        let found = batchKeys.find(function(key) {
+            return getBatchFullLabel(key).toLowerCase() === query;
         });
+
+        // ২. ব্যাচ নম্বর মিললে (যেমন "৩" বা "ব্যাচ-০৩")
+        if (!found && numQuery !== '') {
+            found = batchKeys.find(function(key) {
+                const num = toEnglishNumber(formatBatchTitle(key)).replace(/\D/g, '');
+                return num !== '' && Number(num) === Number(numQuery);
+            });
+        }
+
+        // ৩. ব্যাচের নামের অংশ মিললে
+        if (!found) {
+            found = batchKeys.find(function(key) {
+                const cName = getBatchCustomName(key).toLowerCase();
+                return cName && (cName.includes(query) || toEnglishNumber(cName).includes(engQuery));
+            });
+        }
 
         if (found) {
             farmData.currentBatch = found;
@@ -1282,7 +1402,7 @@
             renderDashboardAndTable();
             input.value = '';
         } else {
-            alert('"' + input.value + '" নামে কোনো ব্যাচ পাওয়া যায়নি!');
+            alert('"' + input.value + '" নামে কোনো ব্যাচ পাওয়া যায়নি!');
         }
     }
     function showBatchDropdown(filterText = '') {
@@ -1295,16 +1415,14 @@
 
         const filteredKeys = sortedKeys.filter(name => {
             if (!query) return true;
-            const cName = getBatchCustomName(name).toLowerCase();
-            const fullLabel = (formatBatchTitle(name) + (cName ? ' (' + cName + ')' : '')).toLowerCase();
+            const fullLabel = getBatchFullLabel(name).toLowerCase();
             return toEnglishNumber(fullLabel).includes(query);
         });
 
         const listToShow = filteredKeys.length > 0 ? filteredKeys : sortedKeys;
 
         listToShow.forEach(name => {
-            const cName = getBatchCustomName(name);
-            const label = cName ? formatBatchTitle(name) + ' (' + cName + ')' : formatBatchTitle(name);
+            const label = getBatchFullLabel(name);
             const item = document.createElement('div');
             item.textContent = label;
             item.style.cssText = 'padding:6px 12px; cursor:pointer; font-size:14.5px; border-bottom:1px solid #f1f5f9; color:#0f172a; font-weight:' + (name === farmData.currentBatch ? 'bold' : 'normal') + '; background:' + (name === farmData.currentBatch ? '#eff6ff' : '#ffffff') + ';';
@@ -1349,27 +1467,12 @@
             return;
         }
 
-
-        let maxNum = 0;
-        Object.keys(farmData.batches).forEach(function(key) {
-            const eng = toEnglishNumber(key);
-            const digits = eng.replace(/\D/g, '');
-            if (digits) {
-                const n = parseInt(digits, 10);
-                if (n > maxNum) maxNum = n;
-            }
-        });
-
-        const nextNum = maxNum + 1;
-        const formatted = nextNum < 10 ? '0' + nextNum : String(nextNum);
-        const name = 'ব্যাচ-' + toBengaliNumber(formatted);
+        const name = createBatchKey();
 
         if (!farmData.batchMeta) {
             farmData.batchMeta = {};
         }
-        if (customLabel) {
-            farmData.batchMeta[name] = customLabel;
-        }
+        farmData.batchMeta[name] = customLabel;
 
         farmData.batches[name] = [];
         farmData.currentBatch = name;
@@ -1398,12 +1501,7 @@
             defaultValue: oldName,
             callback: function(newName) {
                 if (!farmData.batchMeta) farmData.batchMeta = {};
-                const trimmed = newName.trim();
-                if (trimmed) {
-                    farmData.batchMeta[current] = trimmed;
-                } else {
-                    delete farmData.batchMeta[current];
-                }
+                farmData.batchMeta[current] = newName.trim();
                 saveData();
                 renderBatchSelector();
                 updateBatchDisplay();
@@ -1411,57 +1509,316 @@
         });
     }
 
-        // মাঝখানে বাদ পড়া সিরিয়াল (যেমন ০২, ০৪) স্বয়ংক্রিয়ভাবে পূরণ করার ফাংশন
-    (function fillMissingBatchSerials() {
-        let maxNum = 0;
-        const existingNums = new Set();
-        Object.keys(farmData.batches).forEach(function(key) {
-            const digits = toEnglishNumber(key).replace(/\D/g, '');
-            if (digits) {
-                const n = parseInt(digits, 10);
-                existingNums.add(n);
-                if (n > maxNum) maxNum = n;
+    // ================= ব্যাচ মোছা ও আর্কাইভ (শুধু মেইন পার্টনার) =================
+    let archiveCache = {};
+
+    function escapeHtml(str) {
+        return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function openBatchDeleteModal() {
+        if (!isMainPartner()) {
+            alert('শুধু মেইন পার্টনার ব্যাচ মুছতে পারবেন।');
+            return;
+        }
+        ensurePartnerData();
+        const key = farmData.currentBatch;
+        const records = farmData.batches[key] || [];
+        const ptx = farmData.partnerTx[key] || [];
+        const cName = getBatchCustomName(key);
+
+        document.getElementById('bd-title').textContent = '"' + getBatchFullLabel(key) + '" থেকে কী মুছতে চান?';
+        document.getElementById('bd-records-count').textContent = toBengaliNumber(records.length);
+        document.getElementById('bd-partner-count').textContent = toBengaliNumber(ptx.length);
+        document.getElementById('bd-name-text').textContent = cName || 'নাম নেই';
+
+        ['bd-records', 'bd-partner', 'bd-name', 'bd-full'].forEach(function(id) {
+            const el = document.getElementById(id);
+            el.checked = false;
+            el.disabled = false;
+        });
+        document.getElementById('batch-delete-overlay').style.display = 'flex';
+    }
+
+    function closeBatchDeleteModal() {
+        document.getElementById('batch-delete-overlay').style.display = 'none';
+    }
+
+    function onFullDeleteToggle() {
+        const full = document.getElementById('bd-full').checked;
+        ['bd-records', 'bd-partner', 'bd-name'].forEach(function(id) {
+            const el = document.getElementById(id);
+            el.checked = full;
+            el.disabled = full;
+        });
+    }
+
+    function currentUserEmail() {
+        try {
+            const u = firebase.auth().currentUser;
+            return (u && u.email) ? u.email : '';
+        } catch (e) {
+            return '';
+        }
+    }
+
+    function downloadArchiveFile(item) {
+        try {
+            const d = new Date(item.deletedAt || Date.now());
+            const stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            const batchNo = toEnglishNumber(item.batchTitle || '').replace(/\D/g, '') || 'x';
+            const fileName = 'Tawakkul_Deleted_Batch-' + batchNo + '_' + stamp + '.json';
+            const blob = new Blob([JSON.stringify(item, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        } catch (e) {
+            console.error('আর্কাইভ ফাইল ডাউনলোড ত্রুটি:', e);
+        }
+    }
+
+    function saveArchiveToCloud(item) {
+        if (typeof firebase === 'undefined' || !firebase.apps.length || !isMainPartner()) return;
+        firebase.database().ref(ARCHIVE_PATH).push(item).catch(function(err) {
+            console.error('আর্কাইভ সেভ ত্রুটি:', err);
+            alert('⚠️ মুছে ফেলা অংশ অনলাইন আর্কাইভে সেভ হয়নি। তবে ফোনে ডাউনলোড হওয়া ফাইলে কপি আছে।');
+        });
+    }
+
+    function confirmBatchDelete() {
+        const full = document.getElementById('bd-full').checked;
+        const delRecords = full || document.getElementById('bd-records').checked;
+        const delPartner = full || document.getElementById('bd-partner').checked;
+        const delName = full || document.getElementById('bd-name').checked;
+
+        if (!delRecords && !delPartner && !delName) {
+            alert('কী মুছবেন, অন্তত একটা বেছে নিন।');
+            return;
+        }
+        if (full && Object.keys(farmData.batches).length <= 1) {
+            alert('শুধু একটাই ব্যাচ আছে, তাই পুরো ব্যাচ মোছা যাবে না। চাইলে হিসাব ও লেনদেন খালি করতে পারেন।');
+            return;
+        }
+
+        const key = farmData.currentBatch;
+        const label = getBatchFullLabel(key);
+        let confirmMsg = '"' + label + '" থেকে বেছে নেওয়া অংশ মুছে ফেলতে চান? সবার ফোন থেকে মুছে যাবে।';
+        if (full) {
+            confirmMsg = '"' + label + '" পুরোপুরি মুছে ফেলতে চান? সবার ফোন থেকে মুছে যাবে, আর পরের ব্যাচগুলোর নম্বর এক ঘর এগিয়ে আসবে।';
+        }
+
+        openCustomModal({
+            mode: 'confirm',
+            msg: confirmMsg,
+            callback: function() {
+                ensurePartnerData();
+                const keysBefore = getSortedBatchKeys();
+                const idx = keysBefore.indexOf(key);
+                const records = farmData.batches[key] || [];
+                const ptx = (farmData.partnerTx && farmData.partnerTx[key]) || [];
+                const cName = getBatchCustomName(key);
+
+                // ১. মুছে ফেলার আগে কপি তৈরি
+                const archiveItem = JSON.parse(JSON.stringify({
+                    batchKey: key,
+                    batchTitle: formatBatchTitle(key),
+                    batchName: cName || '',
+                    deletedAt: Date.now(),
+                    deletedBy: currentUserEmail(),
+                    parts: { records: delRecords, partnerTx: delPartner, name: delName, full: full },
+                    records: delRecords ? records : [],
+                    partnerTx: delPartner ? ptx : [],
+                    partnerNames: farmData.partnerNames || {}
+                }));
+                downloadArchiveFile(archiveItem);
+                saveArchiveToCloud(archiveItem);
+
+                // ২. বেছে নেওয়া অংশ মোছা
+                if (delRecords) {
+                    records.forEach(function(r) { markDeleted(r.id); });
+                    farmData.batches[key] = [];
+                }
+                if (delPartner) {
+                    ptx.forEach(function(t) { markDeleted(t.id); });
+                    farmData.partnerTx[key] = [];
+                }
+                if (delName) {
+                    if (!farmData.batchMeta) farmData.batchMeta = {};
+                    farmData.batchMeta[key] = '';
+                }
+                if (full) {
+                    if (!farmData.deletedBatches) farmData.deletedBatches = {};
+                    farmData.deletedBatches[key] = Date.now();
+                    delete farmData.batches[key];
+                    if (farmData.partnerTx) delete farmData.partnerTx[key];
+                    if (farmData.batchMeta) delete farmData.batchMeta[key];
+                    if (farmData.batchList) delete farmData.batchList[key];
+
+                    const keysAfter = getSortedBatchKeys();
+                    farmData.currentBatch = keysAfter[Math.max(0, idx - 1)] || keysAfter[0];
+                }
+
+                closeBatchDeleteModal();
+                saveData();
+                renderBatchSelector();
+                updateBatchDisplay();
+                renderDashboardAndTable();
+
+                if (full) {
+                    alert('✅ "' + label + '" পুরোপুরি মুছে ফেলা হয়েছে। পরের ব্যাচগুলোর নম্বর এক ঘর এগিয়েছে। কপি আর্কাইভে ও ফোনে সেভ হয়েছে।');
+                } else {
+                    alert('✅ বেছে নেওয়া অংশ মুছে ফেলা হয়েছে। কপি আর্কাইভে ও ফোনে সেভ হয়েছে।');
+                }
             }
         });
-        let changed = false;
-        for (let i = 1; i <= maxNum; i++) {
-            if (!existingNums.has(i)) {
-                const padded = i < 10 ? '0' + i : String(i);
-                farmData.batches['ব্যাচ-' + toBengaliNumber(padded)] = [];
-                changed = true;
-            }
+    }
+
+    function archivePartsText(p) {
+        p = p || {};
+        if (p.full) return 'পুরো ব্যাচ (নম্বরসহ)';
+        const a = [];
+        if (p.records) a.push('খামারের হিসাব');
+        if (p.partnerTx) a.push('পার্টনার লেনদেন');
+        if (p.name) a.push('ব্যাচের নাম');
+        return a.join(', ') || '-';
+    }
+
+    function formatDateTime(ts) {
+        const d = new Date(ts || 0);
+        const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        let time = '';
+        try {
+            time = d.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+        } catch (e) {}
+        return formatShortDate(iso) + (time ? ', ' + time : '');
+    }
+
+    function openArchive() {
+        if (!isMainPartner()) {
+            alert('আর্কাইভ শুধু মেইন পার্টনার দেখতে পারবেন।');
+            return;
         }
-        if (changed) saveData();
-    })();
+        const listEl = document.getElementById('archive-list');
+        listEl.innerHTML = '<p style="text-align:center; color:#64748b;">লোড হচ্ছে...</p>';
+        document.getElementById('archive-overlay').style.display = 'flex';
 
-   function deleteCurrentBatch() {
-    const current = farmData.currentBatch;
-    const cName = getBatchCustomName(current);
-    const displayTitle = cName ? formatBatchTitle(current) + ' (' + cName + ')' : formatBatchTitle(current);
-
-    openCustomModal({
-        mode: 'confirm',
-        msg: 'আপনি কি নিশ্চিতভাবে "' + displayTitle + '"-এর সকল হিসাব ও পার্টনার লেনদেন মুছে ব্যাচটি খালি করতে চান? (ব্যাচ নম্বরটি থাকবে)',
-        callback: function() {
-            (farmData.batches[current] || []).forEach(function(item) { markDeleted(item.id); });
-            farmData.batches[current] = [];
-
-            if (farmData.partnerTx && Array.isArray(farmData.partnerTx[current])) {
-                farmData.partnerTx[current].forEach(function(tx) { markDeleted(tx.id); });
-                farmData.partnerTx[current] = [];
+        firebase.database().ref(ARCHIVE_PATH).once('value').then(function(snap) {
+            const val = snap.val() || {};
+            archiveCache = val;
+            const ids = Object.keys(val).sort(function(a, b) {
+                return (val[b].deletedAt || 0) - (val[a].deletedAt || 0);
+            });
+            if (!ids.length) {
+                listEl.innerHTML = '<p style="text-align:center; color:#64748b;">আর্কাইভ খালি — এখনো কিছু মোছা হয়নি।</p>';
+                return;
             }
+            listEl.innerHTML = ids.map(function(id) {
+                const it = val[id];
+                const nRec = toArr(it.records).length;
+                const nTx = toArr(it.partnerTx).length;
+                const title = escapeHtml(it.batchTitle || '') + (it.batchName ? ' (' + escapeHtml(it.batchName) + ')' : '');
+                const restored = it.restoredAt
+                    ? '<div style="color:#15803d; font-weight:bold;">♻️ ফিরিয়ে আনা হয়েছে: ' + formatDateTime(it.restoredAt) + '</div>'
+                    : '';
+                return '<div class="arch-item">' +
+                    '<strong>' + title + '</strong>' +
+                    '<div>🕒 মোছা হয়েছে: ' + formatDateTime(it.deletedAt) + '</div>' +
+                    '<div>🗑️ যা মোছা হয়েছে: ' + archivePartsText(it.parts) + '</div>' +
+                    '<div>📋 হিসাব: ' + toBengaliNumber(nRec) + 'টি, পার্টনার লেনদেন: ' + toBengaliNumber(nTx) + 'টি</div>' +
+                    restored +
+                    '<div class="arch-actions">' +
+                        '<button type="button" onclick="downloadArchiveById(\'' + id + '\')">⬇️ ডাউনলোড</button>' +
+                        '<button type="button" onclick="restoreArchive(\'' + id + '\')">♻️ ফিরিয়ে আনুন</button>' +
+                        '<button type="button" onclick="deleteArchiveItem(\'' + id + '\')" style="color:#be123c;">✖ আর্কাইভ থেকে মুছুন</button>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }).catch(function(err) {
+            console.error(err);
+            listEl.innerHTML = '<p style="text-align:center; color:#be123c;">⚠️ আর্কাইভ লোড করা যায়নি। ইন্টারনেট ও Firebase Rules চেক করুন।</p>';
+        });
+    }
 
-            if (farmData.batchMeta && farmData.batchMeta[current]) {
-                delete farmData.batchMeta[current];
+    function closeArchive() {
+        document.getElementById('archive-overlay').style.display = 'none';
+    }
+
+    function downloadArchiveById(id) {
+        if (archiveCache[id]) downloadArchiveFile(archiveCache[id]);
+    }
+
+    function restoreArchive(id) {
+        const item = archiveCache[id];
+        if (!item) return;
+        const nRec = toArr(item.records).length;
+        const nTx = toArr(item.partnerTx).length;
+
+        openCustomModal({
+            mode: 'confirm',
+            msg: '"' + (item.batchTitle || '') + (item.batchName ? ' (' + item.batchName + ')' : '') + '"-এর মুছে ফেলা অংশ (হিসাব ' + toBengaliNumber(nRec) + 'টি, লেনদেন ' + toBengaliNumber(nTx) + 'টি) ফিরিয়ে আনতে চান?',
+            callback: function() {
+                ensurePartnerData();
+                let target = item.batchKey;
+                const keyAlive = target && farmData.batches[target] !== undefined && !(farmData.deletedBatches && farmData.deletedBatches[target]);
+                if (item.parts && item.parts.full || !keyAlive) {
+                    target = createBatchKey();
+                    farmData.batches[target] = [];
+                }
+                if (!Array.isArray(farmData.batches[target])) farmData.batches[target] = [];
+                if (!Array.isArray(farmData.partnerTx[target])) farmData.partnerTx[target] = [];
+
+                // মুছে ফেলা আইডি আবার ব্যবহার করা যায় না, তাই নতুন আইডি দিয়ে ফেরত আনা
+                const now = Date.now();
+                let n = 0;
+                const newId = function() {
+                    n++;
+                    return now + Math.floor(Math.random() * 10000) + n * 10007;
+                };
+                toArr(item.records).forEach(function(r) {
+                    farmData.batches[target].push(Object.assign({}, r, { id: newId(), updatedAt: now }));
+                });
+                toArr(item.partnerTx).forEach(function(t) {
+                    farmData.partnerTx[target].push(Object.assign({}, t, { id: newId(), updatedAt: now }));
+                });
+                if (item.batchName && !getBatchCustomName(target)) {
+                    if (!farmData.batchMeta) farmData.batchMeta = {};
+                    farmData.batchMeta[target] = item.batchName;
+                }
+
+                farmData.currentBatch = target;
+                firebase.database().ref(ARCHIVE_PATH + '/' + id + '/restoredAt').set(now).catch(function() {});
+
+                closeArchive();
+                saveData();
+                renderBatchSelector();
+                updateBatchDisplay();
+                renderDashboardAndTable();
+                alert('✅ ফিরিয়ে আনা হয়েছে: ' + getBatchFullLabel(target));
             }
+        });
+        document.getElementById('custom-alert-ok').textContent = 'হ্যাঁ, ফিরিয়ে আনুন';
+    }
 
-            saveData();
-            renderBatchSelector();
-            updateBatchDisplay();
-            renderDashboardAndTable();
-        }
-    });
-}
+    function deleteArchiveItem(id) {
+        openCustomModal({
+            mode: 'confirm',
+            msg: 'আর্কাইভ থেকে এই কপিটা স্থায়ীভাবে মুছে ফেলতে চান? এরপর আর ফিরিয়ে আনা যাবে না।',
+            callback: function() {
+                firebase.database().ref(ARCHIVE_PATH + '/' + id).remove().then(function() {
+                    openArchive();
+                }).catch(function() {
+                    alert('⚠️ মুছতে পারা যায়নি। ইন্টারনেট চেক করুন।');
+                });
+            }
+        });
+    }
 
 
 
@@ -1638,9 +1995,9 @@
         const current = farmData.currentBatch;
         if (!Array.isArray(farmData.batches[current])) {
             farmData.batches[current] = [];
-        } // <--- এই ব্র্যাকেটটি এখানে বন্ধ করতে হবে
+        }
 
-        // ফান্ডে পর্যাপ্ত নগদ ক্যাশ না থাকলে ব্যয় (Expense) এন্ট্রি বন্ধ রাখা
+        // ফান্ডে পর্যাপ্ত নগদ ক্যাশ না থাকলে ব্যয় (Expense) এন্ট্রি বন্ধ রাখা
         const entryInfo = categoryNames[catVal] || { type: 'expense' };
         if (entryInfo.type === 'expense') {
             ensurePartnerData();
@@ -1679,14 +2036,14 @@
                     category: catVal,
                     quantity: qtyVal,
                     weight: weightVal,
-                 feedType: feedTypeVal,
-                 feedKg: feedKgVal,
+                    feedType: feedTypeVal,
+                    feedKg: feedKgVal,
                     bagSize: bagSizeVal,
                     rate: rateVal,
                     amount: amtVal,
                     description: descVal,
                     customCategory: customCatVal,
-		updatedAt: Date.now()
+                    updatedAt: Date.now()
                 };
             }
             editingId = null;
@@ -1699,16 +2056,15 @@
                 date: dateVal,
                 category: catVal,
                 quantity: qtyVal,
-     		weight: weightVal,
+                weight: weightVal,
                 feedType: feedTypeVal,
                 feedKg: feedKgVal,
-                    bagSize: bagSizeVal,
-
+                bagSize: bagSizeVal,
                 rate: rateVal,
                 amount: amtVal,
                 description: descVal,
                 customCategory: customCatVal,
-		updatedAt: Date.now()
+                updatedAt: Date.now()
             });
         }
 
@@ -1744,7 +2100,7 @@
             mode: 'confirm',
             msg: 'এই এন্ট্রিটি মুছে ফেলতে চান?',
             callback: function() {
-		markDeleted(id);
+                markDeleted(id);
                 const current = farmData.currentBatch;
                 farmData.batches[current] = farmData.batches[current].filter(function(item) {
                     return item.id !== id;
@@ -1764,7 +2120,7 @@
         let totalBirdsBought = 0, totalBirdsSold = 0, totalBirdsDead = 0;
         let feedStockKg = { pre_starter: 0, starter: 0, grower: 0 };
         let feedBagWeight = { pre_starter: 50, starter: 50, grower: 50 };
-        const feedTypeLabels = { pre_starter: 'প্রি-স্টার্টার', starter: 'স্টার্টার', grower: 'গ্রোয়ার' };
+        const feedTypeLabels = { pre_starter: 'প্রি-স্টার্টার', starter: 'স্টার্টার', grower: 'গ্রোয়ার' };
 
         const current = farmData.currentBatch;
         const records = farmData.batches[current] || [];
@@ -1937,7 +2293,7 @@
 
         const cName = getBatchCustomName(current);
         const batchTitle = cName ? formatBatchTitle(current) + ' (' + cName + ')' : formatBatchTitle(current);
-        const feedTypeLabels = { pre_starter: 'প্রি-স্টার্টার', starter: 'স্টার্টার', grower: 'গ্রোয়ার' };
+        const feedTypeLabels = { pre_starter: 'প্রি-স্টার্টার', starter: 'স্টার্টার', grower: 'গ্রোয়ার' };
 
         const totalIncomeText = document.getElementById('total-income').textContent;
         const totalExpenseText = document.getElementById('total-expense').textContent;
@@ -2066,8 +2422,8 @@
                 <tr><td colspan="7" class="sub-cell">${batchTitle}</td></tr>
 
                 <tr>
-                    <td colspan="2" class="summary-box">মোট আয়<br>${totalIncomeText}</td>
-                    <td class="summary-box">মোট ব্যয়<br>${totalExpenseText}</td>
+                    <td colspan="2" class="summary-box">মোট আয়<br>${totalIncomeText}</td>
+                    <td class="summary-box">মোট ব্যয়<br>${totalExpenseText}</td>
                     <td class="summary-box">নিট লাভ / ক্ষতি<br>${netBalanceText}</td>
                     <td colspan="2" class="summary-box">জীবিত মুরগি (মৃত্যু: ${deadCountText})<br>${liveBirdsText}</td>
                     <td class="summary-box">খাবার মজুদ<br>${feedStockText}</td>
@@ -2106,7 +2462,7 @@ updatePlaceholders();
 renderDashboardAndTable();
     // বাংলা ক্যালেন্ডার কন্ট্রোলার
     let bnCalCurrent = new Date();
-    const bnFullMonths = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+    const bnFullMonths = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
 
     function syncBnDateDisplay() {
         const val = document.getElementById('date').value;
@@ -2225,7 +2581,7 @@ renderDashboardAndTable();
         const container = document.querySelector('.container');
         const clone = container.cloneNode(true);
 
-        // প্রিন্টে অপ্রয়োজনীয় বাটন ও স্ট্যাটাস বার বাদ দেওয়া
+        // প্রিন্টে অপ্রয়োজনীয় বাটন ও স্ট্যাটাস বার বাদ দেওয়া
         clone.querySelectorAll('.no-print, .dev-footer, #storage-status-bar').forEach(el => el.remove());
 
 
@@ -2293,7 +2649,7 @@ renderDashboardAndTable();
                     detailSummary.style.setProperty('color', '#000000', 'important');
                 }
 
-                // প্রিন্টে বিস্তারিত তালিকা থেকে অ্যাকশন কলাম (এডিট/মুছুন) সম্পূর্ণ বাদ দেওয়া
+                // প্রিন্টে বিস্তারিত তালিকা থেকে অ্যাকশন কলাম (এডিট/মুছুন) সম্পূর্ণ বাদ দেওয়া
                 pSec.querySelectorAll('#partner-detail-table tr').forEach(row => {
                     if (row.cells.length > 6) row.deleteCell(6);
                 });
@@ -2719,7 +3075,7 @@ renderDashboardAndTable();
                     }
                 }
             } catch (err) {
-                console.error('ফাইল পড়তে ত্রুটি:', file.name, err);
+                console.error('ফাইল পড়তে ত্রুটি:', file.name, err);
             }
         }
 
@@ -2731,9 +3087,9 @@ renderDashboardAndTable();
             updateBatchDisplay();
             renderDashboardAndTable();
             renderPartnerSection();
-            alert(`✅ সফলভাবে ${toBengaliNumber(validFilesCount)}টি ফাইল থেকে মোট ${toBengaliNumber(addedEntriesCount)}টি হিসাব এবং ${toBengaliNumber(addedPartnerTxCount)}টি পার্টনার লেনদেন একত্রিত করা হয়েছে!`);
+            alert(`✅ সফলভাবে ${toBengaliNumber(validFilesCount)}টি ফাইল থেকে মোট ${toBengaliNumber(addedEntriesCount)}টি হিসাব এবং ${toBengaliNumber(addedPartnerTxCount)}টি পার্টনার লেনদেন একত্রিত করা হয়েছে!`);
         } else {
-            alert('❌ কোনো সঠিক ব্যাকআপ ফাইল পাওয়া যায়নি!');
+            alert('❌ কোনো সঠিক ব্যাকআপ ফাইল পাওয়া যায়নি!');
         }
     }
 
@@ -2781,7 +3137,7 @@ renderDashboardAndTable();
                 });
                 await saveHandleToDB(fileHandle);
                 await writeToConnectedFile();
-                updateStorageStatus('✅ স্থায়ী ফাইল সংযুক্ত: ' + fileHandle.name + ' (সব হিসাব অটোমেটিক এই ফাইলে সেভ হচ্ছে)', '#15803d');
+                updateStorageStatus('✅ স্থায়ী ফাইল সংযুক্ত: ' + fileHandle.name + ' (সব হিসাব অটোমেটিক এই ফাইলে সেভ হচ্ছে)', '#15803d');
                 return;
             } catch (err) {
                 if (err.name === 'AbortError') return;
@@ -2802,7 +3158,7 @@ renderDashboardAndTable();
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        updateStorageStatus('✅ ফোনের স্থায়ী মেমোরিতে অটো-সেভ চালু আছে (Tawakkul_Agro_Farm.json তৈরি হয়েছে)', '#15803d');
+        updateStorageStatus('✅ ফোনের স্থায়ী মেমোরিতে অটো-সেভ চালু আছে (Tawakkul_Agro_Farm.json তৈরি হয়েছে)', '#15803d');
     }
 
     async function loadFromConnectedFile() {
@@ -2823,7 +3179,7 @@ renderDashboardAndTable();
                     renderDashboardAndTable();
                 }
             }
-            updateStorageStatus('✅ স্থায়ী ফাইল সংযুক্ত: ' + fileHandle.name + ' (অটো-সেভ চালু)', '#15803d');
+            updateStorageStatus('✅ স্থায়ী ফাইল সংযুক্ত: ' + fileHandle.name + ' (অটো-সেভ চালু)', '#15803d');
             return true;
         } catch (err) {
             return false;
@@ -2865,7 +3221,7 @@ renderDashboardAndTable();
             if (perm === 'granted') {
                 await loadFromConnectedFile();
             } else {
-         updateStorageStatus('🔄 সংযুক্ত ফাইল (' + fileHandle.name + ') চালু হচ্ছে... পেজের যেকোনো জায়গায় ক্লিক করুন।', '#15803d');
+         updateStorageStatus('🔄 সংযুক্ত ফাইল (' + fileHandle.name + ') চালু হচ্ছে... পেজের যেকোনো জায়গায় ক্লিক করুন।', '#15803d');
                 const autoUnlock = async () => {
                     document.removeEventListener('click', autoUnlock);
                     await loadFromConnectedFile();
@@ -2876,7 +3232,7 @@ renderDashboardAndTable();
             setTimeout(() => {
                 openCustomModal({
                     mode: 'confirm',
-                    msg: 'আপনার স্টোরেজে "Tawakkul_Agro_Farm.json" নামে একটি স্থায়ী ডেটা ফাইল তৈরি করতে চান? (একবার তৈরি করলে এরপর থেকে সব হিসাব অটোমেটিক এই ফাইলেই সেভ হবে)',
+                    msg: 'আপনার স্টোরেজে "Tawakkul_Agro_Farm.json" নামে একটি স্থায়ী ডেটা ফাইল তৈরি করতে চান? (একবার তৈরি করলে এরপর থেকে সব হিসাব অটোমেটিক এই ফাইলেই সেভ হবে)',
                     callback: function() {
                         autoCreateMainStorageFile();
                     }
@@ -2887,7 +3243,7 @@ renderDashboardAndTable();
                 if (cancelBtn) cancelBtn.style.display = 'none';
             }, 400);
         } else {
-            updateStorageStatus('✅ স্থায়ী স্টোরেজে অটো-সেভ চালু আছে', '#15803d');
+            updateStorageStatus('✅ স্থায়ী স্টোরেজে অটো-সেভ চালু আছে', '#15803d');
         }
     });
 
@@ -2899,7 +3255,6 @@ renderDashboardAndTable();
         }
     };
     // Google Drive / Gmail / WhatsApp-এ সরাসরি ব্যাকআপ পাঠানো বা ডাউনলোড করা
-        // Google Drive / Gmail / WhatsApp-এ সরাসরি ব্যাকআপ পাঠানো বা ডাউনলোড করা
     
 async function shareOrDownloadBackup() {
         try {
@@ -2908,25 +3263,25 @@ async function shareOrDownloadBackup() {
             const fileName = 'Tawakkul_Agro_Farm.json';
             const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
-            // শুধুমাত্র মোবাইল ফোনে থাকলে শেয়ার মেনু (Drive / Gmail / WhatsApp) ওপেন করার চেষ্টা করবে
+            // শুধুমাত্র মোবাইল ফোনে থাকলে শেয়ার মেনু (Drive / Gmail / WhatsApp) ওপেন করার চেষ্টা করবে
             if (isMobile && navigator.share && navigator.canShare) {
                 try {
                     const file = new File([dataStr], fileName, { type: 'application/json' });
                     if (navigator.canShare({ files: [file] })) {
                         await navigator.share({
                             title: 'Tawakkul Agro Farm Backup',
-                            text: 'তাওয়াক্কুল এগ্রো ফার্মের হিসাবের ব্যাকআপ ফাইল',
+                            text: 'তাওয়াক্কুল এগ্রো ফার্মের হিসাবের ব্যাকআপ ফাইল',
                             files: [file]
                         });
                         return;
                     }
                 } catch (shareErr) {
                     if (shareErr.name === 'AbortError') return;
-                    // শেয়ার কাজ না করলে নিচের ডাউনলোড অপশন চলবে
+                    // শেয়ার কাজ না করলে নিচের ডাউনলোড অপশন চলবে
                 }
             }
 
-            // পিসিতে (বা ফোনে শেয়ার সাপোর্ট না করলে) সরাসরি ফাইল ডাউনলোড হবে
+            // পিসিতে (বা ফোনে শেয়ার সাপোর্ট না করলে) সরাসরি ফাইল ডাউনলোড হবে
             const blob = new Blob([dataStr], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -2937,9 +3292,9 @@ async function shareOrDownloadBackup() {
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
 
-            alert('✅ "' + fileName + '" ডাউনলোড হয়েছে! এখন এটি আপনার Google Drive বা Gmail-এ আপলোড করে রাখতে পারেন।');
+            alert('✅ "' + fileName + '" ডাউনলোড হয়েছে! এখন এটি আপনার Google Drive বা Gmail-এ আপলোড করে রাখতে পারেন।');
         } catch (err) {
-            alert('❌ ব্যাকআপ তৈরি করতে সমস্যা হয়েছে!');
+            alert('❌ ব্যাকআপ তৈরি করতে সমস্যা হয়েছে!');
         }
       }
     // ================= ৩ পার্টনারের মূলধন ও লাভ-ক্ষতি হিসাব সিস্টেম =================
@@ -2960,9 +3315,9 @@ async function shareOrDownloadBackup() {
         ensurePartnerData();
         const n1 = prompt('১ম পার্টনারের নাম লিখুন:', farmData.partnerNames.p1);
         if (n1 === null) return;
-        const n2 = prompt('২য় পার্টনারের নাম লিখুন:', farmData.partnerNames.p2);
+        const n2 = prompt('২য় পার্টনারের নাম লিখুন:', farmData.partnerNames.p2);
         if (n2 === null) return;
-        const n3 = prompt('৩য় পার্টনারের নাম লিখুন:', farmData.partnerNames.p3);
+        const n3 = prompt('৩য় পার্টনারের নাম লিখুন:', farmData.partnerNames.p3);
         if (n3 === null) return;
 
         if (n1.trim()) farmData.partnerNames.p1 = n1.trim();
@@ -3015,7 +3370,7 @@ async function shareOrDownloadBackup() {
                     type: typeVal,
                     amount: amtVal,
                     note: noteVal,
-			updatedAt: Date.now()
+                    updatedAt: Date.now()
                 };
             }
             editingPartnerTxId = null;
@@ -3029,7 +3384,7 @@ async function shareOrDownloadBackup() {
                 type: typeVal,
                 amount: amtVal,
                 note: noteVal,
-		updatedAt: Date.now()
+                updatedAt: Date.now()
             });
         }
 
@@ -3078,7 +3433,7 @@ async function shareOrDownloadBackup() {
             mode: 'confirm',
             msg: 'পার্টনারের এই লেনদেনটি মুছে ফেলতে চান?',
             callback: function() {
-		markDeleted(id);
+                markDeleted(id);
                 ensurePartnerData();
                 const current = farmData.currentBatch;
                 farmData.partnerTx[current] = farmData.partnerTx[current].filter(t => t.id !== id);
@@ -3135,7 +3490,7 @@ async function shareOrDownloadBackup() {
         const cashInHand = (totalDepositAll + farmIncome) - (farmExpense + totalWithdrawAll);
         const totalDepBadge = document.getElementById('total-deposit-badge');
         if (totalDepBadge) {
-            totalDepBadge.textContent = 'মোট জমা হয়েছে: ' + toBengaliNumber(Math.round(totalDepositAll).toLocaleString()) + ' ৳';
+            totalDepBadge.textContent = 'মোট জমা হয়েছে: ' + toBengaliNumber(Math.round(totalDepositAll).toLocaleString()) + ' ৳';
         }
 
         const cashBadge = document.getElementById('cash-in-hand-badge');
@@ -3195,7 +3550,7 @@ async function shareOrDownloadBackup() {
         if (txBody) {
             txBody.innerHTML = '';
             if (txList.length === 0) {
-                txBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:12px; color:#64748b;">এখনো কোনো লেনদেন যুক্ত করা হয়নি</td></tr>`;
+                txBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:12px; color:#64748b;">এখনো কোনো লেনদেন যুক্ত করা হয়নি</td></tr>`;
             } else {
                 txList.forEach((tx, index) => {
                     const tr = document.createElement('tr');
@@ -3302,7 +3657,7 @@ async function shareOrDownloadBackup() {
         const popup = document.getElementById('partner-cal-popup');
         if (!popup) return;
 
-        const bnMonths = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+        const bnMonths = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
         const bnDays = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহ', 'শুক্র', 'শনি'];
         const selectedIso = document.getElementById('p-date').value;
 
@@ -3356,8 +3711,7 @@ async function shareOrDownloadBackup() {
     };
     syncPartnerDateDisplay();
 
-
-   // ================= GOOGLE FIREBASE লাইভ সিঙ্ক (লগইন + নিরাপদ মার্জ) =================
+// ================= GOOGLE FIREBASE লাইভ সিঙ্ক (লগইন + নিরাপদ মার্জ) =================
 const firebaseConfig = {
     apiKey: "AIzaSyB5-riBtKE7oEq94c3oLm6YlChTB2JLAjo",
     authDomain: "tawakkulagrofarm-bda96.firebaseapp.com",
@@ -3368,6 +3722,27 @@ const firebaseConfig = {
     appId: "1:137963760891:web:a15c1699b53397c205145e",
     measurementId: "G-WPXQQCQS5T"
 };
+
+// মেইন পার্টনার (শুধু তিনিই ব্যাচ মুছতে ও আর্কাইভ দেখতে পারবেন)
+const MAIN_PARTNER_UID = '9kGxpdfFCtPKc3Uplh7eRsckevc2';
+const ARCHIVE_PATH = 'tawakkul_farm_archive';
+
+function isMainPartner() {
+    try {
+        const u = firebase.auth().currentUser;
+        return !!(u && u.uid === MAIN_PARTNER_UID);
+    } catch (e) {
+        return false;
+    }
+}
+
+function applyRoleUI() {
+    const show = isMainPartner();
+    ['batch-delete-btn', 'archive-btn'].forEach(function(id) {
+        const el = document.getElementById(id);
+        if (el) el.style.display = show ? '' : 'none';
+    });
+}
 
 // মুছে ফেলা এন্ট্রির চিহ্ন রাখা (যাতে অন্য ফোন থেকে আবার ফিরে না আসে)
 function markDeleted(id) {
@@ -3403,29 +3778,45 @@ function mergeFarmData(cloud, local, metaFrom) {
     cloud = cloud || {};
     local = local || {};
     const deleted = Object.assign({}, cloud.deleted || {}, local.deleted || {});
-    const metaSrc = metaFrom === 'local' ? local : cloud;
+    const deletedBatches = Object.assign({}, cloud.deletedBatches || {}, local.deletedBatches || {});
+    const preferLocal = metaFrom === 'local';
+
+    // সব ব্যাচের তালিকা (খালি ব্যাচও যাতে সব ফোনে একই থাকে)
+    const batchList = {};
+    [cloud.batchList, local.batchList, cloud.batches, local.batches, cloud.batchMeta, local.batchMeta].forEach(function(obj) {
+        Object.keys(obj || {}).forEach(function(k) { batchList[k] = 1; });
+    });
+    Object.keys(deletedBatches).forEach(function(k) { delete batchList[k]; });
+
+    let keys = sortBatchKeys(Object.keys(batchList));
+    if (!keys.length) {
+        const fallback = 'b' + Date.now();
+        batchList[fallback] = 1;
+        keys = [fallback];
+    }
+
+    const metaMerged = preferLocal
+        ? Object.assign({}, cloud.batchMeta || {}, local.batchMeta || {})
+        : Object.assign({}, local.batchMeta || {}, cloud.batchMeta || {});
 
     const out = {
         deleted: deleted,
+        deletedBatches: deletedBatches,
+        batchList: batchList,
         batches: {},
         partnerTx: {},
-        batchMeta: metaSrc.batchMeta || {},
-        partnerNames: metaSrc.partnerNames || local.partnerNames || cloud.partnerNames,
-        currentBatch: local.currentBatch || cloud.currentBatch
+        batchMeta: {},
+        partnerNames: (preferLocal ? local.partnerNames : cloud.partnerNames) || local.partnerNames || cloud.partnerNames,
+        currentBatch: null
     };
 
-    const bKeys = new Set(Object.keys(cloud.batches || {})
-        .concat(Object.keys(local.batches || {}))
-        .concat(Object.keys(out.batchMeta)));
-    bKeys.forEach(function(k) {
+    keys.forEach(function(k) {
         out.batches[k] = mergeList((cloud.batches || {})[k], (local.batches || {})[k], deleted);
-    });
-
-    const pKeys = new Set(Object.keys(cloud.partnerTx || {}).concat(Object.keys(local.partnerTx || {})));
-    pKeys.forEach(function(k) {
         out.partnerTx[k] = mergeList((cloud.partnerTx || {})[k], (local.partnerTx || {})[k], deleted);
+        if (typeof metaMerged[k] === 'string') out.batchMeta[k] = metaMerged[k];
     });
 
+    out.currentBatch = (local.currentBatch && batchList[local.currentBatch]) ? local.currentBatch : keys[0];
     if (!out.partnerNames) delete out.partnerNames;
     return out;
 }
@@ -3434,11 +3825,20 @@ function mergeFarmData(cloud, local, metaFrom) {
 function needsPush(cloud, local) {
     cloud = cloud || {};
     const cDel = cloud.deleted || {};
+    const cDelBatches = cloud.deletedBatches || {};
+    const cBatchList = cloud.batchList || {};
     for (const k in (local.deleted || {})) {
         if (!cDel[k]) return true;
     }
+    for (const k in (local.deletedBatches || {})) {
+        if (!cDelBatches[k]) return true;
+    }
+    for (const k in (local.batches || {})) {
+        if (!cBatchList[k] && !cDelBatches[k]) return true;
+    }
     function check(cMap, lMap) {
         for (const b in (lMap || {})) {
+            if (cDelBatches[b]) continue;
             const cIndex = {};
             toArr((cMap || {})[b]).forEach(function(r) { cIndex[String(r.id)] = r; });
             const lList = toArr(lMap[b]);
@@ -3521,6 +3921,7 @@ if (typeof firebase !== 'undefined') {
 
     firebase.auth().onAuthStateChanged(function(user) {
         const overlay = document.getElementById('login-overlay');
+        applyRoleUI();
         if (user) {
             overlay.style.display = 'none';
             startCloudSync();
