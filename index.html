@@ -2461,7 +2461,11 @@
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'Tawakkul_Agro_' + formatBatchTitle(current) + '.xls';
+        const xNow = new Date();
+    const xStamp = xNow.getFullYear() + '-' + String(xNow.getMonth() + 1).padStart(2, '0') + '-' + String(xNow.getDate()).padStart(2, '0');
+    link.download = ('Tawakkul_Agro_' + formatBatchTitle(current) + (cName ? '_' + cName : '') + '_' + xStamp)
+        .replace(/[\\/:*?"<>|]+/g, '-')
+        .replace(/\s+/g, '_') + '.xls';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -2592,6 +2596,13 @@ renderDashboardAndTable();
 	 function securePrint() {
         const container = document.querySelector('.container');
         const clone = container.cloneNode(true);
+		const pBatchKey = farmData.currentBatch;
+        const pCName = getBatchCustomName(pBatchKey);
+        const pNow = new Date();
+        const pStamp = pNow.getFullYear() + '-' + String(pNow.getMonth() + 1).padStart(2, '0') + '-' + String(pNow.getDate()).padStart(2, '0');
+        const printFileName = ('Tawakkul_Agro_' + formatBatchTitle(pBatchKey) + (pCName ? '_' + pCName : '') + '_' + pStamp)
+            .replace(/[\\/:*?"<>|]+/g, '-')
+            .replace(/\s+/g, '_');
 
         // প্রিন্টে অপ্রয়োজনীয় বাটন ও স্ট্যাটাস বার বাদ দেওয়া
         clone.querySelectorAll('.no-print, .dev-footer, #storage-status-bar').forEach(el => el.remove());
@@ -2640,9 +2651,9 @@ renderDashboardAndTable();
                 }
             });
 
-            pSec.querySelectorAll('#partner-summary-table span').forEach(sp => {
-                sp.style.setProperty('font-size', '11pt', 'important');
-                sp.style.setProperty('color', '#000000', 'important');
+                pSec.querySelectorAll('#partner-summary-table td[data-short]').forEach(td => {
+                const shortName = td.getAttribute('data-short');
+                if (shortName) td.textContent = shortName;
             });
 
 
@@ -2744,7 +2755,7 @@ renderDashboardAndTable();
             <html lang="bn">
                        <head>
                 <meta charset="UTF-8">
-                <title>Tawakkul Agro Farm - Official Report</title>
+                <title>${printFileName}</title>
               <link rel="stylesheet" href="${'https://' + 'fonts.maateen.me' + '/nikosh/font.css'}">
 
 	 <style>
@@ -2988,10 +2999,22 @@ renderDashboardAndTable();
         `);
         doc.close();
 
-        iframe.onload = function() {
+               iframe.onload = function() {
             setTimeout(() => {
+                const oldTitle = document.title;
+                let restored = false;
+                const restoreTitle = function() {
+                    if (restored) return;
+                    restored = true;
+                    document.title = oldTitle;
+                };
+                document.title = printFileName;
+                iframe.contentWindow.addEventListener('afterprint', restoreTitle);
+                window.addEventListener('afterprint', restoreTitle, { once: true });
+
                 iframe.contentWindow.focus();
                 iframe.contentWindow.print();
+                setTimeout(restoreTitle, 5000);
             }, 200);
         };
     }
@@ -3271,7 +3294,9 @@ async function shareOrDownloadBackup() {
         try {
             saveData();
             const dataStr = JSON.stringify(farmData, null, 2);
-            const fileName = 'Tawakkul_Agro_Farm.json';
+            const bNow = new Date();
+            const bStamp = bNow.getFullYear() + '-' + String(bNow.getMonth() + 1).padStart(2, '0') + '-' + String(bNow.getDate()).padStart(2, '0') + '_' + String(bNow.getHours()).padStart(2, '0') + '-' + String(bNow.getMinutes()).padStart(2, '0');
+            const fileName = 'Tawakkul_Agro_Backup_' + bStamp + '.json';
             const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
             // শুধুমাত্র মোবাইল ফোনে থাকলে শেয়ার মেনু (Drive / Gmail / WhatsApp) ওপেন করার চেষ্টা করবে
@@ -3322,27 +3347,34 @@ async function shareOrDownloadBackup() {
         }
     }
 
-   function editPartnerNames() {
+function editPartnerNames() {
     ensurePartnerData();
     const keys = ['p1', 'p2', 'p3'];
     const labels = ['১ম', '২য়', '৩য়'];
+    const steps = [];
+    keys.forEach(function(k, i) {
+        steps.push({ key: k, msg: labels[i] + ' পার্টনারের পুরো নাম লিখুন:' });
+        steps.push({ key: k + '_short', msg: labels[i] + ' পার্টনারের ছোট নাম লিখুন (শুধু প্রিন্টে দেখাবে, যেমন: Bubul):' });
+    });
     const newNames = {};
 
     function ask(i) {
-        if (i >= keys.length) {
-            keys.forEach(function(k) {
-                if (newNames[k]) farmData.partnerNames[k] = newNames[k];
+        if (i >= steps.length) {
+            Object.keys(newNames).forEach(function(k) {
+                // পুরো নাম ফাঁকা রাখলে আগেরটাই থাকবে, ছোট নাম ফাঁকা রাখা যাবে
+                if (newNames[k] || k.endsWith('_short')) farmData.partnerNames[k] = newNames[k];
             });
             saveData();
             renderPartnerSection();
             return;
         }
+        const s = steps[i];
         openCustomModal({
             mode: 'prompt',
-            msg: labels[i] + ' পার্টনারের নাম লিখুন:',
-            defaultValue: farmData.partnerNames[keys[i]],
+            msg: s.msg,
+            defaultValue: farmData.partnerNames[s.key] || '',
             callback: function(val) {
-                newNames[keys[i]] = (val || '').trim();
+                newNames[s.key] = (val || '').trim();
                 ask(i + 1);
             }
         });
@@ -3556,7 +3588,7 @@ async function shareOrDownloadBackup() {
 
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td style="border:1px solid #94a3b8; padding:7px 8px; text-align:left; white-space:nowrap; font-weight:bold;">${names[key]}</td>
+                    <td data-short="${escapeHtml(names[key + '_short'] || '')}" style="border:1px solid #94a3b8; padding:7px 8px; text-align:left; white-space:nowrap; font-weight:bold;">${names[key]}</td>
                     <td style="border:1px solid #94a3b8; padding:7px 8px; text-align:left; white-space:nowrap; font-weight:600;">${toBengaliNumber(Math.round(equalExpense).toLocaleString())} ৳</td>
                     <td style="border:1px solid #94a3b8; padding:7px 8px; text-align:left; white-space:nowrap;">${toBengaliNumber(dep.toLocaleString())} ৳</td>
                     <td style="border:1px solid #94a3b8; padding:7px 8px; text-align:left; white-space:nowrap;">${dueDepositLabel}</td>
