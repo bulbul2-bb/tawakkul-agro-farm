@@ -840,13 +840,6 @@
                     <span id="qty-unit-badge" class="unit-badge"></span>
                 </div>
             </div>
-            <div id="litter-unit-box" style="display:none;">
-                <label>লিটারের একক</label>
-                <select id="litter-unit" onchange="updatePlaceholders()">
-                    <option value="বস্তা" selected>i. বস্তা</option>
-                    <option value="কেজি">ii. কেজি</option>
-                </select>
-            </div>
             <div id="weight-box" style="display:none;">
                 <label>মোট ওজন (কেজি)</label>
                 <div class="input-unit-wrap">
@@ -1214,7 +1207,7 @@
         other_expense: { text: 'বিদ্যুৎ বিল', type: 'expense', unit: 'টাকা' },
         bird_sell: { text: 'মুরগি বিক্রি', type: 'income', unit: 'টি' },
         egg_sell: { text: 'ডিম বিক্রি', type: 'income', unit: 'পিস/কেস' },
-        litter_sell: { text: 'লিটার বিক্রি', type: 'income', unit: 'বস্তা' },
+        litter_sell: { text: 'লিটার বিক্রি', type: 'income', unit: 'কেজি/বস্তা' },
         sack_sell: { text: 'বস্তা বিক্রি', type: 'income', unit: 'টি' },
         feed_use: { text: 'ফিড ব্যবহার', type: 'stock', unit: 'বস্তা' },
         bird_death: { text: 'মুরগি মৃত্যু', type: 'stock', unit: 'টি' },
@@ -1919,16 +1912,12 @@
             qtyLabel.textContent = 'পরিমাণ';
             qtyInput.placeholder = '0';
         }
-        const litterBox = document.getElementById('litter-unit-box');
-        if (litterBox) litterBox.style.display = (cat === 'litter_sell') ? 'block' : 'none';
 
         const unitBadge = document.getElementById('qty-unit-badge');
         if (unitBadge) {
             const info = categoryNames[cat];
             unitBadge.textContent = (info && info.unit && info.unit !== '-') ? info.unit : '';
-            if (cat === 'litter_sell') {
-                unitBadge.textContent = document.getElementById('litter-unit').value;
-            }
+        
         }
     }
 
@@ -1942,10 +1931,9 @@
 
         document.getElementById('date').value = item.date;
         document.getElementById('category').value = item.category;
-        updatePlaceholders();
 
         document.getElementById('quantity').value = item.quantity;
-		document.getElementById('litter-unit').value = item.qtyUnit || 'বস্তা';
+
         updatePlaceholders();
         if (document.getElementById('weight')) {
             document.getElementById('weight').value = item.weight || '';
@@ -1999,7 +1987,7 @@
             document.getElementById('feed-bag-size').focus();
             return;
         }
-        const qtyUnitVal = (catVal === 'litter_sell') ? document.getElementById('litter-unit').value : '';
+        
         const rateVal = parseFloat(document.getElementById('rate').value) || 0;
         const amtVal = parseFloat(document.getElementById('amount').value) || 0;
         let descVal = document.getElementById('description').value.trim();
@@ -2064,7 +2052,7 @@
                     amount: amtVal,
                     description: descVal,
                     customCategory: customCatVal,
-					qtyUnit: qtyUnitVal,
+					
                     updatedAt: Date.now()
                 };
             }
@@ -2086,7 +2074,7 @@
                 amount: amtVal,
                 description: descVal,
                 customCategory: customCatVal,
-				qtyUnit: qtyUnitVal,
+				
                 updatedAt: Date.now()
             });
         }
@@ -2106,7 +2094,7 @@
             document.getElementById('feed-bag-size').value = '';
             document.getElementById('feed-bag-size').style.color = '#64748b';
         }
-        document.getElementById('litter-unit').value = 'বস্তা';
+       
         document.getElementById('rate').value = '';
         document.getElementById('amount').value = '';
         document.getElementById('description').value = '';
