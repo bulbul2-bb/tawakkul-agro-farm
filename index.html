@@ -1758,46 +1758,54 @@
     function downloadArchiveById(id) {
         if (archiveCache[id]) downloadArchiveFile(archiveCache[id]);
     }
+    let restoreIdCounter = 0;
 
+    // আর্কাইভ বা ফোনের ফাইল থেকে মুছে ফেলা অংশ ফিরিয়ে আনা (নতুন আইডি দিয়ে)
+    function applyArchiveRestore(item) {
+        ensurePartnerData();
+        let target = item.batchKey;
+        const keyAlive = target && farmData.batches[target] !== undefined && !(farmData.deletedBatches && farmData.deletedBatches[target]);
+        if ((item.parts && item.parts.full) || !keyAlive) {
+            target = createBatchKey();
+            farmData.batches[target] = [];
+        }
+        if (!Array.isArray(farmData.batches[target])) farmData.batches[target] = [];
+        if (!Array.isArray(farmData.partnerTx[target])) farmData.partnerTx[target] = [];
+
+        const now = Date.now();
+        const newId = function() {
+            restoreIdCounter++;
+            return now + Math.floor(Math.random() * 10000) + restoreIdCounter * 10007;
+        };
+        toArr(item.records).forEach(function(r) {
+            farmData.batches[target].push(Object.assign({}, r, { id: newId(), updatedAt: now }));
+        });
+        toArr(item.partnerTx).forEach(function(t) {
+            farmData.partnerTx[target].push(Object.assign({}, t, { id: newId(), updatedAt: now }));
+        });
+        if (item.batchName && !getBatchCustomName(target)) {
+            if (!farmData.batchMeta) farmData.batchMeta = {};
+            farmData.batchMeta[target] = item.batchName;
+        }
+        return target;
+    }
     function restoreArchive(id) {
         const item = archiveCache[id];
         if (!item) return;
         const nRec = toArr(item.records).length;
         const nTx = toArr(item.partnerTx).length;
-
+        if (item.restoredAt) {
+            alert('⚠️ এটা আগেই ফিরিয়ে আনা হয়েছে (' + formatDateTime(item.restoredAt) + ')। আবার আনলে হিসাব দুইবার যোগ হবে।');
+            return;
+        }
         openCustomModal({
             mode: 'confirm',
 			okText: 'হ্যাঁ, ফিরিয়ে আনুন',
             msg: '"' + (item.batchTitle || '') + (item.batchName ? ' (' + item.batchName + ')' : '') + '"-এর মুছে ফেলা অংশ (হিসাব ' + toBengaliNumber(nRec) + 'টি, লেনদেন ' + toBengaliNumber(nTx) + 'টি) ফিরিয়ে আনতে চান?',
-            callback: function() {
-                ensurePartnerData();
-                let target = item.batchKey;
-                const keyAlive = target && farmData.batches[target] !== undefined && !(farmData.deletedBatches && farmData.deletedBatches[target]);
-                if (item.parts && item.parts.full || !keyAlive) {
-                    target = createBatchKey();
-                    farmData.batches[target] = [];
-                }
-                if (!Array.isArray(farmData.batches[target])) farmData.batches[target] = [];
-                if (!Array.isArray(farmData.partnerTx[target])) farmData.partnerTx[target] = [];
-
-                // মুছে ফেলা আইডি আবার ব্যবহার করা যায় না, তাই নতুন আইডি দিয়ে ফেরত আনা
+            
+			   callback: function() {
+                const target = applyArchiveRestore(item);
                 const now = Date.now();
-                let n = 0;
-                const newId = function() {
-                    n++;
-                    return now + Math.floor(Math.random() * 10000) + n * 10007;
-                };
-                toArr(item.records).forEach(function(r) {
-                    farmData.batches[target].push(Object.assign({}, r, { id: newId(), updatedAt: now }));
-                });
-                toArr(item.partnerTx).forEach(function(t) {
-                    farmData.partnerTx[target].push(Object.assign({}, t, { id: newId(), updatedAt: now }));
-                });
-                if (item.batchName && !getBatchCustomName(target)) {
-                    if (!farmData.batchMeta) farmData.batchMeta = {};
-                    farmData.batchMeta[target] = item.batchName;
-                }
-
                 farmData.currentBatch = target;
                 firebase.database().ref(ARCHIVE_PATH + '/' + id + '/restoredAt').set(now).catch(function() {});
 
@@ -3033,6 +3041,16 @@ renderDashboardAndTable();
             try {
                 const text = await file.text();
                 const importedData = JSON.parse(text);
+
+                // মুছে ফেলা ব্যাচের ফাইল হলে আলাদাভাবে ফিরিয়ে আনা
+                if (importedData && importedData.batchKey && importedData.parts && !importedData.batches) {
+                    const target = applyArchiveRestore(importedData);
+                    farmData.currentBatch = target;
+                    validFilesCount++;
+                    addedEntriesCount += toArr(importedData.records).length;
+                    addedPartnerTxCount += toArr(importedData.partnerTx).length;
+                    continue;
+                }
 
                 if (importedData && importedData.batches && typeof importedData.batches === 'object') {
                     validFilesCount++;
