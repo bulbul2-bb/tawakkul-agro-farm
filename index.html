@@ -649,7 +649,13 @@
                 color: #000 !important;
             }
         }
-       </style>
+       body.locked .container {
+            visibility: hidden !important;
+        }
+        #login-overlay {
+            background: linear-gradient(135deg, #dce6f2 0%, #9ab7e3 100%) !important;
+        }
+	</style>
 
 
 <!-- Firebase Live Sync SDK -->
@@ -659,7 +665,7 @@
 
 </head>
 
-<body>
+<body class="locked">
 
 <div class="container">
             <div class="farm-header">
@@ -899,7 +905,6 @@
                 <span id="total-deposit-badge" style="background:#f8fafc; color:#0f172a; border:1.5px solid #94a3b8; padding:4px 10px; border-radius:6px; font-size:14.5px !important; font-weight:bold; white-space:nowrap; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
                     মোট জমা হয়েছে: ০ ৳
                 </span>
-                <button type="button" class="btn no-print" style="background:#ffffff; color:#000000; border:1px solid #cbd5e1; padding:4px 8px; font-size:12.5px !important; white-space:nowrap;" onclick="editPartnerNames()">✏️নাম সেট করুন</button>
             </div>
         </summary>
 
@@ -1059,7 +1064,6 @@
         <input type="password" id="login-pass" class="custom-modal-input" placeholder="পাসওয়ার্ড" onkeydown="if(event.key === 'Enter') doLogin()">
         <p id="login-error" style="color:#be123c; font-size:13px; margin:-8px 0 12px; display:none;"></p>
         <div class="custom-modal-actions">
-            <button type="button" class="custom-modal-cancel" onclick="document.getElementById('login-overlay').style.display='none'">পরে করব</button>
             <button type="button" class="custom-modal-btn" onclick="doLogin()">লগইন</button>
         </div>
     </div>
@@ -3982,8 +3986,12 @@ function doLogin() {
         errEl.style.display = 'block';
         return;
     }
-    firebase.auth().signInWithEmailAndPassword(email, pass).catch(function() {
-        errEl.textContent = '❌ ইমেইল বা পাসওয়ার্ড ভুল';
+       firebase.auth().signInWithEmailAndPassword(email, pass).catch(function(err) {
+        if (err && err.code === 'auth/network-request-failed') {
+            errEl.textContent = '⚠️ ইন্টারনেট সংযোগ নেই। প্রথমবার লগইনের জন্য ইন্টারনেট লাগবে।';
+        } else {
+            errEl.textContent = '❌ ইমেইল বা পাসওয়ার্ড ভুল';
+        }
         errEl.style.display = 'block';
     });
 }
@@ -3994,11 +4002,12 @@ if (typeof firebase !== 'undefined') {
     firebase.auth().onAuthStateChanged(function(user) {
         const overlay = document.getElementById('login-overlay');
         applyRoleUI();
-        if (user) {
+                if (user) {
             overlay.style.display = 'none';
+            document.body.classList.remove('locked');
             startCloudSync();
         } else {
-            updateStorageStatus('🔒 লাইভ সিঙ্ক বন্ধ — লগইন করুন (হিসাব শুধু এই ফোনে সেভ হচ্ছে)', '#be123c');
+            document.body.classList.add('locked');
             overlay.style.display = 'flex';
         }
     });
@@ -4008,6 +4017,12 @@ if (typeof firebase !== 'undefined') {
         baseSaveData();
         if (!isSyncingFromCloud) pushToCloud();
     };
+} else {
+    // Firebase লোড না হলে (ইন্টারনেট নেই) সাইট খুলবে না
+    const lockErr = document.getElementById('login-error');
+    lockErr.textContent = '⚠️ ইন্টারনেট সংযোগ নেই। ইন্টারনেট চালু করে পেজটা আবার খুলুন।';
+    lockErr.style.display = 'block';
+    document.getElementById('login-overlay').style.display = 'flex';
 }
     // Nikosh ফন্ট লোড করার কোড
     const nikoshLink = document.createElement('link');
