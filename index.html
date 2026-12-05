@@ -485,6 +485,8 @@
                 margin: 10mm 10mm 18mm 10mm !important;
             }
             .no-print { display: none !important; }
+		* { color: #000000 !important; }
+			.container > *:not(.dev-footer) { filter: grayscale(100%) !important; }
             html, body, .container {
                 height: auto !important;
                 min-height: auto !important;
@@ -2230,7 +2232,10 @@
         
                         const balanceEl = document.getElementById('net-balance');
         const balanceBox = document.getElementById('balance-box');
-        if (balanceEl) balanceEl.textContent = '৳ ' + toBengaliNumber(netBalance.toLocaleString());
+      if (balanceEl) {
+    const sign = netBalance > 0 ? '+' : (netBalance < 0 ? '-' : '');
+    balanceEl.textContent = sign + '৳ ' + toBengaliNumber(Math.abs(netBalance).toLocaleString());
+}
 
         if (balanceBox) {
             const headerEl = balanceBox.querySelector('h4');
@@ -2630,7 +2635,6 @@ renderDashboardAndTable();
             pSec.style.padding = '8px';
             pSec.style.width = '100%';
             pSec.style.marginBottom = '25px';
-            pSec.style.pageBreakInside = 'auto';
 
             const pTitle = pSec.querySelector('h3');
             if (pTitle) pTitle.style.setProperty('font-size', '15pt', 'important');
@@ -2710,7 +2714,40 @@ renderDashboardAndTable();
                 });
             }
 
-            clone.appendChild(pSec);
+                        // ===== প্রিন্টে পার্টনার অংশ পাতায় ভাগ হওয়ার নিয়ম =====
+            // details-কে সাধারণ div বানানো, যাতে পাতা ভাগের নিয়ম ঠিকমতো কাজ করে
+            const toDiv = function(el) {
+                const div = document.createElement('div');
+                div.id = el.id;
+                div.style.cssText = el.style.cssText;
+                while (el.firstChild) div.appendChild(el.firstChild);
+                el.replaceWith(div);
+                return div;
+            };
+            const pBox = toDiv(pSec);
+
+            // ১. শিরোনাম + সামারি টেবিল একসাথে থাকবে, না ধরলে পুরোটা পরের পাতায় যাবে
+            const keepBlock = document.createElement('div');
+            keepBlock.style.cssText = 'break-inside:avoid; page-break-inside:avoid;';
+            const pHead = pBox.querySelector(':scope > summary');
+            const sumTable = pBox.querySelector('#partner-summary-table');
+            pBox.insertBefore(keepBlock, pBox.firstChild);
+            if (pHead) keepBlock.appendChild(pHead);
+            if (sumTable) keepBlock.appendChild(sumTable.parentElement);
+
+            // ২. বিস্তারিত তালিকার শিরোনাম তালিকার সাথে লেগে থাকবে,
+            //    তালিকা লম্বা হলে পাতা ধরে গড়িয়ে যাবে (হেডার প্রতি পাতায় আসবে)
+            const dBox = pBox.querySelector('#partner-detail-box');
+            if (dBox) {
+                const dDiv = toDiv(dBox);
+                const dHead = dDiv.querySelector(':scope > summary');
+                if (dHead) {
+                    dHead.style.setProperty('break-after', 'avoid', 'important');
+                    dHead.style.setProperty('page-break-after', 'avoid', 'important');
+                }
+            }
+
+            clone.appendChild(pBox);
         }
 
 
@@ -2781,6 +2818,7 @@ renderDashboardAndTable();
                         font-family: 'Nikosh', 'SolaimanLipi', 'Arial', sans-serif !important;
                         -webkit-print-color-adjust: exact !important;
                         print-color-adjust: exact !important;
+						color: #000000 !important;
                     }
                     html, body {
                         margin: 0;
@@ -2799,6 +2837,7 @@ renderDashboardAndTable();
                         background: #ffffff !important;
                         border: none !important;
                         box-shadow: none !important;
+						    filter: grayscale(100%) !important;
                     }
                     .farm-header {
                         text-align: center;
