@@ -2781,7 +2781,7 @@ renderDashboardAndTable();
             const keepBlock = document.createElement('div');
             keepBlock.style.cssText = 'break-inside:avoid; page-break-inside:avoid;';
             const pHead = pBox.querySelector(':scope > summary');
-            const sumTable = pBox.querySelector('#partner-summary-table');
+        
             pBox.insertBefore(keepBlock, pBox.firstChild);
             if (pHead) keepBlock.appendChild(pHead);
             if (sumTable) keepBlock.appendChild(sumTable.parentElement);
