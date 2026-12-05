@@ -1892,7 +1892,7 @@
         const feedBagSizeBox = document.getElementById('feed-bag-size-box');
         const feedKgBox = document.getElementById('feed-kg-box');
         if (feedTypeBox) feedTypeBox.style.display = isFeed ? 'block' : 'none';
-        if (feedBagSizeBox) feedBagSizeBox.style.display = (cat === 'feed_buy') ? 'block' : 'none';
+       if (feedBagSizeBox) feedBagSizeBox.style.display = isFeed ? 'block' : 'none';
         if (feedKgBox) {
             feedKgBox.style.display = (cat === 'feed_use') ? 'block' : 'none';
             if (cat !== 'feed_use' && document.getElementById('feed-kg')) {
@@ -1956,9 +1956,10 @@
             document.getElementById('feed-type').value = item.feedType || '';
             document.getElementById('feed-type').style.color = item.feedType ? '#1e293b' : '#64748b';
         }
-        if (document.getElementById('feed-bag-size')) {
-            document.getElementById('feed-bag-size').value = item.bagSize || '';
-            document.getElementById('feed-bag-size').style.color = item.bagSize ? '#1e293b' : '#64748b';
+               if (document.getElementById('feed-bag-size')) {
+            const sizeVal = item.category === 'feed_use' ? (item.useBagSize || '') : (item.bagSize || '');
+            document.getElementById('feed-bag-size').value = sizeVal;
+            document.getElementById('feed-bag-size').style.color = sizeVal ? '#1e293b' : '#64748b';
         }
 
 
@@ -1991,7 +1992,8 @@
      const feedTypeVal = (isFeedCat && document.getElementById('feed-type')) ? document.getElementById('feed-type').value : '';
      const feedKgVal = (isFeedCat && document.getElementById('feed-kg')) ? (parseFloat(document.getElementById('feed-kg').value) || 0) : 0;
      const bagSizeVal = (catVal === 'feed_buy' && document.getElementById('feed-bag-size')) ? (parseFloat(document.getElementById('feed-bag-size').value) || 50) : 50;
-        if (isFeedCat && !feedTypeVal) {
+       const useBagSizeVal = (catVal === 'feed_use' && document.getElementById('feed-bag-size')) ? (parseFloat(document.getElementById('feed-bag-size').value) || 0) : 0;
+	   if (isFeedCat && !feedTypeVal) {
             alert('অনুগ্রহ করে ফিডের ধরন নির্বাচন করুন!');
             document.getElementById('feed-type').focus();
             return;
@@ -2062,6 +2064,7 @@
                     feedType: feedTypeVal,
                     feedKg: feedKgVal,
                     bagSize: bagSizeVal,
+					 useBagSize: useBagSizeVal,
                     rate: rateVal,
                     amount: amtVal,
                     description: descVal,
@@ -2084,6 +2087,7 @@
                 feedType: feedTypeVal,
                 feedKg: feedKgVal,
                 bagSize: bagSizeVal,
+				useBagSize: useBagSizeVal,
                 rate: rateVal,
                 amount: amtVal,
                 description: descVal,
@@ -2143,7 +2147,7 @@
 
         let totalIncome = 0, totalExpense = 0;
         let totalBirdsBought = 0, totalBirdsSold = 0, totalBirdsDead = 0;
-        let feedStockKg = { pre_starter: 0, starter: 0, grower: 0 };
+        let feedStock = { pre_starter: {}, starter: {}, grower: {} };   // ধরন → { বস্তার ওজন: কেজি }
         let feedBagWeight = { pre_starter: 50, starter: 50, grower: 50 };
         const feedTypeLabels = { pre_starter: 'প্রি-স্টার্টার', starter: 'স্টার্টার', grower: 'গ্রোয়ার' };
 
@@ -2161,19 +2165,22 @@
             if (item.category === 'bird_sell') totalBirdsSold += Number(item.quantity) || 0;
             if (item.category === 'bird_death') totalBirdsDead += Number(item.quantity) || 0;
 
-            if (item.category === 'feed_buy') {
+             if (item.category === 'feed_buy') {
                 const bags = Number(item.quantity) || 0;
                 const bSize = Number(item.bagSize) || 50;
                 const fType = item.feedType || 'pre_starter';
+                if (!feedStock[fType]) feedStock[fType] = {};
                 feedBagWeight[fType] = bSize;
-                feedStockKg[fType] = (feedStockKg[fType] || 0) + (bags * bSize);
+                feedStock[fType][bSize] = (feedStock[fType][bSize] || 0) + (bags * bSize);
             }
             if (item.category === 'feed_use') {
                 const bags = Number(item.quantity) || 0;
                 const kgs = Number(item.feedKg) || 0;
                 const fType = item.feedType || 'pre_starter';
-                const bSize = feedBagWeight[fType] || 50;
-                feedStockKg[fType] = (feedStockKg[fType] || 0) - ((bags * bSize) + kgs);
+                if (!feedStock[fType]) feedStock[fType] = {};
+                // কোন বস্তা খোলা হয়েছে বলা থাকলে সেটা, না থাকলে শেষবার কেনা বস্তার ওজন
+                const bSize = Number(item.useBagSize) || feedBagWeight[fType] || 50;
+                feedStock[fType][bSize] = (feedStock[fType][bSize] || 0) - ((bags * bSize) + kgs);
             }
 
             if (tbody) {
@@ -2195,6 +2202,9 @@
                     qtyText = item.quantity > 0
                         ? toBengaliNumber(item.quantity) + ' বস্তা ' + toBengaliNumber(item.feedKg) + ' কেজি'
                         : toBengaliNumber(item.feedKg) + ' কেজি';
+                }
+				if (item.category === 'feed_use' && item.useBagSize) {
+                    qtyText += ' (' + toBengaliNumber(item.useBagSize) + ' কেজি/বস্তা)';
                 }
 
                 const rateText = item.rate && item.rate > 0 ? toBengaliNumber(Number(item.rate).toLocaleString()) + ' ৳' : '-';
@@ -2262,49 +2272,46 @@
 
         setEl('live-birds', toBengaliNumber(liveBirds) + ' টি');
         setEl('dead-count', toBengaliNumber(totalBirdsDead));
-
-        const formatKgToBag = (totalKg, bSize) => {
-            const rounded = Math.round(totalKg);
-            const b = Math.trunc(rounded / bSize);
-            const k = Math.abs(rounded % bSize);
-            if (b !== 0 && k > 0) return toBengaliNumber(b) + ' বস্তা ' + toBengaliNumber(k) + ' কেজি';
-            if (b === 0 && k > 0) return (rounded < 0 ? '-' : '') + toBengaliNumber(k) + ' কেজি';
+			
+              // প্রতিটা ওজনের বস্তা আলাদা গুনে মোট বস্তা ও খোলা কেজি বের করা
+        const stockParts = (type) => {
+            let b = 0, k = 0;
+            Object.keys(feedStock[type] || {}).forEach((size) => {
+                const s = Number(size) || 50;
+                const kg = Math.round(feedStock[type][size] || 0);
+                b += Math.trunc(kg / s);
+                k += kg % s;
+            });
+            return { b: b, k: k };
+        };
+        const formatBagKg = (b, k) => {
+            if (b !== 0 && k !== 0) return toBengaliNumber(b) + ' বস্তা ' + toBengaliNumber(Math.abs(k)) + ' কেজি';
+            if (b === 0 && k !== 0) return toBengaliNumber(k) + ' কেজি';
             return toBengaliNumber(b) + ' বস্তা';
         };
+
         let sumWholeBags = 0;
         let sumLooseKg = 0;
         ['pre_starter', 'starter', 'grower'].forEach((key) => {
-            const kg = Math.round(feedStockKg[key] || 0);
-            const bSize = feedBagWeight[key] || 50;
-            sumWholeBags += Math.trunc(kg / bSize);
-            sumLooseKg += (kg % bSize);
+            const p = stockParts(key);
+            sumWholeBags += p.b;
+            sumLooseKg += p.k;
         });
+        setEl('total-feed-count', formatBagKg(sumWholeBags, sumLooseKg));
 
-        let totalFeedText = '';
-        if (sumWholeBags !== 0 && sumLooseKg !== 0) {
-            totalFeedText = toBengaliNumber(sumWholeBags) + ' বস্তা ' + toBengaliNumber(Math.abs(sumLooseKg)) + ' কেজি';
-        } else if (sumWholeBags === 0 && sumLooseKg !== 0) {
-            totalFeedText = toBengaliNumber(sumLooseKg) + ' কেজি';
-        } else {
-            totalFeedText = toBengaliNumber(sumWholeBags) + ' বস্তা';
-        }
-        setEl('total-feed-count', totalFeedText);
-
-
-                const feedEl = document.getElementById('feed-stock');
+        const feedEl = document.getElementById('feed-stock');
         if (feedEl) {
             const romanNums = ['i.', 'ii.', 'iii.'];
             let breakdown = [];
             ['pre_starter', 'starter', 'grower'].forEach((key, idx) => {
-                if (feedStockKg[key] !== 0) {
-                    breakdown.push(romanNums[idx] + ' ' + feedTypeLabels[key] + ': ' + formatKgToBag(feedStockKg[key], feedBagWeight[key]));
+                const p = stockParts(key);
+                if (p.b !== 0 || p.k !== 0) {
+                    breakdown.push(romanNums[idx] + ' ' + feedTypeLabels[key] + ': ' + formatBagKg(p.b, p.k));
                 }
             });
-                if (breakdown.length > 0) {
+            if (breakdown.length > 0) {
                 feedEl.innerHTML = '<div style="display:block; width:100%; text-align:left; font-size:16px; line-height:1.55; font-weight:600;">' + breakdown.join('<br>') + '</div>';
-
-            }
-		else {
+            } else {
                 feedEl.textContent = '০ বস্তা';
             }
         }
@@ -2351,6 +2358,9 @@ function exportToCSV() {
             qty = item.quantity > 0
                 ? toBengaliNumber(item.quantity) + ' বস্তা ' + toBengaliNumber(item.feedKg) + ' কেজি'
                 : toBengaliNumber(item.feedKg) + ' কেজি';
+        }
+		if (item.category === 'feed_use' && item.useBagSize) {
+            qty += ' (' + toBengaliNumber(item.useBagSize) + ' কেজি/বস্তা)';
         }
 
         const rate = item.rate > 0 ? bn(item.rate) + ' ৳' : '-';
