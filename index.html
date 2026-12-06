@@ -655,9 +655,224 @@
             visibility: hidden !important;
         }
         #login-overlay {
-            background: linear-gradient(135deg, #dce6f2 0%, #9ab7e3 100%) !important;
-        }
-		/* PC-তে পুরো স্ক্রিন জুড়ে দেখানো */
+    z-index: 10000;
+    overflow: hidden;
+    padding: 20px;
+    background: linear-gradient(180deg, #a9d8f5 0%, #d6edf7 45%, #e9f5d8 100%);
+}
+
+/* সূর্য ও মেঘ */
+.lg-sun {
+    position: absolute;
+    top: 7%;
+    right: 11%;
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff6b0, #ffd23f 70%);
+    box-shadow: 0 0 0 14px rgba(255, 224, 102, 0.28), 0 0 60px 20px rgba(255, 224, 102, 0.45);
+}
+.lg-cloud {
+    position: absolute;
+    width: 96px;
+    height: 28px;
+    background: #ffffff;
+    border-radius: 30px;
+    opacity: 0.9;
+    animation: lgDrift 60s linear infinite alternate;
+}
+.lg-cloud::before, .lg-cloud::after {
+    content: '';
+    position: absolute;
+    background: #ffffff;
+    border-radius: 50%;
+}
+.lg-cloud::before { width: 42px; height: 42px; top: -20px; left: 14px; }
+.lg-cloud::after  { width: 54px; height: 54px; top: -28px; left: 40px; }
+.lg-cloud.c1 { top: 12%; left: 8%; }
+.lg-cloud.c2 { top: 24%; left: 62%; transform: scale(0.75); animation-duration: 80s; }
+.lg-cloud.c3 { top: 8%; left: 38%; transform: scale(0.6); animation-duration: 95s; }
+@keyframes lgDrift {
+    from { margin-left: -30px; }
+    to   { margin-left: 40px; }
+}
+
+/* নিচের খামারের দৃশ্য */
+.lg-scene {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: min(46vh, 420px);
+    pointer-events: none;
+}
+
+/* লগইন কার্ড */
+.lg-card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 410px;
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 30px 28px 22px;
+    box-shadow: 0 24px 60px rgba(15, 40, 90, 0.28), 0 2px 6px rgba(15, 40, 90, 0.12);
+    animation: lgRise 0.45s ease-out;
+}
+@keyframes lgRise {
+    from { transform: translateY(14px); opacity: 0; }
+    to   { transform: translateY(0); opacity: 1; }
+}
+.lg-brand { text-align: center; margin-bottom: 20px; }
+.lg-logo {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 10px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #fff3e0, #ffe0b2);
+    border: 2px solid #1e3799;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+}
+.lg-title {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 24px;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: 0.4px;
+}
+.lg-tagline {
+    margin-top: 3px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #1e3799;
+}
+.lg-divider {
+    height: 1px;
+    margin: 16px 0 14px;
+    background: linear-gradient(90deg, transparent, #cbd5e1, transparent);
+}
+.lg-welcome {
+    margin: 0 0 4px;
+    text-align: center;
+    font-size: 19px;
+    font-weight: 700;
+    color: #0f172a;
+}
+.lg-sub {
+    margin: 0 0 18px;
+    text-align: center;
+    font-size: 14.5px;
+    color: #64748b;
+}
+.lg-label {
+    display: block;
+    margin: 0 0 5px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #334155;
+}
+.lg-field {
+    position: relative;
+    margin-bottom: 14px;
+}
+.lg-ico {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 16px;
+    opacity: 0.75;
+    pointer-events: none;
+}
+.lg-card, .lg-card * { box-sizing: border-box; }
+.lg-input {
+    width: 100%;
+    height: 46px;
+    padding: 0 44px 0 42px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 9px;
+    background: #f8fafc;
+    font-size: 16px;
+    color: #0f172a;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.lg-input::placeholder { color: #94a3b8; }
+.lg-input:focus {
+    border-color: #1e3799;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(30, 55, 153, 0.16);
+}
+.lg-eye {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    font-size: 17px;
+    cursor: pointer;
+}
+.lg-eye:hover { background: #e2e8f0; }
+.lg-error {
+    display: none;
+    margin: 0 0 12px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #be123c;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+.lg-btn {
+    width: 100%;
+    height: 48px;
+    margin-top: 4px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #1e3799, #0c2461);
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 14px rgba(30, 55, 153, 0.3);
+    transition: transform 0.1s, box-shadow 0.15s, opacity 0.15s;
+}
+.lg-btn:hover { box-shadow: 0 8px 18px rgba(30, 55, 153, 0.4); }
+.lg-btn:active { transform: translateY(1px); }
+.lg-btn:disabled { opacity: 0.7; cursor: wait; }
+.lg-foot {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #e2e8f0;
+    text-align: center;
+    font-size: 12.5px;
+    color: #64748b;
+}
+.lg-foot span { color: #1e3799; font-weight: 700; }
+
+@media (max-width: 480px) {
+    .lg-card { padding: 24px 20px 18px; }
+    .lg-sun { right: 6%; width: 60px; height: 60px; }
+    /* ফোনে দৃশ্য একটু চওড়া করা, যাতে গরু-ছাগল-মুরগি সবই দেখা যায় */
+    .lg-scene {
+        width: 175%;
+        left: 50%;
+        transform: translateX(-50%);
+        height: auto;
+        aspect-ratio: 1440 / 420;
+    }
+}
+/* PC-তে পুরো স্ক্রিন জুড়ে দেখানো */
 body {
     padding: 14px 18px;
 }
@@ -676,7 +891,7 @@ body {
         padding: 14px 10px;
     }
 }
-		        /* স্ক্রিনে টেবিলের হেডার আর ডাটা একই লাইনে মেলানো (প্রিন্টে প্রভাব নেই) */
+        /* স্ক্রিনে টেবিলের হেডার আর ডাটা একই লাইনে মেলানো (প্রিন্টে প্রভাব নেই) */
         @media screen {
             #hisab-table th,
             #hisab-table td {
@@ -684,7 +899,8 @@ body {
                 vertical-align: middle;
             }
         }
-		/* পার্টনার হেডারের খোলা/বন্ধ চিহ্ন */
+
+ /* পার্টনার হেডারের খোলা/বন্ধ চিহ্ন */
         #partner-section > summary h3::after {
             content: ' ▼';
             font-size: 15px;
@@ -696,7 +912,7 @@ body {
         #partner-section > summary {
             flex-wrap: wrap !important;
         }
-		 /* বিস্তারিত তালিকার হেডার: বড় লেখা + ডান পাশে খোলা/বন্ধ চিহ্ন */
+        /* বিস্তারিত তালিকার হেডার: বড় লেখা + ডান পাশে খোলা/বন্ধ চিহ্ন */
         #partner-detail-box > summary {
             font-size: 22px !important;
             list-style: none;
@@ -722,8 +938,69 @@ body {
                 zoom: 1.25;
             }
         }
-	</style>
-
+	
+/* ===== ওপরের ডান কোণের ইউজার বার (নাম + ইমেইল + Logout) ===== */
+.user-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px 16px;
+    margin: -10px 0 10px 0;
+}
+.user-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+.user-name.empty { display: none; }
+.user-name .dot {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.28);
+}
+.user-name .info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+}
+.user-name .txt,
+.user-name .mail {
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-weight: normal !important;
+    overflow-wrap: anywhere;
+}
+.user-name .txt {
+    font-size: 16px;
+    color: #0f172a;
+}
+.user-name .mail {
+    font-size: 13px;
+    color: #334155;
+}
+.logout-btn {
+    padding: 7px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #1e3799;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: bold;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(30, 55, 153, 0.35);
+    transition: background 0.15s;
+}
+.logout-btn:hover { background: #0c2461; }
+@media (max-width: 700px) {
+    .user-name .txt { font-size: 15px; }
+    .user-name .mail { font-size: 12.5px; }
+    .logout-btn { padding: 7px 14px; font-size: 14px; }
+}
+</style>
 
 <!-- Firebase Live Sync SDK -->
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -735,7 +1012,15 @@ body {
 <body class="locked">
 
 <div class="container">
-            <div class="farm-header">
+            <div class="user-bar no-print">
+        <span id="user-name-badge" class="user-name empty">
+            <span class="dot"></span>
+            <span class="info"><span class="txt" id="user-name-text"></span><span class="mail" id="user-email-text"></span></span>
+        </span>
+        <button type="button" class="logout-btn" onclick="confirmLogout()" title="অ্যাকাউন্ট থেকে লগআউট করুন">Logout</button>
+    </div>
+
+    <div class="farm-header">
         <h1>🐔 Tawakkul Agro Farm 🐔</h1>
         <div id="print-batch-header" class="print-batch-title"></div>
 
@@ -963,7 +1248,7 @@ body {
         
 	        <summary style="cursor:pointer; outline:none; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:nowrap;">
             <div style="display:flex; align-items:center; gap:6px; white-space:nowrap;">
-                <h3 style="margin:0; color:#0f172a; font-size:18px !important; white-space:nowrap;">🤝 পার্টনারের মূলধন ও লাভ-ক্ষতি হিসাব</h3>
+                <h3 style="margin:0; color:#0f172a;">🤝 পার্টনারের মূলধন ও লাভ-ক্ষতি হিসাব</h3>
             </div>
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:nowrap;" onclick="event.stopPropagation();">
                 <span id="cash-in-hand-badge" style="background:#f8fafc; color:#0f172a; border:1.5px solid #94a3b8; padding:4px 10px; border-radius:6px; font-size:14.5px !important; font-weight:bold; white-space:nowrap; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
@@ -1125,15 +1410,168 @@ body {
     </div>
 </div>
 <div id="login-overlay" class="custom-modal-overlay">
-    <div class="custom-modal-box">
-        <p class="custom-modal-msg">🔒 লাইভ সিঙ্কের জন্য লগইন করুন</p>
-        <input type="email" id="login-email" class="custom-modal-input" placeholder="ইমেইল">
-        <input type="password" id="login-pass" class="custom-modal-input" placeholder="পাসওয়ার্ড" onkeydown="if(event.key === 'Enter') doLogin()">
-        <p id="login-error" style="color:#be123c; font-size:13px; margin:-8px 0 12px; display:none;"></p>
-        <div class="custom-modal-actions">
-            <button type="button" class="custom-modal-btn" onclick="doLogin()">লগইন</button>
+
+    <!-- আকাশ -->
+    <div class="lg-sun"></div>
+    <div class="lg-cloud c1"></div>
+    <div class="lg-cloud c2"></div>
+    <div class="lg-cloud c3"></div>
+
+    <!-- খামারের দৃশ্য: গোলাঘর, মুরগি, বাচ্চা, বেড়া -->
+    <svg class="lg-scene" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+            <pattern id="lgPosts" width="46" height="74" patternUnits="userSpaceOnUse">
+                <rect x="15" y="0" width="14" height="74" rx="4" fill="#f7ead0" stroke="#c9a66b" stroke-width="1.5"/>
+            </pattern>
+
+            <!-- মুরগি -->
+            <g id="lgHen">
+                <path d="M-24,-4 Q-44,-26 -34,-40 Q-22,-30 -14,-16 Z" style="fill:var(--hen,#ffffff)" stroke="#d6c7ae" stroke-width="1.5"/>
+                <ellipse cx="0" cy="0" rx="27" ry="21" style="fill:var(--hen,#ffffff)" stroke="#d6c7ae" stroke-width="1.5"/>
+                <path d="M-10,0 Q4,-10 16,2 Q6,14 -10,0 Z" fill="rgba(0,0,0,0.08)"/>
+                <circle cx="22" cy="-19" r="12" style="fill:var(--hen,#ffffff)" stroke="#d6c7ae" stroke-width="1.5"/>
+                <circle cx="17" cy="-33" r="5" fill="#d62828"/>
+                <circle cx="23" cy="-35" r="5.5" fill="#d62828"/>
+                <circle cx="29" cy="-32" r="4.5" fill="#d62828"/>
+                <polygon points="33,-21 44,-17 33,-14" fill="#f4a21d"/>
+                <ellipse cx="32" cy="-10" rx="3.5" ry="5" fill="#d62828"/>
+                <circle cx="26" cy="-22" r="2.2" fill="#1b1b1b"/>
+                <path d="M-6,20 L-8,36 M-9,36 L-2,36 M8,20 L10,36 M7,36 L14,36" stroke="#f4a21d" stroke-width="3" stroke-linecap="round" fill="none"/>
+            </g>
+
+            <!-- বাচ্চা -->
+            <g id="lgChick">
+                <ellipse cx="0" cy="0" rx="11" ry="9" fill="#ffd54a"/>
+                <circle cx="9" cy="-8" r="7" fill="#ffd54a"/>
+                <polygon points="14,-9 20,-7 14,-5" fill="#f4a21d"/>
+                <circle cx="11" cy="-10" r="1.4" fill="#1b1b1b"/>
+                <path d="M-3,9 L-3,17 M4,9 L4,17" stroke="#f4a21d" stroke-width="2" stroke-linecap="round"/>
+            </g>
+
+            <!-- গরু (ডান দিকে মুখ করা) -->
+            <g id="lgCow">
+                <ellipse cx="24" cy="30" rx="10" ry="7" fill="#f4b6c2"/>
+                <path d="M-58,-14 Q-78,-4 -71,24" stroke="#3a3a3a" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <circle cx="-71" cy="26" r="6" fill="#2b2b2b"/>
+                <rect x="-48" y="20" width="11" height="34" rx="3" fill="#ffffff" stroke="#cfcfcf" stroke-width="1.5"/>
+                <rect x="-31" y="20" width="11" height="34" rx="3" fill="#ffffff" stroke="#cfcfcf" stroke-width="1.5"/>
+                <rect x="21" y="20" width="11" height="34" rx="3" fill="#ffffff" stroke="#cfcfcf" stroke-width="1.5"/>
+                <rect x="37" y="20" width="11" height="34" rx="3" fill="#ffffff" stroke="#cfcfcf" stroke-width="1.5"/>
+                <rect x="-48" y="48" width="11" height="6" rx="2" fill="#2b2b2b"/>
+                <rect x="-31" y="48" width="11" height="6" rx="2" fill="#2b2b2b"/>
+                <rect x="21" y="48" width="11" height="6" rx="2" fill="#2b2b2b"/>
+                <rect x="37" y="48" width="11" height="6" rx="2" fill="#2b2b2b"/>
+                <rect x="-58" y="-28" width="116" height="56" rx="24" fill="#ffffff" stroke="#cfcfcf" stroke-width="1.5"/>
+                <ellipse cx="-20" cy="-8" rx="17" ry="11" fill="#2b2b2b"/>
+                <ellipse cx="22" cy="10" rx="12" ry="9" fill="#2b2b2b"/>
+                <ellipse cx="-42" cy="13" rx="8" ry="7" fill="#2b2b2b"/>
+                <rect x="46" y="-36" width="38" height="46" rx="15" fill="#ffffff" stroke="#cfcfcf" stroke-width="1.5"/>
+                <path d="M50,-34 Q60,-38 62,-26 Q56,-20 50,-24 Z" fill="#2b2b2b"/>
+                <ellipse cx="74" cy="2" rx="15" ry="11" fill="#f4b6c2"/>
+                <circle cx="70" cy="2" r="2" fill="#b5566b"/>
+                <circle cx="79" cy="2" r="2" fill="#b5566b"/>
+                <circle cx="68" cy="-16" r="2.6" fill="#1b1b1b"/>
+                <ellipse cx="50" cy="-31" rx="10" ry="5" transform="rotate(-25 50 -31)" fill="#ffffff" stroke="#cfcfcf" stroke-width="1.5"/>
+                <path d="M62,-37 Q60,-48 68,-46" stroke="#e6d8b8" stroke-width="4" fill="none" stroke-linecap="round"/>
+            </g>
+
+            <!-- ছাগল (ডান দিকে মুখ করা) -->
+            <g id="lgGoat">
+                <path d="M-32,-8 L-42,-24" stroke="#cdbd9b" stroke-width="5" stroke-linecap="round"/>
+                <path d="M-22,16 L-22,44 M-10,16 L-10,44 M14,16 L14,44 M26,16 L26,44" stroke="#d9c9a6" stroke-width="5.5" stroke-linecap="round"/>
+                <path d="M-22,40 L-22,46 M-10,40 L-10,46 M14,40 L14,46 M26,40 L26,46" stroke="#3a3a3a" stroke-width="6" stroke-linecap="round"/>
+                <ellipse cx="0" cy="0" rx="36" ry="20" fill="#f0e6d2" stroke="#cdbd9b" stroke-width="1.5"/>
+                <ellipse cx="-8" cy="-3" rx="17" ry="9" fill="#b98a5a"/>
+                <path d="M24,-10 L33,-32 L47,-25 L40,0 Z" fill="#f0e6d2" stroke="#cdbd9b" stroke-width="1.5"/>
+                <ellipse cx="40" cy="-27" rx="13" ry="11" fill="#f0e6d2" stroke="#cdbd9b" stroke-width="1.5"/>
+                <ellipse cx="52" cy="-22" rx="9" ry="6.5" fill="#f9f2e3" stroke="#cdbd9b" stroke-width="1.2"/>
+                <circle cx="56" cy="-23" r="1.8" fill="#6b5a3e"/>
+                <path d="M48,-17 L52,-3 L43,-14 Z" fill="#e5d8bd" stroke="#cdbd9b" stroke-width="1"/>
+                <path d="M34,-36 Q27,-54 40,-57" stroke="#8a7a5a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                <path d="M41,-37 Q39,-54 49,-53" stroke="#8a7a5a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                <ellipse cx="29" cy="-26" rx="10" ry="4.5" transform="rotate(20 29 -26)" fill="#e5d8bd" stroke="#cdbd9b" stroke-width="1"/>
+                <circle cx="44" cy="-30" r="2.2" fill="#1b1b1b"/>
+            </g>
+        </defs>
+
+        <!-- পেছনের পাহাড় -->
+        <path d="M0,230 C240,160 480,190 720,225 C960,260 1200,170 1440,215 L1440,420 L0,420 Z" fill="#b5dd96"/>
+
+        <!-- গোলাঘর -->
+        <g>
+            <rect x="130" y="196" width="150" height="112" fill="#c0392b"/>
+            <polygon points="118,202 205,140 292,202" fill="#8e2a20"/>
+            <polygon points="205,140 292,202 280,202 205,150" fill="#a63227"/>
+            <rect x="172" y="238" width="66" height="70" fill="#a93226" stroke="#ffffff" stroke-width="3"/>
+            <path d="M172,238 L238,308 M238,238 L172,308" stroke="#ffffff" stroke-width="3"/>
+            <rect x="193" y="170" width="24" height="24" fill="#f7ead0" stroke="#ffffff" stroke-width="2"/>
+            <path d="M193,182 L217,182 M205,170 L205,194" stroke="#c9a66b" stroke-width="2"/>
+        </g>
+
+        <!-- খড়ের গাদা -->
+        <g>
+            <path d="M1120,300 Q1120,246 1170,246 Q1220,246 1220,300 Z" fill="#e8c35a"/>
+            <path d="M1135,290 Q1170,262 1205,290 M1145,274 Q1170,258 1195,274" stroke="#c9a33a" stroke-width="2" fill="none"/>
+        </g>
+
+        <!-- সামনের পাহাড় -->
+        <path d="M0,300 C300,252 600,332 900,292 C1150,260 1300,302 1440,280 L1440,420 L0,420 Z" fill="#8cc56e"/>
+        <path d="M0,350 C320,318 640,376 960,346 C1180,326 1330,352 1440,338 L1440,420 L0,420 Z" fill="#79b85b"/>
+
+        <!-- বেড়া -->
+        <rect x="900" y="286" width="540" height="9" rx="3" fill="#f7ead0" stroke="#c9a66b" stroke-width="1.5"/>
+        <rect x="900" y="314" width="540" height="9" rx="3" fill="#f7ead0" stroke="#c9a66b" stroke-width="1.5"/>
+        <rect x="900" y="270" width="540" height="74" fill="url(#lgPosts)"/>
+
+        <!-- ঘাসের ঝোপ -->
+        <path d="M60,372 q4,-18 8,0 q4,-22 8,0 q4,-16 8,0" stroke="#4f9a3a" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M1290,378 q4,-18 8,0 q4,-22 8,0 q4,-16 8,0" stroke="#4f9a3a" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+        <!-- মুরগি ও বাচ্চা -->
+        <use href="#lgHen" transform="translate(560 352) scale(1.05)"/>
+        <use href="#lgChick" transform="translate(628 376)"/>
+        <use href="#lgChick" transform="translate(655 382) scale(0.85)"/>
+        <use href="#lgHen" style="--hen:#d98a3d" transform="translate(820 360) scale(-1.15 1.15)"/>
+        <use href="#lgChick" transform="translate(760 384) scale(-0.9 0.9)"/>
+        <use href="#lgHen" style="--hen:#f3e2c3" transform="translate(300 366) scale(0.95)"/>
+
+        <!-- ছাগল ও গরু -->
+        <use href="#lgGoat" transform="translate(432 350)"/>
+        <use href="#lgCow" transform="translate(1030 338) scale(-0.95 0.95)"/>
+    </svg>
+
+    <!-- লগইন কার্ড -->
+    <form class="lg-card" onsubmit="event.preventDefault(); doLogin();" novalidate>
+        <div class="lg-brand">
+            <div class="lg-logo">🐔</div>
+            <h2 class="lg-title">Tawakkul Agro Farm</h2>
+            <div class="lg-tagline">খামারের হিসাব ও ব্যবস্থাপনা</div>
         </div>
-    </div>
+
+        <div class="lg-divider"></div>
+
+        <h3 class="lg-welcome">স্বাগতম</h3>
+        <p class="lg-sub">লাইভ সিঙ্কের জন্য আপনার অ্যাকাউন্টে লগইন করুন</p>
+
+        <label class="lg-label" for="login-email">ইমেইল</label>
+        <div class="lg-field">
+            <span class="lg-ico">✉️</span>
+            <input type="email" id="login-email" class="lg-input" placeholder="আপনার ইমেইল লিখুন" autocomplete="username">
+        </div>
+
+        <label class="lg-label" for="login-pass">পাসওয়ার্ড</label>
+        <div class="lg-field">
+            <span class="lg-ico">🔒</span>
+            <input type="password" id="login-pass" class="lg-input" placeholder="আপনার পাসওয়ার্ড লিখুন" autocomplete="current-password">
+            <button type="button" id="login-eye" class="lg-eye" onclick="togglePassVisibility()" title="পাসওয়ার্ড দেখুন / লুকান">👁️</button>
+        </div>
+
+        <p id="login-error" class="lg-error"></p>
+
+        <button type="submit" id="login-btn" class="lg-btn">লগইন</button>
+
+        <div class="lg-foot">Developed by <span>Mahbub Alam Bulbul</span></div>
+    </form>
 </div>
 
 <!-- ব্যাচ মোছার অপশন (শুধু মেইন পার্টনার) -->
@@ -3786,7 +4224,7 @@ function partnerShortName(key) {
             if (txList.length === 0) {
                 txBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:12px; color:#64748b;">এখনো কোনো লেনদেন যুক্ত করা হয়নি</td></tr>`;
             } else {
-                               const orderedTx = txList.slice().sort(function(a, b) {
+                                const orderedTx = txList.slice().sort(function(a, b) {
                     const order = { p1: 1, p2: 2, p3: 3 };
                     return (order[a.member] || 9) - (order[b.member] || 9) ||
                            (a.date || '').localeCompare(b.date || '') ||
@@ -4139,6 +4577,21 @@ function startCloudSync() {
     });
 }
 
+function togglePassVisibility() {
+    const input = document.getElementById('login-pass');
+    const eye = document.getElementById('login-eye');
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    eye.textContent = show ? '🙈' : '👁️';
+}
+
+function setLoginLoading(on) {
+    const btn = document.getElementById('login-btn');
+    if (!btn) return;
+    btn.disabled = on;
+    btn.textContent = on ? 'লগইন হচ্ছে...' : 'লগইন';
+}
+
 function doLogin() {
     const email = document.getElementById('login-email').value.trim();
     const pass = document.getElementById('login-pass').value;
@@ -4150,7 +4603,17 @@ function doLogin() {
         errEl.style.display = 'block';
         return;
     }
-       firebase.auth().signInWithEmailAndPassword(email, pass).catch(function(err) {
+    if (typeof firebase === 'undefined') {
+        errEl.textContent = '⚠️ ইন্টারনেট সংযোগ নেই। ইন্টারনেট চালু করে পেজটা আবার খুলুন।';
+        errEl.style.display = 'block';
+        return;
+    }
+
+    setLoginLoading(true);
+    firebase.auth().signInWithEmailAndPassword(email, pass).then(function() {
+        setLoginLoading(false);
+    }).catch(function(err) {
+        setLoginLoading(false);
         if (err && err.code === 'auth/network-request-failed') {
             errEl.textContent = '⚠️ ইন্টারনেট সংযোগ নেই। প্রথমবার লগইনের জন্য ইন্টারনেট লাগবে।';
         } else {
@@ -4160,17 +4623,87 @@ function doLogin() {
     });
 }
 
+// ---------- লগআউট ----------
+function confirmLogout() {
+    openCustomModal({
+        mode: 'confirm',
+        msg: 'আপনি কি লগআউট করতে চান?',
+        okText: 'হ্যাঁ, লগআউট',
+        callback: function() { doLogout(); }
+    });
+}
+
+function doLogout() {
+    if (typeof firebase === 'undefined') return;
+    firebase.auth().signOut().catch(function() {
+        alert('⚠️ লগআউট করা যায়নি। আবার চেষ্টা করুন।');
+    });
+}
+
+// লগআউটের পর ক্লাউডের লাইভ শোনা বন্ধ (যাতে ভুল ত্রুটি না আসে)
+function stopCloudSync() {
+    try { if (cloudRef) cloudRef.off(); } catch (e) {}
+    cloudSyncStarted = false;
+}
+
+// প্রতিটা অ্যাকাউন্টের পুরো নাম এখানে ইংরেজিতে লিখুন (ইমেইল ছোট হাতের অক্ষরে লিখবেন)
+// উদাহরণ:  'partner1@gmail.com': 'Abdul Karim',
+const USER_FULL_NAMES = {
+    'mahbubalambulbul2@gmail.com': 'Mahbub Alam Bulbul',
+    'khanemon0178758@gmail.com': 'Emon Khan',
+};
+
+// ইমেইলের @-এর আগের অংশ থেকে ইংরেজি নাম বানানো: mahbub.alam -> Mahbub Alam
+function nameFromEmail(mail) {
+    return String(mail || '').split('@')[0]
+        .replace(/[._\-+]+/g, ' ')
+        .replace(/\d+/g, '')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .map(function(w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); })
+        .join(' ');
+}
+
+function showUserName(user) {
+    const box = document.getElementById('user-name-badge');
+    const txt = document.getElementById('user-name-text');
+    const mailEl = document.getElementById('user-email-text');
+    if (!box || !txt) return;
+    let name = '';
+    let mail = '';
+    if (user) {
+        mail = String(user.email || '');
+        // ১. উপরের তালিকার নাম  ২. Firebase প্রোফাইলের নাম  ৩. ইমেইল থেকে বানানো নাম
+        name = USER_FULL_NAMES[mail.toLowerCase()] || String(user.displayName || '').trim() || nameFromEmail(mail);
+    }
+    txt.textContent = name;
+    if (mailEl) mailEl.textContent = mail;
+    box.classList.toggle('empty', !name && !mail);
+}
+
 if (typeof firebase !== 'undefined') {
     firebase.initializeApp(firebaseConfig);
 
     firebase.auth().onAuthStateChanged(function(user) {
         const overlay = document.getElementById('login-overlay');
         applyRoleUI();
-                if (user) {
+        if (user) {
             overlay.style.display = 'none';
             document.body.classList.remove('locked');
+            showUserName(user);
             startCloudSync();
         } else {
+            stopCloudSync();
+            showUserName(null);
+            // লগইন ফর্ম পরিষ্কার করা
+            const lp = document.getElementById('login-pass');
+            if (lp) { lp.value = ''; lp.type = 'password'; }
+            const le = document.getElementById('login-error');
+            if (le) le.style.display = 'none';
+            const eye = document.getElementById('login-eye');
+            if (eye) eye.textContent = '👁️';
+            if (typeof setLoginLoading === 'function') setLoginLoading(false);
             document.body.classList.add('locked');
             overlay.style.display = 'flex';
         }
