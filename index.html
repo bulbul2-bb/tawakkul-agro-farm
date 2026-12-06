@@ -1338,8 +1338,8 @@ body {
                                     <th>তারিখ</th>
                                     <th>পার্টনার</th>
                                     <th>ধরন</th>
-                                    <th>বিবরণ</th>
                                     <th>টাকা (৳)</th>
+									 <th>মন্তব্য</th>
                                     <th class="no-print">অ্যাকশন</th>
                                 </tr>
                             </thead>
@@ -2485,7 +2485,7 @@ body {
         const dateVal = document.getElementById('date').value;
         const catVal = document.getElementById('category').value;
         if (!catVal) {
-            alert('অনুগ্রহ করে কাজের ধরন (ক্যাটাগরি) নির্বাচন করুন!');
+            alert('অনুগ্রহ করে কাজের ধরন নির্বাচন করুন!');
             document.getElementById('category').focus();
             return;
         }
@@ -2904,8 +2904,8 @@ function exportToCSV() {
                 '<td class="c nw">' + formatShortDate(tx.date) + '</td>' +
                 '<td class="b">' + escapeHtml(partnerShortName(tx.member)) + '</td>' +
                 '<td>' + (tx.type === 'deposit' ? 'ফান্ডে জমা (+)' : 'প্রদান করা হলো (-)') + '</td>' +
-                '<td colspan="2">' + escapeHtml(tx.note || '-') + '</td>' +
-                '<td class="nw b">' + bn(tx.amount) + ' ৳</td>' +
+				'<td class="nw b">' + bn(tx.amount) + ' ৳</td>' +
+				'<td colspan="2">' + escapeHtml(tx.note || '-') + '</td>' +
             '</tr>';
         });
         if (!dRows) dRows = '<tr><td colspan="7" class="c">এখনো কোনো লেনদেন যুক্ত করা হয়নি</td></tr>';
@@ -2913,7 +2913,7 @@ function exportToCSV() {
         detailHtml =
             '<tr><td colspan="7" class="gap"></td></tr>' +
             '<tr><td colspan="7" class="sec">পার্টনারদের টাকা জমা ও প্রদানের বিস্তারিত তালিকা</td></tr>' +
-            '<tr><th>ক্রমিক নং</th><th>তারিখ</th><th>পার্টনার</th><th>ধরন</th><th colspan="2">বিবরণ</th><th>টাকা (৳)</th></tr>' +
+           '<tr><th>ক্রমিক নং</th><th>তারিখ</th><th>পার্টনার</th><th>ধরন</th><th>টাকা (৳)</th><th colspan="2">বিবরণ</th></tr>' +
             dRows;
     }
 
@@ -4241,8 +4241,8 @@ function partnerShortName(key) {
                         <td style="white-space:nowrap;">${formatShortDate(tx.date)}</td>
                         <td style="font-weight:bold;">${partnerShortName(tx.member)}</td>
                         <td>${typeBadge}</td>
-                        <td>${tx.note || '-'}</td>
-                        <td style="text-align:right; font-weight:bold; white-space:nowrap;">${toBengaliNumber(Number(tx.amount).toLocaleString())} ৳</td>
+						<td style="text-align:right; font-weight:bold; white-space:nowrap;">${toBengaliNumber(Number(tx.amount).toLocaleString())} ৳</td>
+						<td>${tx.note || '-'}</td>
                         <td style="text-align:center; white-space:nowrap;">
                       <button type="button" class="btn btn-edit" onclick="editPartnerTx(${tx.id})">Edit</button>
                        <button type="button" class="btn btn-delete" onclick="deletePartnerTx(${tx.id})">Delete</button>
