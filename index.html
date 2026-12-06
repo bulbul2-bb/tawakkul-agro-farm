@@ -1026,10 +1026,10 @@
                     <th style="white-space: nowrap;">ক্রমিক নং</th>
                     <th>তারিখ</th>
                     <th>ক্যাটাগরি</th>
-                    <th>বিবরণ</th>
                     <th>পরিমাণ</th>
                     <th>দর (৳)</th>
                     <th>টাকা (৳)</th>
+					<th>মন্তব্য</th>
                     <th class="no-print">অ্যাকশন</th>
                 </tr>
             </thead>
@@ -2215,10 +2215,10 @@
                     '<td><strong>' + serial + '</strong></td>' +
                     '<td style="white-space:nowrap;">' + formatShortDate(item.date) + '</td>' +
                     '<td><span class="' + badgeClass + '">' + displayCatName + '</span></td>' +
-                    '<td>' + (item.description || '-') + '</td>' +
-                                        '<td>' + qtyText + '</td>' +
+                    '<td>' + qtyText + '</td>' +
                     '<td>' + rateText + '</td>' +
                     '<td class="' + badgeClass + '">' + amtText + '</td>' +
+					'<td>' + (item.description || '-') + '</td>' +
                     '<td class="no-print" style="white-space:nowrap;">' +
                         '<button type="button" class="btn btn-edit" onclick="editEntry(' + item.id + ')">Edit</button>' +
                         '<button type="button" class="btn btn-delete" onclick="deleteEntry(' + item.id + ')">Delete</button>' +
@@ -2370,10 +2370,10 @@ function exportToCSV() {
             '<td class="c">' + toBengaliNumber(index + 1) + '</td>' +
             '<td class="c nw">' + formatShortDate(item.date) + '</td>' +
             '<td>' + escapeHtml(cat) + '</td>' +
-            '<td>' + escapeHtml(item.description || '-') + '</td>' +
             '<td>' + qty + '</td>' +
             '<td class="nw">' + rate + '</td>' +
             '<td class="nw b">' + amt + '</td>' +
+			'<td>' + escapeHtml(item.description || '-') + '</td>' +
         '</tr>';
     });
 
@@ -2399,7 +2399,7 @@ function exportToCSV() {
             dRows += '<tr>' +
                 '<td class="c">' + toBengaliNumber(i + 1) + '</td>' +
                 '<td class="c nw">' + formatShortDate(tx.date) + '</td>' +
-                '<td class="b">' + escapeHtml(names[tx.member] || tx.member) + '</td>' +
+                '<td class="b">' + escapeHtml(partnerShortName(tx.member)) + '</td>' +
                 '<td>' + (tx.type === 'deposit' ? 'ফান্ডে জমা (+)' : 'প্রদান করা হলো (-)') + '</td>' +
                 '<td colspan="2">' + escapeHtml(tx.note || '-') + '</td>' +
                 '<td class="nw b">' + bn(tx.amount) + ' ৳</td>' +
@@ -2483,13 +2483,13 @@ function exportToCSV() {
 </head>
 <body>
 <table>
-    <col width="42">
-    <col width="88">
-    <col width="150">
-    <col width="150">
-    <col width="125">
-    <col width="80">
-    <col width="95">
+   <col width="42">
+<col width="88">
+<col width="150">
+<col width="125">
+<col width="80">
+<col width="95">
+<col width="150">
 
     <tr><td colspan="7" class="title">Tawakkul Agro Farm</td></tr>
     <tr><td colspan="7" class="sub">${escapeHtml(batchTitle)}</td></tr>
@@ -2504,13 +2504,13 @@ function exportToCSV() {
     <tr><td colspan="7" class="gap"></td></tr>
 
     <tr>
-        <th>নং</th>
+        <th>ক্রমিক নং</th>
         <th>তারিখ</th>
         <th>ক্যাটাগরি</th>
-        <th>বিবরণ</th>
         <th>পরিমাণ</th>
         <th>দর (৳)</th>
         <th>টাকা (৳)</th>
+		<th>মন্তব্য</th>
     </tr>
     ${rowsHtml}
 
@@ -3042,12 +3042,12 @@ renderDashboardAndTable();
                         width: 48px !important;
                         white-space: nowrap !important;
                     }
-                    td:nth-child(2), td:nth-child(6), td:nth-child(7) {
-                        white-space: nowrap !important;
-                    }
-                    td:nth-child(6), td:nth-child(7) {
-                        text-align: left !important;
-                    }
+					td:nth-child(2), td:nth-child(5), td:nth-child(6) {
+   					 white-space: nowrap !important;
+					}
+					td:nth-child(5), td:nth-child(6) {
+   					 text-align: left !important;
+					}
 
 
                     .badge-in, .badge-out, .badge-stock {
@@ -3608,7 +3608,10 @@ function editPartnerNames() {
             }
         });
     }
-
+function partnerShortName(key) {
+    const n = farmData.partnerNames || {};
+    return n[key + '_short'] || n[key] || key;
+}
     function renderPartnerSection() {
         ensurePartnerData();
         const current = farmData.currentBatch;
@@ -3700,7 +3703,7 @@ function editPartnerNames() {
 
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td data-short="${escapeHtml(names[key + '_short'] || '')}" style="border:1px solid #94a3b8; padding:7px 8px; text-align:left; white-space:nowrap; font-weight:bold;">${names[key]}</td>
+                    <td data-short="${escapeHtml(names[key + '_short'] || '')}" style="border:1px solid #94a3b8; padding:7px 8px; text-align:left; white-space:nowrap; font-weight:bold;">${partnerShortName(key)}</td>
                     <td style="border:1px solid #94a3b8; padding:7px 8px; text-align:left; white-space:nowrap; font-weight:600;">${toBengaliNumber(Math.round(equalExpense).toLocaleString())} ৳</td>
                     <td style="border:1px solid #94a3b8; padding:7px 8px; text-align:left; white-space:nowrap;">${toBengaliNumber(dep.toLocaleString())} ৳</td>
                     <td style="border:1px solid #94a3b8; padding:7px 8px; text-align:left; white-space:nowrap;">${dueDepositLabel}</td>
@@ -3727,7 +3730,7 @@ function editPartnerNames() {
                     tr.innerHTML = `
                         <td style="text-align:center;">${toBengaliNumber(index + 1)}</td>
                         <td style="white-space:nowrap;">${formatShortDate(tx.date)}</td>
-                        <td style="font-weight:bold;">${names[tx.member] || tx.member}</td>
+                        <td style="font-weight:bold;">${partnerShortName(tx.member)}</td>
                         <td>${typeBadge}</td>
                         <td>${tx.note || '-'}</td>
                         <td style="text-align:right; font-weight:bold; white-space:nowrap;">${toBengaliNumber(Number(tx.amount).toLocaleString())} ৳</td>
