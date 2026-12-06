@@ -1006,6 +1006,16 @@ body {
     text-align: center !important;
     vertical-align: middle;
 }
+		/* কাজের ধরন ড্রপডাউনের হালকা প্লেসহোল্ডার */
+#category {
+    color: #94a3b8;
+}
+#category option {
+    color: #000000;
+}
+#category option[disabled] {
+    color: #94a3b8;
+}
 </style>
 
 <!-- Firebase Live Sync SDK -->
@@ -1145,7 +1155,7 @@ body {
             </div>
             <div>
                 <label>কাজের ধরন</label>
-                               <select id="category" onchange="updatePlaceholders()">
+                              <select id="category" class="placeholder-select" onchange="this.style.color = this.value ? '#000000' : '#94a3b8'; updatePlaceholders()">
                     <option value="" selected disabled>নির্বাচন করুন...</option>
                     <optgroup label="১. ব্যয় ও মালামাল কেনা:">
                         <option value="chick_buy">i. মুরগির বাচ্চা কেনা</option>
@@ -2454,6 +2464,7 @@ body {
 
         document.getElementById('date').value = item.date;
         document.getElementById('category').value = item.category;
+		document.getElementById('category').style.color = '#000000';
 
         document.getElementById('quantity').value = item.quantity;
 
@@ -2610,6 +2621,7 @@ body {
         renderDashboardAndTable();
 
         document.getElementById('category').value = '';
+	   document.getElementById('category').style.color = '#94a3b8';
         document.getElementById('quantity').value = '';
      if (document.getElementById('weight')) document.getElementById('weight').value = '';
      if (document.getElementById('feed-kg')) document.getElementById('feed-kg').value = '';
