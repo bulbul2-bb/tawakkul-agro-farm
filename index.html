@@ -1000,6 +1000,12 @@ body {
     .user-name .mail { font-size: 12.5px; }
     .logout-btn { padding: 7px 14px; font-size: 14px; }
 }
+		/* বিস্তারিত তালিকার সব কলাম মাঝখানে */
+#partner-detail-table th,
+#partner-detail-table td {
+    text-align: center !important;
+    vertical-align: middle;
+}
 </style>
 
 <!-- Firebase Live Sync SDK -->
@@ -3255,17 +3261,13 @@ renderDashboardAndTable();
                     th.style.setProperty('height', 'auto', 'important');
                 });
 
-                pSec.querySelectorAll('#partner-detail-table td').forEach(td => {
-                    td.style.setProperty('font-size', '14pt', 'important');
-                    td.style.setProperty('white-space', 'nowrap', 'important');
-                    td.style.setProperty('padding', '4px 6px', 'important');
-                    td.style.setProperty('height', 'auto', 'important');
-                    if (td.cellIndex === 0) {
-                        td.style.setProperty('text-align', 'center', 'important');
-                    } else {
-                        td.style.setProperty('text-align', 'left', 'important');
-                    }
-                });
+               pSec.querySelectorAll('#partner-detail-table td').forEach(td => {
+   				 td.style.setProperty('font-size', '14pt', 'important');
+    			td.style.setProperty('white-space', 'nowrap', 'important');
+    			td.style.setProperty('padding', '4px 6px', 'important');
+    			td.style.setProperty('height', 'auto', 'important');
+    			td.style.setProperty('text-align', 'center', 'important');
+});
             }
 
                         // ===== প্রিন্টে পার্টনার অংশ পাতায় ভাগ হওয়ার নিয়ম =====
