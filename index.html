@@ -696,6 +696,26 @@ body {
         #partner-section > summary {
             flex-wrap: wrap !important;
         }
+		 /* বিস্তারিত তালিকার হেডার: বড় লেখা + ডান পাশে খোলা/বন্ধ চিহ্ন */
+        #partner-detail-box > summary {
+            font-size: 22px !important;
+            list-style: none;
+        }
+        #partner-detail-box > summary::-webkit-details-marker {
+            display: none;
+        }
+        #partner-detail-box > summary::marker {
+            content: '';
+        }
+        #partner-detail-box > summary::after {
+            content: ' ▼';
+            font-size: 15px;
+            color: #1e3799;
+        }
+        #partner-detail-box[open] > summary::after {
+            content: ' ▲';
+        }
+
 	</style>
 
 
