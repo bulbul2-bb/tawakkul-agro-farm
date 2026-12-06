@@ -657,6 +657,33 @@
         #login-overlay {
             background: linear-gradient(135deg, #dce6f2 0%, #9ab7e3 100%) !important;
         }
+		/* PC-তে পুরো স্ক্রিন জুড়ে দেখানো */
+body {
+    padding: 14px 18px;
+}
+.container {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+}
+
+/* ফোনে বাড়তি ফাঁকা জায়গা কমিয়ে বেশি জায়গা পাওয়া */
+@media (max-width: 700px) {
+    body {
+        padding: 8px;
+    }
+    .container {
+        padding: 14px 10px;
+    }
+}
+		        /* স্ক্রিনে টেবিলের হেডার আর ডাটা একই লাইনে মেলানো (প্রিন্টে প্রভাব নেই) */
+        @media screen {
+            #hisab-table th,
+            #hisab-table td {
+                text-align: center;
+                vertical-align: middle;
+            }
+        }
 	</style>
 
 
