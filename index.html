@@ -684,6 +684,18 @@ body {
                 vertical-align: middle;
             }
         }
+		/* পার্টনার হেডারের খোলা/বন্ধ চিহ্ন */
+        #partner-section > summary h3::after {
+            content: ' ▼';
+            font-size: 15px;
+            color: #1e3799;
+        }
+        #partner-section[open] > summary h3::after {
+            content: ' ▲';
+        }
+        #partner-section > summary {
+            flex-wrap: wrap !important;
+        }
 	</style>
 
 
