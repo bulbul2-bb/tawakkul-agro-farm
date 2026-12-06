@@ -3786,7 +3786,13 @@ function partnerShortName(key) {
             if (txList.length === 0) {
                 txBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:12px; color:#64748b;">এখনো কোনো লেনদেন যুক্ত করা হয়নি</td></tr>`;
             } else {
-                txList.forEach((tx, index) => {
+                               const orderedTx = txList.slice().sort(function(a, b) {
+                    const order = { p1: 1, p2: 2, p3: 3 };
+                    return (order[a.member] || 9) - (order[b.member] || 9) ||
+                           (a.date || '').localeCompare(b.date || '') ||
+                           (Number(a.id) - Number(b.id));
+                });
+                orderedTx.forEach((tx, index) => {
                     const tr = document.createElement('tr');
                     const typeBadge = tx.type === 'deposit'
                         ? '<span class="badge-in">ফান্ডে জমা (+)</span>'
