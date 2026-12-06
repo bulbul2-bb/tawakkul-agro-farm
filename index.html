@@ -715,7 +715,13 @@ body {
         #partner-detail-box[open] > summary::after {
             content: ' ▲';
         }
-
+        /* হাতে নগদ ও মোট জমা ব্যাজ বড় করা */
+        @media screen {
+            #cash-in-hand-badge,
+            #total-deposit-badge {
+                zoom: 1.25;
+            }
+        }
 	</style>
 
 
