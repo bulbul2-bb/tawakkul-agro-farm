@@ -89,7 +89,20 @@ function updatePlaceholders() {
 }
 
 let editingId = null;
-
+// এডিট মোড বাতিল করে ফর্ম আগের অবস্থায় ফেরানো
+function cancelEditMode() {
+    editingId = null;
+    const saveBtn = document.getElementById('save-btn');
+    if (saveBtn) {
+        saveBtn.textContent = 'Save';
+        saveBtn.style.background = '#1e3799';
+    }
+    if (editingPartnerTxId !== null) {
+        editingPartnerTxId = null;
+        const pSaveBtn = document.querySelector('#partner-section .btn-primary');
+        if (pSaveBtn) pSaveBtn.textContent = 'Save';
+    }
+}
 function editEntry(id) {
     const current = farmData.currentBatch;
     const records = farmData.batches[current] || [];
