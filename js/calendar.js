@@ -38,11 +38,11 @@
         }
     }
 
-    function changeBnMonth(step) {
-        bnCalCurrent.setMonth(bnCalCurrent.getMonth() + step);
-        renderBnCalendar();
-    }
-
+   function changeBnMonth(step) {
+    bnCalCurrent.setDate(1);   // ৩১ তারিখ থেকে মাস লাফ ঠেকাতে
+    bnCalCurrent.setMonth(bnCalCurrent.getMonth() + step);
+    renderBnCalendar();
+}
     function setBnToday() {
         const d = new Date();
         const yyyy = d.getFullYear();
