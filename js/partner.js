@@ -49,7 +49,25 @@ function editPartnerNames() {
 }
 
 let editingPartnerTxId = null;
+// নির্দিষ্ট ব্যাচে হাতে নগদ কত আছে (skipTxId থাকলে ওই লেনদেন বাদ দিয়ে)
+function calcCashInHand(batchKey, skipTxId) {
+    ensurePartnerData();
+    const records = farmData.batches[batchKey] || [];
+    const txs = (farmData.partnerTx && farmData.partnerTx[batchKey]) || [];
+    let inc = 0, exp = 0, dep = 0, wit = 0;
 
+    records.forEach(function(item) {
+        const info = categoryNames[item.category] || { type: 'expense' };
+        if (info.type === 'income') inc += Number(item.amount) || 0;
+        if (info.type === 'expense') exp += Number(item.amount) || 0;
+    });
+    txs.forEach(function(tx) {
+        if (skipTxId != null && tx.id === skipTxId) return;
+        if (tx.type === 'deposit') dep += Number(tx.amount) || 0;
+        else wit += Number(tx.amount) || 0;
+    });
+    return (dep + inc) - (exp + wit);
+}
 function addPartnerTx() {
     ensurePartnerData();
     const dateVal = document.getElementById('p-date').value || document.getElementById('date').value;
@@ -75,9 +93,19 @@ function addPartnerTx() {
         document.getElementById('p-amount').focus();
         return;
     }
-
     const current = farmData.currentBatch;
 
+    // ক্যাশের চেয়ে বেশি টাকা দেওয়া আটকানো
+    const cashBefore = calcCashInHand(current, editingPartnerTxId);
+    if (typeVal === 'withdraw' && amtVal > cashBefore) {
+        alert('⚠️ হাতে পর্যাপ্ত নগদ ক্যাশ নেই!\n\nবর্তমান হাতে নগদ ক্যাশ: ' + toBengaliNumber(Math.max(0, Math.round(cashBefore)).toLocaleString()) + ' ৳');
+        return;
+    }
+    // জমার এন্ট্রি এডিট করে কমিয়ে ক্যাশ মাইনাসে নেওয়া আটকানো
+    if (typeVal === 'deposit' && editingPartnerTxId !== null && (cashBefore + amtVal) < 0) {
+        alert('⚠️ এই জমা কমালে হাতে নগদ ক্যাশ মাইনাসে চলে যাবে!');
+        return;
+    }
     if (editingPartnerTxId !== null) {
         const idx = farmData.partnerTx[current].findIndex(t => t.id === editingPartnerTxId);
         if (idx !== -1) {
@@ -151,6 +179,13 @@ function deletePartnerTx(id) {
         mode: 'confirm',
         msg: 'পার্টনারের এই লেনদেনটি মুছে ফেলতে চান?',
         callback: function() {
+           ensurePartnerData();
+            const cur = farmData.currentBatch;
+            const target = farmData.partnerTx[cur].find(t => t.id === id);
+            if (target && target.type === 'deposit' && calcCashInHand(cur, id) < 0) {
+                alert('⚠️ এই জমার এন্ট্রি মুছলে হাতে নগদ ক্যাশ মাইনাসে চলে যাবে, তাই মোছা যাবে না।');
+                return;
+            }
             markDeleted(id);
             ensurePartnerData();
             const current = farmData.currentBatch;
