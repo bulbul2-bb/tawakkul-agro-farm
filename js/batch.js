@@ -240,6 +240,7 @@ function createBatch() {
 }
 
 function switchBatch() {
+     cancelEditMode();
     const selector = document.getElementById('batch-selector');
     farmData.currentBatch = selector.value;
     saveData();
