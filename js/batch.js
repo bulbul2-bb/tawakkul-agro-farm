@@ -147,6 +147,7 @@ function searchBatch() {
     }
 
     if (found) {
+         cancelEditMode();
         farmData.currentBatch = found;
         saveData();
         updateBatchDisplay();
@@ -222,7 +223,7 @@ function createBatch() {
         input.focus();
         return;
     }
-
+     cancelEditMode();
     const name = createBatchKey();
 
     if (!farmData.batchMeta) {
