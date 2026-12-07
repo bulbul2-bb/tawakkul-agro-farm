@@ -73,11 +73,11 @@ function renderDashboardAndTable() {
             tr.innerHTML =
                 '<td><strong>' + serial + '</strong></td>' +
                 '<td style="white-space:nowrap;">' + formatShortDate(item.date) + '</td>' +
-                '<td><span class="' + badgeClass + '">' + displayCatName + '</span></td>' +
+                '<td><span class="' + badgeClass + '">' + escapeHtml(displayCatName) + '</span></td>' +
                 '<td>' + qtyText + '</td>' +
                 '<td>' + rateText + '</td>' +
                 '<td class="' + badgeClass + '">' + amtText + '</td>' +
-                '<td>' + (item.description || '-') + '</td>' +
+               '<td>' + escapeHtml(item.description || '-') + '</td>' +
                 '<td class="no-print" style="white-space:nowrap;">' +
                     '<button type="button" class="btn btn-edit" onclick="editEntry(' + item.id + ')">Edit</button>' +
                     '<button type="button" class="btn btn-delete" onclick="deleteEntry(' + item.id + ')">Delete</button>' +
