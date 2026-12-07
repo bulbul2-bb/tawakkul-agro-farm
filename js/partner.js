@@ -292,7 +292,7 @@ function renderPartnerSection() {
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td data-short="${escapeHtml(names[key + '_short'] || '')}" style="border:1px solid #94a3b8; padding:7px 8px; text-align:left; white-space:nowrap; font-weight:bold;">${partnerShortName(key)}</td>
+                <td data-short="${escapeHtml(names[key + '_short'] || '')}" style="border:1px solid #94a3b8; padding:7px 8px; text-align:left; white-space:nowrap; font-weight:bold;">${escapeHtml(partnerShortName(key))}</td>
                 <td style="border:1px solid #94a3b8; padding:7px 8px; text-align:left; white-space:nowrap; font-weight:600;">${toBengaliNumber(Math.round(equalExpense).toLocaleString())} ৳</td>
                 <td style="border:1px solid #94a3b8; padding:7px 8px; text-align:left; white-space:nowrap;">${toBengaliNumber(dep.toLocaleString())} ৳</td>
                 <td style="border:1px solid #94a3b8; padding:7px 8px; text-align:left; white-space:nowrap;">${dueDepositLabel}</td>
@@ -325,10 +325,10 @@ function renderPartnerSection() {
                 tr.innerHTML = `
                     <td style="text-align:center;">${toBengaliNumber(index + 1)}</td>
                     <td style="white-space:nowrap;">${formatShortDate(tx.date)}</td>
-                    <td style="font-weight:bold;">${partnerShortName(tx.member)}</td>
+                   <td style="font-weight:bold;">${escapeHtml(partnerShortName(tx.member))}</td>
                     <td>${typeBadge}</td>
                     <td style="text-align:right; font-weight:bold; white-space:nowrap;">${toBengaliNumber(Number(tx.amount).toLocaleString())} ৳</td>
-                    <td>${tx.note || '-'}</td>
+                   <td>${escapeHtml(tx.note || '-')}</td>
                     <td style="text-align:center; white-space:nowrap;">
                         <button type="button" class="btn btn-edit" onclick="editPartnerTx(${tx.id})">Edit</button>
                         <button type="button" class="btn btn-delete" onclick="deletePartnerTx(${tx.id})">Delete</button>
