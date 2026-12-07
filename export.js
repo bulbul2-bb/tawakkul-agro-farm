@@ -1,0 +1,682 @@
+function exportToCSV() {
+    const current = farmData.currentBatch;
+    const records = farmData.batches[current] || [];
+    if (records.length === 0) {
+        alert('ডাউনলোড করার মতো কোনো তথ্য নেই!');
+        return;
+    }
+    ensurePartnerData();
+
+    const cName = getBatchCustomName(current);
+    const batchTitle = cName ? formatBatchTitle(current) + ' (' + cName + ')' : formatBatchTitle(current);
+    const feedTypeLabels = { pre_starter: 'প্রি-স্টার্টার', starter: 'স্টার্টার', grower: 'গ্রোয়ার' };
+    const BR = '<br style="mso-data-placement:same-cell">';   // একই ঘরের ভেতরে নতুন লাইন
+    const bn = function(n) { return toBengaliNumber(Number(n).toLocaleString()); };
+    const txt = function(id) { const el = document.getElementById(id); return el ? el.textContent.trim() : ''; };
+
+    // ===== ড্যাশবোর্ডের ৫টা ঘর (স্ক্রিনে যা দেখাচ্ছে হুবহু) =====
+    const feedStockHtml = (document.getElementById('feed-stock').innerText || '')
+        .split('\n').map(function(s) { return escapeHtml(s.trim()); }).filter(Boolean).join(BR);
+
+    // ===== মূল হিসাবের সারি (প্রিন্টের মতো বাংলা সংখ্যায়) =====
+    let rowsHtml = '';
+    records.forEach(function(item, index) {
+        const info = categoryNames[item.category] || { text: item.category, unit: '-' };
+        let cat = item.customCategory ? item.customCategory : info.text;
+        if ((item.category === 'feed_buy' || item.category === 'feed_use') && item.feedType) {
+            cat += ' (' + (feedTypeLabels[item.feedType] || '') + ')';
+        }
+
+        const unit = item.qtyUnit || info.unit;
+        let qty = item.quantity > 0 ? toBengaliNumber(item.quantity) + (unit && unit !== '-' ? ' ' + unit : '') : '-';
+        if (item.category === 'bird_sell' && item.weight > 0) {
+            qty += ' (' + toBengaliNumber(item.weight) + ' কেজি)';
+        }
+        if (item.category === 'feed_buy' && item.bagSize) {
+            qty += ' (' + toBengaliNumber(item.bagSize) + ' কেজি/বস্তা)';
+        }
+        if (item.category === 'feed_use' && item.feedKg > 0) {
+            qty = item.quantity > 0
+                ? toBengaliNumber(item.quantity) + ' বস্তা ' + toBengaliNumber(item.feedKg) + ' কেজি'
+                : toBengaliNumber(item.feedKg) + ' কেজি';
+        }
+		if (item.category === 'feed_use' && item.useBagSize) {
+            qty += ' (' + toBengaliNumber(item.useBagSize) + ' কেজি/বস্তা)';
+        }
+
+        const rate = item.rate > 0 ? bn(item.rate) + ' ৳' : '-';
+        const amt = item.amount > 0 ? bn(item.amount) + ' ৳' : '-';
+
+        rowsHtml += '<tr>' +
+            '<td class="c">' + toBengaliNumber(index + 1) + '</td>' +
+            '<td class="c nw">' + formatShortDate(item.date) + '</td>' +
+            '<td>' + escapeHtml(cat) + '</td>' +
+            '<td>' + qty + '</td>' +
+            '<td class="nw">' + rate + '</td>' +
+            '<td class="nw b">' + amt + '</td>' +
+			'<td>' + escapeHtml(item.description || '-') + '</td>' +
+        '</tr>';
+    });
+
+    // ===== পার্টনারের মূলধন ও লাভ-ক্ষতি টেবিল (স্ক্রিনের টেবিল থেকে হুবহু) =====
+    const pHeads = Array.from(document.querySelectorAll('#partner-summary-table thead th'))
+        .map(function(th) { return '<th class="pth">' + escapeHtml(th.textContent.trim()) + '</th>'; }).join('');
+    const pRows = Array.from(document.querySelectorAll('#partner-summary-body tr')).map(function(tr) {
+        return '<tr>' + Array.from(tr.cells).map(function(td, i) {
+            const shortName = td.getAttribute('data-short');
+            const val = (i === 0 && shortName) ? shortName : td.textContent.trim();
+            return '<td class="ptd' + (i === 0 ? ' b' : '') + '">' + escapeHtml(val) + '</td>';
+        }).join('') + '</tr>';
+    }).join('');
+
+    // ===== বিস্তারিত তালিকা (শুধু "বিস্তারিত তালিকাসহ প্রিন্ট" টিক দেওয়া থাকলে) =====
+    let detailHtml = '';
+    const inc = document.getElementById('include-partner-print');
+    if (inc && inc.checked) {
+        const names = farmData.partnerNames || {};
+        const txList = farmData.partnerTx[current] || [];
+        let dRows = '';
+        txList.forEach(function(tx, i) {
+            dRows += '<tr>' +
+                '<td class="c">' + toBengaliNumber(i + 1) + '</td>' +
+                '<td class="c nw">' + formatShortDate(tx.date) + '</td>' +
+                '<td class="b">' + escapeHtml(partnerShortName(tx.member)) + '</td>' +
+                '<td>' + (tx.type === 'deposit' ? 'ফান্ডে জমা (+)' : 'প্রদান করা হলো (-)') + '</td>' +
+				'<td class="nw b">' + bn(tx.amount) + ' ৳</td>' +
+				'<td colspan="2">' + escapeHtml(tx.note || '-') + '</td>' +
+            '</tr>';
+        });
+        if (!dRows) dRows = '<tr><td colspan="7" class="c">এখনো কোনো লেনদেন যুক্ত করা হয়নি</td></tr>';
+
+        detailHtml =
+            '<tr><td colspan="7" class="gap"></td></tr>' +
+            '<tr><td colspan="7" class="sec">পার্টনারদের টাকা জমা ও প্রদানের বিস্তারিত তালিকা</td></tr>' +
+           '<tr><th>ক্রমিক নং</th><th>তারিখ</th><th>পার্টনার</th><th>ধরন</th><th>টাকা (৳)</th><th colspan="2">বিবরণ</th></tr>' +
+            dRows;
+    }
+
+    const excelTemplate = `
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:x="urn:schemas-microsoft-com:office:excel"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="UTF-8">
+<!--[if gte mso 9]>
+<xml>
+ <x:ExcelWorkbook>
+  <x:ExcelWorksheets>
+   <x:ExcelWorksheet>
+    <x:Name>${formatBatchTitle(current)}</x:Name>
+    <x:WorksheetOptions>
+     <x:FitToPage/>
+     <x:Print>
+      <x:FitWidth>1</x:FitWidth>
+      <x:FitHeight>0</x:FitHeight>
+      <x:ValidPrinterInfo/>
+      <x:PaperSizeIndex>9</x:PaperSizeIndex>
+      <x:HorizontalResolution>600</x:HorizontalResolution>
+      <x:VerticalResolution>600</x:VerticalResolution>
+     </x:Print>
+     <x:PageBreakZoom>100</x:PageBreakZoom>
+     <x:Selected/>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+  </x:ExcelWorksheets>
+ </x:ExcelWorkbook>
+</xml>
+<![endif]-->
+<style>
+    @page {
+        size: A4 portrait;
+        margin: 0.45in 0.4in 0.6in 0.4in;
+        mso-header-margin: 0.3in;
+        mso-footer-margin: 0.3in;
+        mso-page-orientation: portrait;
+        mso-horizontal-page-align: center;
+        mso-footer-data: "&R&8Developed by &B Mahbub Alam Bulbul";
+    }
+    body, table, th, td {
+        font-family: Nikosh, SolaimanLipi, Vrinda, Arial, sans-serif;
+        color: #000000;
+    }
+    table { border-collapse: collapse; }
+    th, td {
+        border: .5pt solid #000000;
+        padding: 3pt 4pt;
+        font-size: 11.5pt;
+        vertical-align: middle;
+        mso-number-format: "\\@";
+    }
+    th { background: #f0f0f0; font-weight: bold; text-align: center; }
+    .c { text-align: center; }
+    .b { font-weight: bold; }
+    .nw { white-space: nowrap; }
+    .title { font-size: 24pt; font-weight: bold; text-align: center; border: none; }
+    .sub { font-size: 18pt; font-weight: bold; text-align: center; border: none; padding-bottom: 6pt; }
+    .card { text-align: center; vertical-align: middle; font-size: 11.5pt; font-weight: bold; border: 1pt solid #000000; }
+    .card-feed { text-align: left; vertical-align: middle; font-size: 9pt; font-weight: bold; border: 1pt solid #000000; }
+    .gap { border: none; height: 10pt; }
+    .sec { font-size: 15pt; font-weight: bold; border: none; }
+    .badge { font-size: 10.5pt; font-weight: bold; text-align: right; border: none; }
+    .pth { font-size: 10.5pt; }
+    .ptd { font-size: 11pt; white-space: nowrap; }
+</style>
+</head>
+<body>
+<table>
+   <col width="42">
+<col width="88">
+<col width="150">
+<col width="125">
+<col width="80">
+<col width="95">
+<col width="150">
+
+    <tr><td colspan="7" class="title">Tawakkul Agro Farm</td></tr>
+    <tr><td colspan="7" class="sub">${escapeHtml(batchTitle)}</td></tr>
+
+    <tr style="height:48pt;">
+        <td colspan="2" class="card">মোট আয়${BR}${txt('total-income')}</td>
+        <td class="card">মোট ব্যয়${BR}${txt('total-expense')}</td>
+        <td class="card">নিট লাভ / ক্ষতি${BR}${txt('net-balance')}</td>
+        <td colspan="2" class="card">জীবিত মুরগি (মৃত্যু: ${txt('dead-count')})${BR}${txt('live-birds')}</td>
+        <td class="card-feed">খাবার মজুদ (${txt('total-feed-count')})${BR}${feedStockHtml}</td>
+    </tr>
+    <tr><td colspan="7" class="gap"></td></tr>
+
+    <tr>
+        <th>ক্রমিক নং</th>
+        <th>তারিখ</th>
+        <th>ক্যাটাগরি</th>
+        <th>পরিমাণ</th>
+        <th>দর (৳)</th>
+        <th>টাকা (৳)</th>
+		<th>মন্তব্য</th>
+    </tr>
+    ${rowsHtml}
+
+    <tr><td colspan="7" class="gap"></td></tr>
+    <tr>
+        <td colspan="4" class="sec">পার্টনারের মূলধন ও লাভ-ক্ষতি হিসাব</td>
+        <td colspan="3" class="badge">${escapeHtml(txt('cash-in-hand-badge'))}${BR}${escapeHtml(txt('total-deposit-badge'))}</td>
+    </tr>
+    <tr>${pHeads}</tr>
+    ${pRows}
+
+    ${detailHtml}
+</table>
+</body>
+</html>`;
+
+    const blob = new Blob(['\ufeff' + excelTemplate], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    const xNow = new Date();
+    const xStamp = xNow.getFullYear() + '-' + String(xNow.getMonth() + 1).padStart(2, '0') + '-' + String(xNow.getDate()).padStart(2, '0');
+    link.download = ('Tawakkul_Agro_' + formatBatchTitle(current) + (cName ? '_' + cName : '') + '_' + xStamp)
+        .replace(/[\\/:*?"<>|]+/g, '-')
+        .replace(/\s+/g, '_') + '.xls';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+}
+
+ function securePrint() {
+        const container = document.querySelector('.container');
+        const clone = container.cloneNode(true);
+		const pBatchKey = farmData.currentBatch;
+        const pCName = getBatchCustomName(pBatchKey);
+        const pNow = new Date();
+        const pStamp = pNow.getFullYear() + '-' + String(pNow.getMonth() + 1).padStart(2, '0') + '-' + String(pNow.getDate()).padStart(2, '0');
+        const printFileName = ('Tawakkul_Agro_' + formatBatchTitle(pBatchKey) + (pCName ? '_' + pCName : '') + '_' + pStamp)
+            .replace(/[\\/:*?"<>|]+/g, '-')
+            .replace(/\s+/g, '_');
+
+        // প্রিন্টে অপ্রয়োজনীয় বাটন ও স্ট্যাটাস বার বাদ দেওয়া
+        clone.querySelectorAll('.no-print, .dev-footer, #storage-status-bar').forEach(el => el.remove());
+
+
+                const includeDetailList = document.getElementById('include-partner-print')?.checked;
+        const pSec = clone.querySelector('#partner-section');
+        if (pSec) {
+            pSec.setAttribute('open', 'true');
+            pSec.style.background = '#ffffff';
+            pSec.style.border = '1.2pt solid #000000';
+            pSec.style.marginTop = '12px';
+            pSec.style.padding = '8px';
+            pSec.style.width = '100%';
+            pSec.style.marginBottom = '25px';
+
+            const pTitle = pSec.querySelector('h3');
+            if (pTitle) pTitle.style.setProperty('font-size', '15pt', 'important');
+
+
+                        const sumTable = pSec.querySelector('#partner-summary-table');
+            if (sumTable) {
+                sumTable.style.setProperty('width', '100%', 'important');
+                sumTable.style.setProperty('table-layout', 'auto', 'important');
+            }
+
+            pSec.querySelectorAll('#partner-summary-table th').forEach(th => {
+                th.style.setProperty('font-size', '10.5pt', 'important');
+                th.style.setProperty('padding', '4px 2px', 'important');
+                th.style.setProperty('white-space', 'normal', 'important');
+                th.style.setProperty('line-height', '1.2', 'important');
+                th.style.setProperty('height', 'auto', 'important');
+            });
+
+            pSec.querySelectorAll('#partner-summary-table td').forEach(td => {
+                td.style.setProperty('font-size', '11pt', 'important');
+                td.style.setProperty('padding', '4px 3px', 'important');
+                td.style.setProperty('line-height', '1.25', 'important');
+                td.style.setProperty('height', 'auto', 'important');
+                if (td.cellIndex === 0) {
+                    td.style.setProperty('white-space', 'normal', 'important');
+                    td.style.setProperty('min-width', '85px', 'important');
+                } else {
+                    td.style.setProperty('white-space', 'nowrap', 'important');
+                }
+            });
+
+                pSec.querySelectorAll('#partner-summary-table td[data-short]').forEach(td => {
+                const shortName = td.getAttribute('data-short');
+                if (shortName) td.textContent = shortName;
+            });
+
+
+            const detailWrapper = pSec.querySelector('#partner-detail-wrapper');
+            if (!includeDetailList) {
+                if (detailWrapper) detailWrapper.remove();
+            } else {
+                const detailBox = pSec.querySelector('#partner-detail-box');
+                if (detailBox) detailBox.setAttribute('open', 'true');
+
+                const detailSummary = pSec.querySelector('#partner-detail-box summary');
+                if (detailSummary) {
+                    detailSummary.style.setProperty('font-size', '15pt', 'important');
+                    detailSummary.style.setProperty('margin-top', '10px', 'important');
+                    detailSummary.style.setProperty('margin-bottom', '6px', 'important');
+                    detailSummary.style.setProperty('color', '#000000', 'important');
+                }
+
+                // প্রিন্টে বিস্তারিত তালিকা থেকে অ্যাকশন কলাম (এডিট/মুছুন) সম্পূর্ণ বাদ দেওয়া
+                pSec.querySelectorAll('#partner-detail-table tr').forEach(row => {
+                    if (row.cells.length > 6) row.deleteCell(6);
+                });
+
+                pSec.querySelectorAll('#partner-detail-table th').forEach(th => {
+                    th.style.setProperty('font-size', '14pt', 'important');
+                    th.style.setProperty('text-align', 'center', 'important');
+                    th.style.setProperty('white-space', 'nowrap', 'important');
+                    th.style.setProperty('padding', '5px 4px', 'important');
+                    th.style.setProperty('height', 'auto', 'important');
+                });
+
+               pSec.querySelectorAll('#partner-detail-table td').forEach(td => {
+   				 td.style.setProperty('font-size', '14pt', 'important');
+    			td.style.setProperty('white-space', 'nowrap', 'important');
+    			td.style.setProperty('padding', '4px 6px', 'important');
+    			td.style.setProperty('height', 'auto', 'important');
+    			td.style.setProperty('text-align', 'center', 'important');
+});
+            }
+
+                        // ===== প্রিন্টে পার্টনার অংশ পাতায় ভাগ হওয়ার নিয়ম =====
+            // details-কে সাধারণ div বানানো, যাতে পাতা ভাগের নিয়ম ঠিকমতো কাজ করে
+            const toDiv = function(el) {
+                const div = document.createElement('div');
+                div.id = el.id;
+                div.style.cssText = el.style.cssText;
+                while (el.firstChild) div.appendChild(el.firstChild);
+                el.replaceWith(div);
+                return div;
+            };
+            const pBox = toDiv(pSec);
+
+            // ১. শিরোনাম + সামারি টেবিল একসাথে থাকবে, না ধরলে পুরোটা পরের পাতায় যাবে
+            const keepBlock = document.createElement('div');
+            keepBlock.style.cssText = 'break-inside:avoid; page-break-inside:avoid;';
+            const pHead = pBox.querySelector(':scope > summary');
+        
+            pBox.insertBefore(keepBlock, pBox.firstChild);
+            if (pHead) keepBlock.appendChild(pHead);
+            if (sumTable) keepBlock.appendChild(sumTable.parentElement);
+
+            // ২. বিস্তারিত তালিকার শিরোনাম তালিকার সাথে লেগে থাকবে,
+            //    তালিকা লম্বা হলে পাতা ধরে গড়িয়ে যাবে (হেডার প্রতি পাতায় আসবে)
+            const dBox = pBox.querySelector('#partner-detail-box');
+            if (dBox) {
+                const dDiv = toDiv(dBox);
+                const dHead = dDiv.querySelector(':scope > summary');
+                if (dHead) {
+                    dHead.style.setProperty('break-after', 'avoid', 'important');
+                    dHead.style.setProperty('page-break-after', 'avoid', 'important');
+                }
+            }
+
+            clone.appendChild(pBox);
+        }
+
+
+        const cashBadgePrint = clone.querySelector('#cash-in-hand-badge');
+        if (cashBadgePrint) {
+            cashBadgePrint.style.background = '#f0f0f0';
+            cashBadgePrint.style.color = '#000000';
+            cashBadgePrint.style.border = '1pt solid #000000';
+            cashBadgePrint.style.setProperty('font-size', '10.5pt', 'important');
+            cashBadgePrint.style.setProperty('padding', '3px 8px', 'important');
+        }
+        const totalDepPrint = clone.querySelector('#total-deposit-badge');
+        if (totalDepPrint) {
+            totalDepPrint.style.background = '#f0f0f0';
+            totalDepPrint.style.color = '#000000';
+            totalDepPrint.style.border = '1pt solid #000000';
+            totalDepPrint.style.setProperty('font-size', '10.5pt', 'important');
+            totalDepPrint.style.setProperty('padding', '3px 8px', 'important');
+        }
+
+
+        const printFeedDiv = clone.querySelector('#feed-stock div');
+        if (printFeedDiv) {
+            printFeedDiv.style.fontSize = '8.5pt';
+            printFeedDiv.style.lineHeight = '1.25';
+            printFeedDiv.style.whiteSpace = 'nowrap';
+        }
+        const printBalanceHeader = clone.querySelector('#balance-box h4');
+        if (printBalanceHeader) {
+            printBalanceHeader.style.removeProperty('background');
+            printBalanceHeader.style.removeProperty('color');
+            printBalanceHeader.style.borderRadius = '0';
+            printBalanceHeader.style.padding = '';
+            printBalanceHeader.style.borderBottom = '';
+        }
+
+        const oldFrame = document.getElementById('secure-print-frame');
+        if (oldFrame) oldFrame.remove();
+
+        const iframe = document.createElement('iframe');
+        iframe.id = 'secure-print-frame';
+        iframe.style.position = 'fixed';
+        iframe.style.right = '0';
+        iframe.style.bottom = '0';
+        iframe.style.width = '0';
+        iframe.style.height = '0';
+        iframe.style.border = '0';
+        document.body.appendChild(iframe);
+
+        const doc = iframe.contentWindow.document;
+                doc.open();
+        doc.write(`
+            <!DOCTYPE html>
+            <html lang="bn">
+                       <head>
+                <meta charset="UTF-8">
+                <title>${printFileName}</title>
+              <link rel="stylesheet" href="${'https://' + 'fonts.maateen.me' + '/nikosh/font.css'}">
+
+	 <style>
+                 
+		  @page {
+                        size: A4 portrait;
+                        margin: 12mm 12mm 16mm 12mm;
+                    }
+                    * {
+                        box-sizing: border-box;
+                        font-family: 'Nikosh', 'SolaimanLipi', 'Arial', sans-serif !important;
+                        -webkit-print-color-adjust: exact !important;
+                        print-color-adjust: exact !important;
+						color: #000000 !important;
+                    }
+                    html, body {
+                        margin: 0;
+                        padding: 0;
+                        width: 100%;
+                        background: #ffffff !important;
+                        color: #000000 !important;
+                        font-family: 'Nikosh', 'SolaimanLipi', 'Arial', sans-serif !important;
+                    }
+
+                    .container {
+                        width: 100% !important;
+                        max-width: 100% !important;
+                        margin: 0 !important;
+                        padding: 0 !important;
+                        background: #ffffff !important;
+                        border: none !important;
+                        box-shadow: none !important;
+						    filter: grayscale(100%) !important;
+                    }
+                    .farm-header {
+                        text-align: center;
+                        margin: 0 0 8px 0 !important;
+                    }
+                    .farm-header h1 {
+                        color: #000000 !important;
+                        font-size: 24pt !important;
+                        font-weight: bold !important;
+                        margin: 0 !important;
+                    }
+                    .print-batch-title {
+                        display: block !important;
+                        font-size: 18pt !important;
+                        font-weight: bold !important;
+                        color: #000000 !important;
+                        margin-top: 3px !important;
+                    }
+                    .header-graphic {
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 10px;
+                        margin-top: 6px !important;
+                    }
+                    .header-line-left, .header-line-right {
+                        height: 1.5px;
+                        width: 120px;
+                        background: #000000 !important;
+                    }
+                    .header-emblem {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 5px;
+                    }
+                    .emblem-dot {
+                        width: 5px;
+                        height: 5px;
+                        background: #000000 !important;
+                        border-radius: 50%;
+                    }
+                    .emblem-diamond {
+                        width: 8px;
+                        height: 8px;
+                        background: #000000 !important;
+                        transform: rotate(45deg);
+                    }
+                                        .dashboard-grid {
+                        display: grid !important;
+                        grid-template-columns: 1fr 1fr 1.15fr 1.25fr 1.55fr !important;
+                        gap: 5px !important;
+                        margin: 0 0 10px 0 !important;
+                        width: 100% !important;
+                    }
+                    .card {
+                        min-width: 0 !important;
+                        background: #ffffff !important;
+                        color: #000000 !important;
+                        border: 1.2pt solid #000000 !important;
+                        border-radius: 6px !important;
+                        padding: 5px 3px !important;
+                        text-align: center !important;
+                        box-shadow: none !important;
+                        display: flex !important;
+                        flex-direction: column !important;
+                        justify-content: space-between !important;
+                    }
+                    .card h4 {
+                        color: #000000 !important;
+                        font-size: 10.5pt !important;
+                        font-weight: bold !important;
+                        margin: 0 0 4px 0 !important;
+                        padding-bottom: 3px !important;
+                        border-bottom: 0.8pt solid #666666 !important;
+                        white-space: nowrap !important;
+                    }
+                    .card h4 span {
+                        font-size: 8.5pt !important;
+                    }
+                    .card p {
+                        color: #000000 !important;
+                        font-size: 11.5pt !important;
+                        font-weight: bold !important;
+                        margin: auto 0 !important;
+                        white-space: nowrap !important;
+                    }
+                    #feed-stock div {
+                        font-size: 7.5pt !important;
+                        line-height: 1.25 !important;
+                        color: #000000 !important;
+                        white-space: nowrap !important;
+                        text-align: left !important;
+                    }
+
+
+                    .table-header {
+                        margin: 0 0 5px 0 !important;
+                    }
+                    .table-header h3 {
+                        color: #000000 !important;
+                        font-size: 16pt !important;
+                        font-weight: bold !important;
+                        margin: 0 !important;
+                    }
+                    div[style*="overflow-x"] {
+                        overflow: visible !important;
+                        width: 100% !important;
+                    }
+                    table {
+                        width: 100% !important;
+                        max-width: 100% !important;
+                        table-layout: auto !important;
+                        border-collapse: collapse !important;
+                        font-family: 'Nikosh', 'SolaimanLipi', 'Kalpurush', 'Arial', sans-serif !important;
+                        font-size: 11.5pt !important;
+                        color: #000000 !important;
+                    }
+                    thead {
+                        display: table-header-group;
+                    }
+                    tr {
+                        page-break-inside: avoid;
+                        break-inside: avoid;
+                        height: auto !important;
+                    }
+                    th {
+                        background-color: #f0f0f0 !important;
+                        color: #000000 !important;
+                        border: 1pt solid #000000 !important;
+                        padding: 4px 3px !important;
+                        font-family: 'Nikosh', 'SolaimanLipi', 'Kalpurush', 'Arial', sans-serif !important;
+                        font-size: 11.5pt !important;
+                        font-weight: bold !important;
+                        text-align: center !important;
+                        white-space: nowrap !important;
+                    }
+                    td {
+                        color: #000000 !important;
+                        border: 1pt solid #000000 !important;
+                        padding: 3.5px 4px !important;
+                        font-family: 'Nikosh', 'SolaimanLipi', 'Kalpurush', 'Arial', sans-serif !important;
+                        font-size: 11.5pt !important;
+                        vertical-align: middle !important;
+                        white-space: normal !important;
+                        word-break: break-word !important;
+                        height: auto !important;
+                    }
+
+                    td:first-child, th:first-child {
+                        text-align: center !important;
+                        width: 48px !important;
+                        white-space: nowrap !important;
+                    }
+					td:nth-child(2), td:nth-child(5), td:nth-child(6) {
+   					 white-space: nowrap !important;
+					}
+					td:nth-child(5), td:nth-child(6) {
+   					 text-align: left !important;
+					}
+
+
+                    .badge-in, .badge-out, .badge-stock {
+                        color: #000000 !important;
+                        font-weight: bold !important;
+                    }
+                    .print-only-tfoot {
+                        display: table-footer-group !important;
+                    }
+                                        .print-only-tfoot td {
+                        border: none !important;
+                        height: 18px !important;
+                    }
+                    @media print {
+                        .vector-footer {
+                            position: fixed !important;
+                            bottom: 0mm !important;
+                            right: 0mm !important;
+                            left: 0 !important;
+                            width: 100% !important;
+                            text-align: right !important;
+                            font-size: 7.5pt !important;
+                            color: #000000 !important;
+                            background: transparent !important;
+                            z-index: 9999 !important;
+                        }
+                    }
+                    .vector-footer {
+                        position: fixed;
+                        bottom: 0mm;
+                        right: 0mm;
+                        left: 0;
+                        width: 100%;
+                        text-align: right;
+                        font-size: 7.5pt;
+                        color: #000000;
+                        background: transparent;
+                        z-index: 9999;
+                    }
+                    .vector-footer span {
+                        font-weight: bold !important;
+                    }
+                </style>
+
+            </head>
+            <body>
+                ${clone.outerHTML}
+                <div class="vector-footer">Developed by <span>Mahbub Alam Bulbul</span></div>
+            </body>
+            </html>
+        `);
+        doc.close();
+
+               iframe.onload = function() {
+            setTimeout(() => {
+                const oldTitle = document.title;
+                let restored = false;
+                const restoreTitle = function() {
+                    if (restored) return;
+                    restored = true;
+                    document.title = oldTitle;
+                };
+                document.title = printFileName;
+                iframe.contentWindow.addEventListener('afterprint', restoreTitle);
+                window.addEventListener('afterprint', restoreTitle, { once: true });
+
+                iframe.contentWindow.focus();
+                iframe.contentWindow.print();
+                setTimeout(restoreTitle, 5000);
+            }, 200);
+        };
+    }
+
+
