@@ -1024,11 +1024,13 @@ body {
 }
 .theme-toggle:hover{transform:scale(1.12) rotate(15deg)}
 
-body.dark{background:#0b1220 !important;color:#e2e8f0}
-body.dark input, body.dark select, body.dark textarea{
-  background:#1e293b !important;color:#e2e8f0 !important;border-color:#334155 !important}
-body.dark table, body.dark th, body.dark td{border-color:#334155}
-
+html.dark{
+  filter: invert(1) hue-rotate(180deg);
+  background:#fff;
+}
+html.dark img, html.dark video, html.dark canvas{
+  filter: invert(1) hue-rotate(180deg);
+}
 @media print{
-  body.dark{background:#fff !important;color:#000 !important}
+  html.dark{ filter:none !important; }
 }
