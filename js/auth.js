@@ -117,11 +117,13 @@ if (typeof firebase !== 'undefined') {
         applyRoleUI();
         if (user) {
             overlay.style.display = 'none';
+            try { localStorage.setItem('farmLoggedIn', '1'); } catch (e) {}
             document.body.classList.remove('locked');
             showUserName(user);
             startCloudSync();
         } else {
             stopCloudSync();
+            try { localStorage.removeItem('farmLoggedIn'); } catch (e) {}
             showUserName(null);
             // লগইন ফর্ম পরিষ্কার করা
             const lp = document.getElementById('login-pass');
