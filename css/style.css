@@ -1024,13 +1024,173 @@ body {
 }
 .theme-toggle:hover{transform:scale(1.12) rotate(15deg)}
 
-html.dark{
-  filter: invert(1) hue-rotate(180deg);
-  background:#fff;
-}
-html.dark img, html.dark video, html.dark canvas{
-  filter: invert(1) hue-rotate(180deg);
-}
-@media print{
-  html.dark{ filter:none !important; }
+/* ================= DARK MODE (শুধু স্ক্রিনে, প্রিন্টে প্রভাব নেই) ================= */
+@media screen {
+  html.dark{ color-scheme: dark; }
+  html.dark body{ background:#0b1220 !important; color:#e2e8f0; }
+  html.dark .container{
+    background:linear-gradient(160deg,#16233d 0%,#0f1a2e 100%) !important;
+    border-color:#2b3b5c !important;
+    box-shadow:0 18px 38px rgba(0,0,0,.5) !important;
+  }
+  html.dark ::placeholder{ color:#64748b !important; }
+
+  /* হেডার */
+  html.dark .farm-header h1{ color:#f1f5f9 !important; }
+  html.dark .print-batch-title{ color:#93c5fd !important; }
+  html.dark .header-line-left{ background:linear-gradient(90deg,transparent,#60a5fa) !important; }
+  html.dark .header-line-right{ background:linear-gradient(270deg,transparent,#60a5fa) !important; }
+  html.dark .emblem-diamond{ background:#60a5fa !important; box-shadow:0 0 0 1.5px #60a5fa !important; border-color:#0f1a2e !important; }
+
+  /* ইউজার বার */
+  html.dark .user-name .txt{ color:#f1f5f9 !important; }
+  html.dark .user-name .mail{ color:#94a3b8 !important; }
+  html.dark .theme-toggle{ background:#1e293b; border-color:#475569; }
+  html.dark .logout-btn{ background:#2f4fb8; }
+
+  /* ব্যাচ বার */
+  html.dark .batch-bar,
+  html.dark .form-section{
+    background:rgba(15,23,42,.65) !important;
+    border-color:#2b3b5c !important;
+  }
+  html.dark .batch-bar{ border-left-color:#60a5fa !important; }
+  html.dark .active-batch-pill{ background:#1e293b !important; border-color:#334155 !important; }
+  html.dark .batch-actions{ border-left-color:#334155 !important; }
+  html.dark #current-batch-display{ color:#93c5fd !important; }
+  html.dark #current-batch-subtitle{ color:#94a3b8 !important; }
+  html.dark .icon-btn-edit:hover{ background:#334155 !important; }
+  html.dark .icon-btn-delete:hover{ background:#4c1d2b !important; }
+  html.dark #batch-search-wrap span{ color:#cbd5e1 !important; }
+
+  /* ড্যাশবোর্ড কার্ড (উপরের রঙিন বর্ডার ঠিক রাখা হয়েছে) */
+  html.dark .card{
+    background:linear-gradient(145deg,#1e293b 0%,#172033 100%) !important;
+    color:#e2e8f0 !important;
+    border-right-color:#334155 !important;
+    border-bottom-color:#334155 !important;
+    border-left-color:#334155 !important;
+    box-shadow:0 4px 10px rgba(0,0,0,.4) !important;
+  }
+  html.dark .card h4{ color:#e2e8f0 !important; border-bottom-color:#475569 !important; }
+  html.dark #balance-box h4{ color:#ffffff !important; }
+  html.dark .card p,
+  html.dark #feed-stock div{ color:#f1f5f9 !important; }
+
+  /* লেবেল, ইনপুট, সিলেক্ট */
+  html.dark .container label,
+  html.dark #partner-section label{ color:#cbd5e1 !important; }
+  html.dark .container input,
+  html.dark .container select,
+  html.dark .container textarea{
+    background:#1e293b !important;
+    color:#e2e8f0 !important;
+    border-color:#475569 !important;
+  }
+  html.dark #amount{ background:#273449 !important; }
+  html.dark .unit-badge{ color:#94a3b8 !important; }
+  html.dark select option{ background:#1e293b; color:#e2e8f0; }
+  html.dark select option[disabled]{ color:#64748b; }
+  html.dark optgroup{ background:#1e293b; color:#93c5fd; }
+  html.dark #category option{ color:#e2e8f0; }
+  html.dark #category option[disabled]{ color:#64748b; }
+  html.dark #category{ color:#e2e8f0; }
+  html.dark .container input[type="checkbox"]{ accent-color:#60a5fa; }
+
+  /* inline সাদা/হালকা ব্যাকগ্রাউন্ড (ক্যালেন্ডার, ব্যাজ, বাটন, তারিখ বক্স) */
+  html.dark .container [style*="background:#ffffff"],
+  html.dark .container [style*="background:#fff"],
+  html.dark .container [style*="background: #fff"],
+  html.dark .container [style*="background:#f8fafc"],
+  html.dark .container [style*="background: #f1f5f9"],
+  html.dark .container [style*="background:#f1f5f9"]{
+    background:#1e293b !important;
+    color:#e2e8f0 !important;
+    border-color:#475569 !important;
+  }
+  html.dark .container [style*="color:#000000"],
+  html.dark .container [style*="color:#0f172a"],
+  html.dark .container [style*="color:#334155"],
+  html.dark .container [style*="color:#475569"]{ color:#e2e8f0 !important; }
+  html.dark .container [style*="color:#1e3799"],
+  html.dark .container [style*="color: #1e3799"]{ color:#93c5fd !important; }
+  html.dark .container [style*="color:#15803d"]{ color:#4ade80 !important; }
+  html.dark .container [style*="color:#be123c"],
+  html.dark .container [style*="color:#e74c3c"],
+  html.dark .container [style*="color:#c0392b"]{ color:#f87171 !important; }
+
+  /* ব্যাচ ড্রপডাউন ও ক্যালেন্ডার */
+  html.dark #custom-batch-dropdown,
+  html.dark #bn-calendar-popup{
+    background:#1e293b !important;
+    border-color:#475569 !important;
+    box-shadow:0 10px 25px rgba(0,0,0,.6) !important;
+  }
+  html.dark #custom-batch-dropdown *{ color:#e2e8f0 !important; border-color:#334155 !important; }
+  html.dark #bn-calendar-popup div,
+  html.dark #bn-calendar-popup span{ color:#e2e8f0 !important; }
+  html.dark #bn-calendar-popup button{ color:#93c5fd !important; background:#273449 !important; border-color:#475569 !important; }
+  html.dark #bn-calendar-popup button[style*="e74c3c"]{ color:#f87171 !important; }
+
+  /* পার্টনার সেকশন */
+  html.dark #partner-section{
+    background:rgba(15,23,42,.65) !important;
+    border-color:#334155 !important;
+  }
+  html.dark #partner-section h3{ color:#f1f5f9 !important; }
+  html.dark #partner-section > summary h3::after{ color:#93c5fd; }
+  html.dark #partner-detail-box > summary{ color:#e2e8f0 !important; }
+  html.dark #partner-detail-box > summary::after{ color:#93c5fd; }
+  html.dark #partner-summary-table,
+  html.dark #partner-detail-table{ background:#1e293b !important; }
+  html.dark #partner-summary-table thead tr,
+  html.dark #partner-summary-table th,
+  html.dark #partner-detail-table th{
+    background:#273449 !important;
+    color:#f1f5f9 !important;
+    border-color:#475569 !important;
+  }
+  html.dark #partner-summary-table td,
+  html.dark #partner-detail-table td{ border-color:#334155 !important; }
+  html.dark #partner-summary-table td:not([style*="color"]),
+  html.dark #partner-detail-table td:not([style*="color"]){ color:#e2e8f0 !important; }
+  html.dark #partner-summary-table tbody tr:nth-child(odd),
+  html.dark #partner-detail-table tbody tr:nth-child(odd){ background:#1e293b !important; }
+  html.dark #partner-summary-table tbody tr:nth-child(even),
+  html.dark #partner-detail-table tbody tr:nth-child(even){ background:#18233a !important; }
+  html.dark #partner-summary-table tbody tr:hover,
+  html.dark #partner-detail-table tbody tr:hover{ background:#2a3c5e !important; }
+
+  /* মূল হিসাবের টেবিল */
+  html.dark #hisab-table td{ border-bottom-color:#334155 !important; background:#1e293b; }
+  html.dark #hisab-table td:not([style*="color"]){ color:#e2e8f0; }
+  html.dark #hisab-table tbody tr:nth-child(even) td{ background:#18233a; }
+  html.dark #hisab-table tbody tr:hover td{ background:#2a3c5e; }
+  html.dark .badge-in{ color:#4ade80 !important; }
+  html.dark .badge-out{ color:#f87171 !important; }
+  html.dark .badge-stock{ color:#fb923c !important; }
+  html.dark .btn-edit,
+  html.dark .btn-delete{ background:#273449 !important; color:#e2e8f0 !important; border-color:#475569 !important; }
+  html.dark .btn-delete:hover{ background:#4c1d2b !important; }
+
+  /* স্ট্যাটাস লাইন ও ফুটার */
+  html.dark #storage-status-bar{ color:#4ade80 !important; }
+  html.dark .dev-footer{ color:#94a3b8; border-top-color:rgba(148,163,184,.25); }
+  html.dark .dev-footer span{ color:#93c5fd; }
+
+  /* পপআপ বক্স (অ্যালার্ট, ব্যাচ মোছা, আর্কাইভ) */
+  html.dark .custom-modal-box{ background:#1e293b; border-top-color:#60a5fa; }
+  html.dark .custom-modal-msg{ color:#e2e8f0; }
+  html.dark .custom-modal-input{ background:#0f172a; color:#e2e8f0; border-color:#475569; }
+  html.dark .custom-modal-cancel{ background:#334155; color:#e2e8f0; }
+  html.dark .custom-modal-cancel:hover{ background:#475569; }
+  html.dark .bd-opt{ color:#e2e8f0; border-color:#334155; }
+  html.dark .bd-opt:hover{ background:#273449; }
+  html.dark .bd-full{ background:#3a1620; border-color:#7f1d3a; }
+  html.dark .bd-full:hover{ background:#4c1d2b; }
+  html.dark .bd-note{ color:#94a3b8; }
+  html.dark .arch-item{ background:#18233a; border-color:#334155; color:#e2e8f0; }
+  html.dark .arch-item strong{ color:#f1f5f9; }
+  html.dark .arch-actions button{ background:#273449; color:#e2e8f0; border-color:#475569; }
+  html.dark .arch-actions button:hover{ background:#334155; }
 }
