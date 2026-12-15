@@ -11,6 +11,18 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script>
+    // আগে লগইন করা থাকলে লগইন বক্স দেখানো হবে না, না থাকলে শুরু থেকেই দেখানো হবে
+    (function () {
+        var loggedIn = false;
+        try { loggedIn = localStorage.getItem('farmLoggedIn') === '1'; } catch (e) {}
+        if (!loggedIn) {
+            document.write('<style>#login-overlay{display:flex;}</style>');
+        } else {
+            document.write('<style>body.locked .container{visibility:hidden;}</style>');
+        }
+    })();
+</script>
 </head>
 
 <body class="locked">
@@ -394,7 +406,7 @@
         </div>
     </div>
 </div>
-<div id="login-overlay" class="custom-modal-overlay" style="display:flex;">
+<div id="login-overlay" class="custom-modal-overlay">
     <!-- আকাশ -->
     <div class="lg-sun"></div>
     <div class="lg-cloud c1"></div>
