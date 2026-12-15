@@ -23,14 +23,14 @@ document.addEventListener('DOMContentLoaded', function () {
   if (!themeBtn) return;
 
   function applyTheme(t) {
-    document.body.classList.toggle('dark', t === 'dark');
+    document.documentElement.classList.toggle('dark', t === 'dark');
     themeBtn.textContent = t === 'dark' ? '☀️' : '🌙';
   }
 
   applyTheme(localStorage.getItem('theme') || 'light');
 
   themeBtn.addEventListener('click', function () {
-    const t = document.body.classList.contains('dark') ? 'light' : 'dark';
+    const t = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
     localStorage.setItem('theme', t);
     applyTheme(t);
   });
