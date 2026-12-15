@@ -1014,3 +1014,21 @@ body {
     text-align: center !important;
     width: 100%;
 }
+.theme-toggle{
+  width:40px;height:40px;border-radius:50%;
+  border:1px solid rgba(0,0,0,.2);
+  background:rgba(255,255,255,.6);
+  font-size:20px;line-height:1;cursor:pointer;
+  margin-right:10px;
+  transition:transform .25s, background .25s;
+}
+.theme-toggle:hover{transform:scale(1.12) rotate(15deg)}
+
+body.dark{background:#0b1220 !important;color:#e2e8f0}
+body.dark input, body.dark select, body.dark textarea{
+  background:#1e293b !important;color:#e2e8f0 !important;border-color:#334155 !important}
+body.dark table, body.dark th, body.dark td{border-color:#334155}
+
+@media print{
+  body.dark{background:#fff !important;color:#000 !important}
+}
