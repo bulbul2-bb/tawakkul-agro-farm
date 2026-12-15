@@ -18,3 +18,20 @@ renderDashboardAndTable();
     link.href = 'https://' + 'fonts.maateen.me' + '/nikosh/font.css';
     document.head.appendChild(link);
 })();
+document.addEventListener('DOMContentLoaded', function () {
+  const themeBtn = document.getElementById('themeToggle');
+  if (!themeBtn) return;
+
+  function applyTheme(t) {
+    document.body.classList.toggle('dark', t === 'dark');
+    themeBtn.textContent = t === 'dark' ? '☀️' : '🌙';
+  }
+
+  applyTheme(localStorage.getItem('theme') || 'light');
+
+  themeBtn.addEventListener('click', function () {
+    const t = document.body.classList.contains('dark') ? 'light' : 'dark';
+    localStorage.setItem('theme', t);
+    applyTheme(t);
+  });
+});
