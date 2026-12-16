@@ -154,11 +154,14 @@ function exportToCSV() {
     .c { text-align: center; }
     .b { font-weight: bold; }
     .nw { white-space: nowrap; }
-   .title { font-family: Arial, Helvetica, sans-serif; font-size: 26pt; font-weight: bold; text-align: center; border: none; padding-bottom: 2pt; }
-	.sub { font-size: 18pt; font-weight: bold; text-align: center; border: none; padding-bottom: 4pt; }
-	.deco { text-align: center; border: none; font-size: 10pt; letter-spacing: 3pt; padding-bottom: 8pt; }
-	.card { text-align: center; vertical-align: middle; font-size: 12.5pt; font-weight: bold; border: 1.2pt solid #000000; padding: 5pt 4pt; }
-	.card-feed { text-align: left; vertical-align: middle; font-size: 10pt; font-weight: bold; border: 1.2pt solid #000000; padding: 5pt 4pt; }
+       .title { font-family: Arial, Helvetica, sans-serif; font-size: 26pt; font-weight: bold; text-align: left; border: none; vertical-align: middle; }
+    .tag { font-family: Arial, Helvetica, sans-serif; font-size: 9pt; font-weight: bold; letter-spacing: 2pt; text-align: left; border: none; }
+    .sub { font-size: 18pt; font-weight: bold; text-align: left; border: none; }
+    .deco { text-align: center; border: none; font-size: 10pt; letter-spacing: 3pt; padding-bottom: 8pt; }
+    .logo { text-align: right; vertical-align: middle; border: none; }
+    .card-h { text-align: center; font-size: 11.5pt; font-weight: bold; border: 1.2pt solid #000000; border-bottom: .8pt solid #666666; background: #ffffff; }
+    .card-v { text-align: center; vertical-align: middle; font-size: 13pt; font-weight: bold; border: 1.2pt solid #000000; border-top: none; }
+    .card-vf { text-align: left; vertical-align: middle; font-size: 10pt; font-weight: bold; border: 1.2pt solid #000000; border-top: none; }
     .gap { border: none; height: 10pt; }
     .sec { font-size: 15pt; font-weight: bold; border: none; }
     .badge { font-size: 10.5pt; font-weight: bold; text-align: right; border: none; }
@@ -176,16 +179,27 @@ function exportToCSV() {
 <col width="95">
 <col width="150">
 
-    <tr><td colspan="7" class="title">Tawakkul Agro Farm</td></tr>
-    <tr><td colspan="7" class="sub">${escapeHtml(batchTitle)}</td></tr>
-	    <tr><td colspan="7" class="deco">━━━━━━━━ ● ◆ ● ━━━━━━━━</td></tr>
+       <tr style="height:44pt;">
+        <td colspan="2" class="logo"><img src="${location.origin}${location.pathname.replace(/[^\/]*$/, '')}img/emblem-login.png" width="56" height="56"></td>
+        <td colspan="5" class="title">Tawakkul Agro Farm</td>
+    </tr>
+    <tr><td colspan="2" class="tag"></td><td colspan="5" class="tag">SINCE 2026 · TRUST · FRESH · QUALITY</td></tr>
+    <tr><td colspan="2" class="sub"></td><td colspan="5" class="sub">${escapeHtml(batchTitle)}</td></tr>
+    <tr><td colspan="7" class="deco">━━━━━━━━ ● ◆ ● ━━━━━━━━</td></tr>
 
-    <tr style="height:64pt;">
-        <td colspan="2" class="card">মোট আয়${BR}${txt('total-income')}</td>
-        <td class="card">মোট ব্যয়${BR}${txt('total-expense')}</td>
-        <td class="card">নিট লাভ / ক্ষতি${BR}${txt('net-balance')}</td>
-        <td colspan="2" class="card">জীবিত মুরগি (মৃত্যু: ${txt('dead-count')})${BR}${txt('live-birds')}</td>
-        <td class="card-feed">খাবার মজুদ (${txt('total-feed-count')})${BR}${feedStockHtml}</td>
+    <tr>
+        <td colspan="2" class="card-h">মোট আয়</td>
+        <td class="card-h">মোট ব্যয়</td>
+        <td class="card-h">নিট লাভ / ক্ষতি</td>
+        <td colspan="2" class="card-h">জীবিত মুরগি (মৃত্যু: ${txt('dead-count')})</td>
+        <td class="card-h">খাবার মজুদ (${txt('total-feed-count')})</td>
+    </tr>
+    <tr style="height:52pt;">
+        <td colspan="2" class="card-v">${txt('total-income')}</td>
+        <td class="card-v">${txt('total-expense')}</td>
+        <td class="card-v">${txt('net-balance')}</td>
+        <td colspan="2" class="card-v">${txt('live-birds')}</td>
+        <td class="card-vf">${feedStockHtml}</td>
     </tr>
     <tr><td colspan="7" class="gap"></td></tr>
 
