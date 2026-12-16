@@ -154,10 +154,11 @@ function exportToCSV() {
     .c { text-align: center; }
     .b { font-weight: bold; }
     .nw { white-space: nowrap; }
-    .title { font-size: 24pt; font-weight: bold; text-align: center; border: none; }
-    .sub { font-size: 18pt; font-weight: bold; text-align: center; border: none; padding-bottom: 6pt; }
-    .card { text-align: center; vertical-align: middle; font-size: 11.5pt; font-weight: bold; border: 1pt solid #000000; }
-    .card-feed { text-align: left; vertical-align: middle; font-size: 9pt; font-weight: bold; border: 1pt solid #000000; }
+   .title { font-family: Arial, Helvetica, sans-serif; font-size: 26pt; font-weight: bold; text-align: center; border: none; padding-bottom: 2pt; }
+	.sub { font-size: 18pt; font-weight: bold; text-align: center; border: none; padding-bottom: 4pt; }
+	.deco { text-align: center; border: none; font-size: 10pt; letter-spacing: 3pt; padding-bottom: 8pt; }
+	.card { text-align: center; vertical-align: middle; font-size: 12.5pt; font-weight: bold; border: 1.2pt solid #000000; padding: 5pt 4pt; }
+	.card-feed { text-align: left; vertical-align: middle; font-size: 10pt; font-weight: bold; border: 1.2pt solid #000000; padding: 5pt 4pt; }
     .gap { border: none; height: 10pt; }
     .sec { font-size: 15pt; font-weight: bold; border: none; }
     .badge { font-size: 10.5pt; font-weight: bold; text-align: right; border: none; }
@@ -177,6 +178,7 @@ function exportToCSV() {
 
     <tr><td colspan="7" class="title">Tawakkul Agro Farm</td></tr>
     <tr><td colspan="7" class="sub">${escapeHtml(batchTitle)}</td></tr>
+	    <tr><td colspan="7" class="deco">━━━━━━━━ ● ◆ ● ━━━━━━━━</td></tr>
 
     <tr style="height:48pt;">
         <td colspan="2" class="card">মোট আয়${BR}${txt('total-income')}</td>
