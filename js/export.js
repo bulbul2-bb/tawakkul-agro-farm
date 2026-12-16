@@ -47,14 +47,14 @@ function exportToCSV() {
         const rate = item.rate > 0 ? bn(item.rate) + ' ৳' : '-';
         const amt = item.amount > 0 ? bn(item.amount) + ' ৳' : '-';
 
-        rowsHtml += '<tr>' +
+               rowsHtml += '<tr>' +
             '<td class="c">' + toBengaliNumber(index + 1) + '</td>' +
-            '<td class="c nw">' + formatShortDate(item.date) + '</td>' +
-            '<td>' + escapeHtml(cat) + '</td>' +
+            '<td class="nw">' + formatShortDate(item.date) + '</td>' +
+            '<td class="b">' + escapeHtml(cat) + '</td>' +
             '<td>' + qty + '</td>' +
             '<td class="nw">' + rate + '</td>' +
             '<td class="nw b">' + amt + '</td>' +
-			'<td>' + escapeHtml(item.description || '-') + '</td>' +
+            '<td>' + escapeHtml(item.description || '-') + '</td>' +
         '</tr>';
     });
 
@@ -70,31 +70,34 @@ function exportToCSV() {
     }).join('');
 
     // ===== বিস্তারিত তালিকা (শুধু "বিস্তারিত তালিকাসহ প্রিন্ট" টিক দেওয়া থাকলে) =====
-    let detailHtml = '';
+        let detailHtml = '';
     const inc = document.getElementById('include-partner-print');
     if (inc && inc.checked) {
-        const names = farmData.partnerNames || {};
-        const txList = farmData.partnerTx[current] || [];
+        const txList = (farmData.partnerTx[current] || []).slice().sort(function(a, b) {
+            const order = { p1: 1, p2: 2, p3: 3 };
+            return (order[a.member] || 9) - (order[b.member] || 9) ||
+                   (a.date || '').localeCompare(b.date || '') ||
+                   (Number(a.id) - Number(b.id));
+        });
         let dRows = '';
         txList.forEach(function(tx, i) {
             dRows += '<tr>' +
                 '<td class="c">' + toBengaliNumber(i + 1) + '</td>' +
                 '<td class="c nw">' + formatShortDate(tx.date) + '</td>' +
-                '<td class="b">' + escapeHtml(partnerShortName(tx.member)) + '</td>' +
-                '<td>' + (tx.type === 'deposit' ? 'ফান্ডে জমা (+)' : 'প্রদান করা হলো (-)') + '</td>' +
-				'<td class="nw b">' + bn(tx.amount) + ' ৳</td>' +
-				'<td colspan="2">' + escapeHtml(tx.note || '-') + '</td>' +
+                '<td class="c b">' + escapeHtml(partnerShortName(tx.member)) + '</td>' +
+                '<td class="c b">' + (tx.type === 'deposit' ? 'ফান্ডে জমা (+)' : 'প্রদান করা হলো (-)') + '</td>' +
+                '<td class="c nw b">' + bn(tx.amount) + ' ৳</td>' +
+                '<td class="c" colspan="2">' + escapeHtml(tx.note || '-') + '</td>' +
             '</tr>';
         });
         if (!dRows) dRows = '<tr><td colspan="7" class="c">এখনো কোনো লেনদেন যুক্ত করা হয়নি</td></tr>';
 
         detailHtml =
             '<tr><td colspan="7" class="gap"></td></tr>' +
-            '<tr><td colspan="7" class="sec">পার্টনারদের টাকা জমা ও প্রদানের বিস্তারিত তালিকা</td></tr>' +
-           '<tr><th>ক্রমিক নং</th><th>তারিখ</th><th>পার্টনার</th><th>ধরন</th><th>টাকা (৳)</th><th colspan="2">বিবরণ</th></tr>' +
+            '<tr><td colspan="7" class="sec">📋 পার্টনারদের টাকা জমা ও প্রদানের বিস্তারিত তালিকা</td></tr>' +
+            '<tr><th>ক্রমিক নং</th><th>তারিখ</th><th>পার্টনার</th><th>ধরন</th><th>টাকা (৳)</th><th colspan="2">মন্তব্য</th></tr>' +
             dRows;
     }
-
     const excelTemplate = `
 <html xmlns:o="urn:schemas-microsoft-com:office:office"
       xmlns:x="urn:schemas-microsoft-com:office:excel"
