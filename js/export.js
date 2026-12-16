@@ -180,7 +180,7 @@ function exportToCSV() {
     <tr><td colspan="7" class="sub">${escapeHtml(batchTitle)}</td></tr>
 	    <tr><td colspan="7" class="deco">━━━━━━━━ ● ◆ ● ━━━━━━━━</td></tr>
 
-    <tr style="height:48pt;">
+    <tr style="height:64pt;">
         <td colspan="2" class="card">মোট আয়${BR}${txt('total-income')}</td>
         <td class="card">মোট ব্যয়${BR}${txt('total-expense')}</td>
         <td class="card">নিট লাভ / ক্ষতি${BR}${txt('net-balance')}</td>
