@@ -1196,22 +1196,25 @@ body {
 }
 
 /* ===== হেডার ব্র্যান্ড বার (এমব্লেম + নাম + ট্যাগলাইন + ব্যাচ) ===== */
+/* লাইট মোড (ডিফল্ট): পেজের অন্য কার্ডের মতো হালকা কার্ড */
 .brand-bar {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: clamp(14px, 3vw, 34px);
-    background: #131a2c;
+    background: rgba(255, 255, 255, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.8);
     border-radius: 16px;
-    padding: 16px clamp(14px, 3vw, 30px);
-    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.28);
+    padding: 14px clamp(14px, 3vw, 30px);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
 }
 .brand-emblem {
     display: block;
     flex: none;
-    height: clamp(64px, 11vw, 118px);
+    height: clamp(64px, 11vw, 112px);
     width: auto;
 }
+.emblem-dark { display: none; }
 .brand-text {
     text-align: left;
     line-height: 1.15;
@@ -1222,15 +1225,15 @@ body {
     font-size: clamp(22px, 4.2vw, 46px);
     font-weight: 600;
     letter-spacing: -0.2px;
-    color: #ffffff;
+    color: #0f2540;
     margin: 0;
 }
 .brand-tagline {
     font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif !important;
     font-size: clamp(10.5px, 1.65vw, 20px);
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: 0.12em;
-    color: #ccA93d;
+    color: #8a6508;
     margin-top: 6px;
     white-space: nowrap;
 }
@@ -1239,7 +1242,7 @@ body {
     font-size: clamp(18px, 2.7vw, 30px);
     font-weight: 700;
     letter-spacing: 0;
-    color: #a3c3f9;
+    color: #1e3799;
     margin-top: 6px;
 }
 /* স্ক্রিনে আলাদা সাজানো রেখা লাগে না, ব্র্যান্ড বারেই সব আছে */
@@ -1251,10 +1254,24 @@ body {
     .brand-tagline { white-space: normal; letter-spacing: 0.08em; }
 }
 
+/* ডার্ক মোড: গাঢ় নীল ব্যান্ড, স্বচ্ছ এমব্লেম */
+@media screen {
+    html.dark .brand-bar {
+        background: #131a2c;
+        border-color: #2b3b5c;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+    }
+    html.dark .emblem-light { display: none; }
+    html.dark .emblem-dark { display: block; }
+    html.dark .brand-tagline { color: #ccA93d; font-weight: 500; }
+    html.dark .brand-text .print-batch-title { color: #a3c3f9 !important; }
+}
+
 /* সরাসরি ব্রাউজার প্রিন্ট (Ctrl+P) */
 @media print {
-    .brand-bar { background: transparent !important; box-shadow: none !important; padding: 0 !important; gap: 12px !important; }
-    .brand-emblem { height: 56px !important; background: #131a2c !important; padding: 4px 6px !important; border-radius: 6px !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .brand-bar { background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; gap: 12px !important; }
+    .brand-emblem { height: 56px !important; }
+    .emblem-dark { display: none !important; }
     .brand-tagline { font-size: 9pt !important; color: #000 !important; }
 }
 

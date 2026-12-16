@@ -476,9 +476,9 @@ function exportToCSV() {
                         display: block;
                         height: 62px;
                         width: auto;
-                        background: #131a2c !important;
-                        padding: 5px 7px;
-                        border-radius: 8px;
+                    }
+                    .emblem-dark {
+                        display: none !important;
                     }
                     .brand-text {
                         text-align: left;
