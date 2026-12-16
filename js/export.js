@@ -465,6 +465,35 @@ function exportToCSV() {
                         color: #000000 !important;
                         margin-top: 3px !important;
                     }
+                    .brand-bar {
+                        display: flex !important;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 14px;
+                        margin: 0 0 2px 0;
+                    }
+                    .brand-emblem {
+                        display: block;
+                        height: 62px;
+                        width: auto;
+                        background: #131a2c !important;
+                        padding: 5px 7px;
+                        border-radius: 8px;
+                    }
+                    .brand-text {
+                        text-align: left;
+                        line-height: 1.2;
+                    }
+                    .brand-text h1 {
+                        margin: 0 !important;
+                    }
+                    .brand-tagline {
+                        font-size: 9pt;
+                        font-weight: bold;
+                        letter-spacing: 1.6px;
+                        margin-top: 2px;
+                        white-space: nowrap;
+                    }
                     .header-graphic {
                         display: flex;
                         align-items: center;

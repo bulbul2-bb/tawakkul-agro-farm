@@ -116,36 +116,39 @@
         }
     }
 
+    function openPartnerDatePicker(event) {
+        if (event) event.stopPropagation();
+        let popup = document.getElementById('partner-cal-popup');
+        if (!popup) {
+            popup = document.createElement('div');
+            popup.id = 'partner-cal-popup';
+            popup.style.cssText = 'position:fixed; background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; box-shadow:0 10px 25px rgba(0,0,0,0.18); padding:12px; z-index:99999; width:275px; display:none;';
+            popup.onclick = (e) => e.stopPropagation();
+            document.body.appendChild(popup);
+            document.addEventListener('click', () => { popup.style.display = 'none'; });
+        }
 
+        if (popup.style.display === 'block') {
+            popup.style.display = 'none';
+            return;
+        }
 
-   function openPartnerDatePicker(event) {
-    if (event) event.stopPropagation();
-    let popup = document.getElementById('partner-cal-popup');
-    if (!popup) {
-        popup = document.createElement('div');
-        popup.id = 'partner-cal-popup';
-        popup.style.cssText = 'position:absolute; top:105%; left:0; width:275px; border-radius:10px; box-shadow:0 10px 25px rgba(0,0,0,0.18); padding:12px; z-index:99999; display:none;';
-        popup.onclick = (e) => e.stopPropagation();
-        // তারিখ বক্সের ভেতরে বসানো, তাই স্ক্রলের সাথে সরবে
-        document.getElementById('p-date-display').parentElement.appendChild(popup);
-        document.addEventListener('click', () => { popup.style.display = 'none'; });
+        const curVal = document.getElementById('p-date').value || document.getElementById('date').value;
+        if (curVal) {
+            const parts = curVal.split('-');
+            pCalYear = parseInt(parts[0], 10);
+            pCalMonth = parseInt(parts[1], 10) - 1;
+
+        }
+
+        renderPartnerCalPopup();
+
+        const btn = document.getElementById('p-date-display');
+        const rect = btn.getBoundingClientRect();
+        popup.style.top = (rect.bottom + 5) + 'px';
+        popup.style.left = Math.min(rect.left, window.innerWidth - 290) + 'px';
+        popup.style.display = 'block';
     }
-
-    if (popup.style.display === 'block') {
-        popup.style.display = 'none';
-        return;
-    }
-
-    const curVal = document.getElementById('p-date').value || document.getElementById('date').value;
-    if (curVal) {
-        const parts = curVal.split('-');
-        pCalYear = parseInt(parts[0], 10);
-        pCalMonth = parseInt(parts[1], 10) - 1;
-    }
-
-    renderPartnerCalPopup();
-    popup.style.display = 'block';
-}
 
     function changePartnerCalMonth(step) {
         pCalMonth += step;
@@ -160,68 +163,68 @@
         if (popup) popup.style.display = 'none';
     }
 
+    function renderPartnerCalPopup() {
+        const popup = document.getElementById('partner-cal-popup');
+        if (!popup) return;
 
-  function renderPartnerCalPopup() {
-    const popup = document.getElementById('partner-cal-popup');
-    if (!popup) return;
+        const dark = document.documentElement.classList.contains('dark');
+        const c = dark
+            ? { bg:'#1e293b', border:'#475569', text:'#e2e8f0', head:'#e2e8f0', sub:'#94a3b8',
+                btnBg:'#1e3a5f', btnCol:'#60a5fa', btnBorder:'#3b82f6', today:'#60a5fa', close:'#f87171', line:'#475569' }
+            : { bg:'#ffffff', border:'#cbd5e1', text:'#0f172a', head:'#1e3799', sub:'#64748b',
+                btnBg:'#f8fafc', btnCol:'#1e3799', btnBorder:'#cbd5e1', today:'#1e3799', close:'#dc2626', line:'#e2e8f0' };
 
-    const dark = document.documentElement.classList.contains('dark');
-    const c = dark
-        ? { bg:'#1e293b', border:'#475569', text:'#e2e8f0', head:'#e2e8f0', sub:'#94a3b8',
-            btnBg:'#1e3a5f', btnCol:'#60a5fa', btnBorder:'#3b82f6', today:'#60a5fa', close:'#f87171', line:'#475569' }
-        : { bg:'#ffffff', border:'#cbd5e1', text:'#0f172a', head:'#1e3799', sub:'#64748b',
-            btnBg:'#f8fafc', btnCol:'#1e3799', btnBorder:'#cbd5e1', today:'#1e3799', close:'#dc2626', line:'#e2e8f0' };
+        popup.style.background = c.bg;
+        popup.style.border = '1px solid ' + c.border;
 
-    popup.style.background = c.bg;
-    popup.style.border = '1px solid ' + c.border;
+        const bnMonths = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+        const bnDays = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহ', 'শুক্র', 'শনি'];
+        const selectedIso = document.getElementById('p-date').value;
 
-    const bnMonths = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
-    const bnDays = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহ', 'শুক্র', 'শনি'];
-    const selectedIso = document.getElementById('p-date').value;
+        const firstDay = new Date(pCalYear, pCalMonth, 1).getDay();
+        const totalDays = new Date(pCalYear, pCalMonth + 1, 0).getDate();
+        const btnStyle = 'padding:2px 8px; border:1px solid ' + c.btnBorder + '; background:' + c.btnBg + '; color:' + c.btnCol + '; border-radius:4px; cursor:pointer; font-weight:bold;';
 
-    const firstDay = new Date(pCalYear, pCalMonth, 1).getDay();
-    const totalDays = new Date(pCalYear, pCalMonth + 1, 0).getDate();
-    const btnStyle = 'padding:2px 8px; border:1px solid ' + c.btnBorder + '; background:' + c.btnBg + '; color:' + c.btnCol + '; border-radius:4px; cursor:pointer; font-weight:bold;';
-
-    let html = `
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <span style="font-weight:bold; color:${c.head}; font-size:15px;">${bnMonths[pCalMonth]} ${toBengaliNumber(pCalYear)}</span>
-            <div style="display:flex; gap:4px;">
-                <button type="button" onclick="changePartnerCalMonth(-1)" style="${btnStyle}">↑</button>
-                <button type="button" onclick="changePartnerCalMonth(1)" style="${btnStyle}">↓</button>
+        let html = `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span style="font-weight:bold; color:${c.head}; font-size:15px;">${bnMonths[pCalMonth]} ${toBengaliNumber(pCalYear)}</span>
+                <div style="display:flex; gap:4px;">
+                    <button type="button" onclick="changePartnerCalMonth(-1)" style="${btnStyle}">↑</button>
+                    <button type="button" onclick="changePartnerCalMonth(1)" style="${btnStyle}">↓</button>
+                </div>
             </div>
-        </div>
-        <div style="display:grid; grid-template-columns:repeat(7, 1fr); text-align:center; font-size:12px; font-weight:bold; color:${c.sub}; margin-bottom:4px;">
-            ${bnDays.map(d => `<div>${d}</div>`).join('')}
-        </div>
-        <div style="display:grid; grid-template-columns:repeat(7, 1fr); gap:2px; text-align:center;">
-    `;
+            <div style="display:grid; grid-template-columns:repeat(7, 1fr); text-align:center; font-size:12px; font-weight:bold; color:${c.sub}; margin-bottom:4px;">
+                ${bnDays.map(d => `<div>${d}</div>`).join('')}
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(7, 1fr); gap:2px; text-align:center;">
+        `;
 
-    for (let i = 0; i < firstDay; i++) {
-        html += `<div></div>`;
+        for (let i = 0; i < firstDay; i++) {
+            html += `<div></div>`;
+        }
+
+        for (let d = 1; d <= totalDays; d++) {
+            const iso = `${pCalYear}-${String(pCalMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const isSel = iso === selectedIso;
+            const bg = isSel ? '#1e3799' : 'transparent';
+            const col = isSel ? '#ffffff' : c.text;
+            const fw = isSel ? 'bold' : 'normal';
+            html += `<div onclick="selectPartnerCalDate('${iso}')" style="padding:5px 0; border-radius:6px; cursor:pointer; font-size:13.5px; background:${bg}; color:${col}; font-weight:${fw};">${toBengaliNumber(d)}</div>`;
+        }
+
+        const todayObj = new Date();
+        const todayIso = `${todayObj.getFullYear()}-${String(todayObj.getMonth() + 1).padStart(2, '0')}-${String(todayObj.getDate()).padStart(2, '0')}`;
+
+        html += `
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-top:8px; padding-top:6px; border-top:1px solid ${c.line}; font-size:12.5px; font-weight:bold;">
+                <span onclick="selectPartnerCalDate('${todayIso}')" style="color:${c.today}; cursor:pointer;">আজকের তারিখ</span>
+                <span onclick="document.getElementById('partner-cal-popup').style.display='none'" style="color:${c.close}; cursor:pointer;">বন্ধ করুন</span>
+            </div>
+        `;
+        popup.innerHTML = html;
     }
 
-    for (let d = 1; d <= totalDays; d++) {
-        const iso = `${pCalYear}-${String(pCalMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const isSel = iso === selectedIso;
-        const bg = isSel ? '#1e3799' : 'transparent';
-        const col = isSel ? '#ffffff' : c.text;
-        const fw = isSel ? 'bold' : 'normal';
-        html += `<div onclick="selectPartnerCalDate('${iso}')" style="padding:5px 0; border-radius:6px; cursor:pointer; font-size:13.5px; background:${bg}; color:${col}; font-weight:${fw};">${toBengaliNumber(d)}</div>`;
-    }
-
-    const todayObj = new Date();
-    const todayIso = `${todayObj.getFullYear()}-${String(todayObj.getMonth() + 1).padStart(2, '0')}-${String(todayObj.getDate()).padStart(2, '0')}`;
-
-    html += `
-        </div>
-        <div style="display:flex; justify-content:space-between; margin-top:8px; padding-top:6px; border-top:1px solid ${c.line}; font-size:12.5px; font-weight:bold;">
-            <span onclick="selectPartnerCalDate('${todayIso}')" style="color:${c.today}; cursor:pointer;">আজকের তারিখ</span>
-            <span onclick="document.getElementById('partner-cal-popup').style.display='none'" style="color:${c.close}; cursor:pointer;">বন্ধ করুন</span>
-        </div>
-    `;
-    popup.innerHTML = html;
-}
     const origRenderPartnerForDate = renderPartnerSection;
     renderPartnerSection = function() {
         origRenderPartnerForDate();

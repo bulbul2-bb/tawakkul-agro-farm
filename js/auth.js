@@ -29,7 +29,7 @@ function setLoginLoading(on) {
     const btn = document.getElementById('login-btn');
     if (!btn) return;
     btn.disabled = on;
-    btn.textContent = on ? 'লগইন হচ্ছে...' : 'লগইন';
+    btn.textContent = on ? 'Logging in...' : 'Log In';
 }
 
 function doLogin() {
@@ -39,12 +39,12 @@ function doLogin() {
     errEl.style.display = 'none';
 
     if (!email || !pass) {
-        errEl.textContent = 'ইমেইল ও পাসওয়ার্ড দুটোই লিখুন';
+        errEl.textContent = 'Please enter both email and password';
         errEl.style.display = 'block';
         return;
     }
     if (typeof firebase === 'undefined') {
-        errEl.textContent = '⚠️ ইন্টারনেট সংযোগ নেই। ইন্টারনেট চালু করে পেজটা আবার খুলুন।';
+        errEl.textContent = '⚠️ No internet connection. Turn on the internet and reload the page.';
         errEl.style.display = 'block';
         return;
     }
@@ -55,9 +55,9 @@ function doLogin() {
     }).catch(function(err) {
         setLoginLoading(false);
         if (err && err.code === 'auth/network-request-failed') {
-            errEl.textContent = '⚠️ ইন্টারনেট সংযোগ নেই। প্রথমবার লগইনের জন্য ইন্টারনেট লাগবে।';
+            errEl.textContent = '⚠️ No internet connection. First login needs internet.';
         } else {
-            errEl.textContent = '❌ ইমেইল বা পাসওয়ার্ড ভুল';
+            errEl.textContent = '❌ Incorrect email or password';
         }
         errEl.style.display = 'block';
     });
@@ -117,13 +117,11 @@ if (typeof firebase !== 'undefined') {
         applyRoleUI();
         if (user) {
             overlay.style.display = 'none';
-            try { localStorage.setItem('farmLoggedIn', '1'); } catch (e) {}
             document.body.classList.remove('locked');
             showUserName(user);
             startCloudSync();
         } else {
             stopCloudSync();
-            try { localStorage.removeItem('farmLoggedIn'); } catch (e) {}
             showUserName(null);
             // লগইন ফর্ম পরিষ্কার করা
             const lp = document.getElementById('login-pass');
@@ -147,7 +145,7 @@ if (typeof firebase !== 'undefined') {
 } else {
     // Firebase লোড না হলে (ইন্টারনেট নেই) সাইট খুলবে না
     const lockErr = document.getElementById('login-error');
-    lockErr.textContent = '⚠️ ইন্টারনেট সংযোগ নেই। ইন্টারনেট চালু করে পেজটা আবার খুলুন।';
+    lockErr.textContent = '⚠️ No internet connection. Turn on the internet and reload the page.';
     lockErr.style.display = 'block';
     document.getElementById('login-overlay').style.display = 'flex';
 }
