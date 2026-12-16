@@ -5,24 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tawakkul Agro Farm</title>
 
+    <link rel="icon" type="image/png" href="img/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@700&family=Montserrat:wght@500;600&display=swap">
     <link rel="stylesheet" href="css/style.css">
 
     <!-- Firebase Live Sync SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-<script>
-    // আগে লগইন করা থাকলে লগইন বক্স দেখানো হবে না, না থাকলে শুরু থেকেই দেখানো হবে
-    (function () {
-        var loggedIn = false;
-        try { loggedIn = localStorage.getItem('farmLoggedIn') === '1'; } catch (e) {}
-        if (!loggedIn) {
-            document.write('<style>#login-overlay{display:flex;}</style>');
-        } else {
-            document.write('<style>body.locked .container{visibility:hidden;}</style>');
-        }
-    })();
-</script>
 </head>
 
 <body class="locked">
@@ -38,8 +30,14 @@
     </div>
 
     <div class="farm-header">
-        <h1>🐔 Tawakkul Agro Farm 🐔</h1>
-        <div id="print-batch-header" class="print-batch-title"></div>
+        <div class="brand-bar">
+            <img src="img/emblem.png" alt="Tawakkul Agro Farm" class="brand-emblem">
+            <div class="brand-text">
+                <h1>Tawakkul Agro Farm</h1>
+                <div class="brand-tagline">SINCE 2026 · TRUST · FRESH · QUALITY</div>
+                <div id="print-batch-header" class="print-batch-title"></div>
+            </div>
+        </div>
 
         <div class="header-graphic">
             <span class="header-line-left"></span>
@@ -406,7 +404,9 @@
         </div>
     </div>
 </div>
+
 <div id="login-overlay" class="custom-modal-overlay">
+
     <!-- আকাশ -->
     <div class="lg-sun"></div>
     <div class="lg-cloud c1"></div>
@@ -539,32 +539,33 @@
     <!-- লগইন কার্ড -->
     <form class="lg-card" onsubmit="event.preventDefault(); doLogin();" novalidate>
         <div class="lg-brand">
-            <div class="lg-logo">🐔</div>
+            <img src="img/emblem-login.png" alt="Tawakkul Agro Farm" class="lg-logo-img">
             <h2 class="lg-title">Tawakkul Agro Farm</h2>
+            <div class="lg-slogan">SINCE 2026 · TRUST · FRESH · QUALITY</div>
             <div class="lg-tagline">খামারের হিসাব ও ব্যবস্থাপনা</div>
         </div>
 
         <div class="lg-divider"></div>
 
-        <h3 class="lg-welcome">স্বাগতম</h3>
-        <p class="lg-sub">লাইভ সিঙ্কের জন্য আপনার অ্যাকাউন্টে লগইন করুন</p>
+        <h3 class="lg-welcome">Welcome</h3>
+        <p class="lg-sub">Log in to your account for live sync</p>
 
-        <label class="lg-label" for="login-email">ইমেইল</label>
+        <label class="lg-label" for="login-email">Email</label>
         <div class="lg-field">
             <span class="lg-ico">✉️</span>
-            <input type="email" id="login-email" class="lg-input" placeholder="আপনার ইমেইল লিখুন" autocomplete="username">
+            <input type="email" id="login-email" class="lg-input" placeholder="Enter your email" autocomplete="username">
         </div>
 
-        <label class="lg-label" for="login-pass">পাসওয়ার্ড</label>
+        <label class="lg-label" for="login-pass">Password</label>
         <div class="lg-field">
             <span class="lg-ico">🔒</span>
-            <input type="password" id="login-pass" class="lg-input" placeholder="আপনার পাসওয়ার্ড লিখুন" autocomplete="current-password">
+            <input type="password" id="login-pass" class="lg-input" placeholder="Enter your password" autocomplete="current-password">
             <button type="button" id="login-eye" class="lg-eye" onclick="togglePassVisibility()" title="পাসওয়ার্ড দেখুন / লুকান">👁️</button>
         </div>
 
         <p id="login-error" class="lg-error"></p>
 
-        <button type="submit" id="login-btn" class="lg-btn">লগইন</button>
+        <button type="submit" id="login-btn" class="lg-btn">Log In</button>
 
         <div class="lg-foot">Developed by <span>Mahbub Alam Bulbul</span></div>
     </form>
