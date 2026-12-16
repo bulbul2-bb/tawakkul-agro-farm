@@ -12,12 +12,12 @@ const firebaseConfig = {
 };
 
 // মেইন পার্টনার (শুধু তিনিই ব্যাচ মুছতে ও আর্কাইভ দেখতে পারবেন)
-const MAIN_PARTNER_UID = '9kGxpdfFCtPKc3Uplh7eRsckevc2';
+const MAIN_PARTNER_UID = 'isaIBYG4hOXSFHeQF0Ou7XLn13D3';
 const ARCHIVE_PATH = 'tawakkul_farm_archive';
 
 // প্রতিটা অ্যাকাউন্টের পুরো নাম এখানে ইংরেজিতে লিখুন (ইমেইল ছোট হাতের অক্ষরে লিখবেন)
 // উদাহরণ:  'partner1@gmail.com': 'Abdul Karim',
 const USER_FULL_NAMES = {
-    'mahbubalambulbul2@gmail.com': 'Mahbub Alam Bulbul',
+    'm.a.bulbul33@gmail.com': 'Mahbub Alam Bulbul',
     'khanemon0178758@gmail.com': 'Emon Khan',
 };
