@@ -1194,3 +1194,86 @@ body {
   html.dark .arch-actions button{ background:#273449; color:#e2e8f0; border-color:#475569; }
   html.dark .arch-actions button:hover{ background:#334155; }
 }
+
+/* ===== হেডার ব্র্যান্ড বার (এমব্লেম + নাম + ট্যাগলাইন + ব্যাচ) ===== */
+.brand-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(14px, 3vw, 34px);
+    background: #131a2c;
+    border-radius: 16px;
+    padding: 16px clamp(14px, 3vw, 30px);
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.28);
+}
+.brand-emblem {
+    display: block;
+    flex: none;
+    height: clamp(64px, 11vw, 118px);
+    width: auto;
+}
+.brand-text {
+    text-align: left;
+    line-height: 1.15;
+    min-width: 0;
+}
+.farm-header .brand-text h1 {
+    font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif !important;
+    font-size: clamp(22px, 4.2vw, 46px);
+    font-weight: 600;
+    letter-spacing: -0.2px;
+    color: #ffffff;
+    margin: 0;
+}
+.brand-tagline {
+    font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif !important;
+    font-size: clamp(10.5px, 1.65vw, 20px);
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    color: #ccA93d;
+    margin-top: 6px;
+    white-space: nowrap;
+}
+.brand-text .print-batch-title {
+    font-family: 'Hind Siliguri', 'Nikosh', 'SolaimanLipi', Arial, sans-serif !important;
+    font-size: clamp(18px, 2.7vw, 30px);
+    font-weight: 700;
+    letter-spacing: 0;
+    color: #a3c3f9;
+    margin-top: 6px;
+}
+/* স্ক্রিনে আলাদা সাজানো রেখা লাগে না, ব্র্যান্ড বারেই সব আছে */
+.brand-bar + .header-graphic { display: none; }
+
+@media (max-width: 560px) {
+    .brand-bar { flex-direction: column; text-align: center; padding: 14px 12px; gap: 10px; }
+    .brand-text { text-align: center; }
+    .brand-tagline { white-space: normal; letter-spacing: 0.08em; }
+}
+
+/* সরাসরি ব্রাউজার প্রিন্ট (Ctrl+P) */
+@media print {
+    .brand-bar { background: transparent !important; box-shadow: none !important; padding: 0 !important; gap: 12px !important; }
+    .brand-emblem { height: 56px !important; background: #131a2c !important; padding: 4px 6px !important; border-radius: 6px !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .brand-tagline { font-size: 9pt !important; color: #000 !important; }
+}
+
+/* ===== লগইন কার্ড: নতুন লুক ===== */
+#login-overlay .lg-card,
+#login-overlay .lg-card * {
+    font-family: 'Montserrat', 'Hind Siliguri', 'Nikosh', Arial, sans-serif !important;
+}
+.lg-card { max-width: 480px; border-radius: 24px; padding: 34px 34px 24px; }
+.lg-logo-img { display: block; height: 96px; width: auto; margin: 0 auto 12px; }
+.lg-title { font-size: 28px; font-weight: 600; letter-spacing: 0; color: #0f2540; }
+.lg-slogan { margin-top: 4px; font-size: 12.5px; font-weight: 500; letter-spacing: 0.1em; color: #ccA93d; }
+.lg-tagline { margin-top: 4px; font-size: 15px; font-weight: 500; color: #1e293b; }
+.lg-welcome { font-size: 28px; font-weight: 700; }
+.lg-sub { font-size: 15px; }
+.lg-btn { font-size: 17px; border-radius: 10px; }
+@media (max-width: 480px) {
+    .lg-card { padding: 26px 20px 18px; }
+    .lg-title { font-size: 24px; }
+    .lg-slogan { font-size: 11px; letter-spacing: 0.07em; }
+    .lg-welcome { font-size: 24px; }
+}
