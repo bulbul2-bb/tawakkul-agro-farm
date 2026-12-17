@@ -133,3 +133,11 @@ body.light .pos{color:#15803d}
 .del-item input{width:18px;height:18px;margin-top:3px;flex:none;padding:0}
 .del-item span{display:flex;flex-direction:column}.del-item small{color:var(--mut);font-weight:400;font-size:13px}
 .del-red{border-color:#b42339}.del-red b{color:#ff7088}
+
+.badge{background:var(--gold);color:#000;border-radius:10px;padding:0 6px;font-size:12px}.badge:empty{display:none}
+.arch-box{max-width:560px;text-align:left;max-height:90vh;overflow:auto}
+.arch-item{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:12px 14px;margin-bottom:10px;line-height:1.7;font-size:15px}
+.arch-t{font-size:17px;display:block;margin-bottom:2px}
+.arch-ok{color:#4fd283;font-weight:700}
+.arch-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.arch-btns .row-btn{margin:0;padding:6px 10px}
+.arch-del{color:#ff7088}
