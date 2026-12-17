@@ -78,7 +78,7 @@
   // ===== ডেটা কাঠামো =====
   function blankData() {
     var id = uid();
-    var d = { partners: ['বুলবুল', 'পার্টনার-২', 'পার্টনার-৩', 'পার্টনার-৪', 'পার্টনার-৫', 'পার্টনার-৬'], current: id, seasons: {} };
+    var d = { partners: ['বুলবুল', 'পার্টনার-২', 'পার্টনার-৩', 'পার্টনার-৪', 'পার্টনার-৫', 'পার্টনার-৬'], current: id, seasons: {}, archive: {} };
     d.seasons[id] = newSeason('প্রথম মৌসুম');
     return d;
   }
@@ -91,6 +91,7 @@
       while (p.length < 6) p.push(def[p.length]);
       d.partners = p;
     }
+    if (!d.archive) d.archive = {};
     if (!d.seasons || !Object.keys(d.seasons).length) { var b = blankData(); d.seasons = b.seasons; d.current = b.current; }
     if (!d.seasons[d.current]) d.current = Object.keys(d.seasons)[0];
     Object.keys(d.seasons).forEach(function (k) {
@@ -205,24 +206,85 @@
     var names = { 1: 'নতুন হিসাব এন্ট্রি', 2: 'ধানের হিসাব', 3: '৬ পার্টনারের নাম', 4: 'পার্টনারের লেনদেন', 5: 'মৌসুমের সকল হিসাব', 6: 'পুরো মৌসুম' };
     var list = sel.map(function (i) { return names[i]; }).join(', ');
     $('del-modal').style.display = 'none';
-    showConfirm('"' + sname(season()) + '" থেকে মুছে যাবে: ' + list + '। নিশ্চিত?', function () {
-      var s = season();
+    showConfirm('"' + sname(season()) + '" থেকে মুছে যাবে: ' + list + '। (মোছা অংশ Archive-এ জমা থাকবে) নিশ্চিত?', function () {
+      var s = season(), sid = data.current;
+      var rec = { id: uid(), at: Date.now(), sid: sid, sname: sname(s), smeta: { name: s.name, from: s.from || '', to: s.to || '', created: s.created || 0 },
+        what: sel.map(function (i) { return names[i]; }), payload: {}, restoredAt: 0 };
       if (sel.indexOf(6) >= 0) {
-        delete data.seasons[data.current];
+        rec.payload.season = JSON.parse(JSON.stringify(s));
+        rec.what = ['পুরো মৌসুম'];
+        delete data.seasons[sid];
         var rest = Object.keys(data.seasons);
         if (!rest.length) { var id = uid(); data.seasons[id] = newSeason('প্রথম মৌসুম'); rest = [id]; }
         rest.sort(function (a, b) { return data.seasons[b].created - data.seasons[a].created; });
         data.current = rest[0]; $('season-search').value = '';
       } else {
-        var all = sel.indexOf(5) >= 0, ie = sel.indexOf(1) >= 0, pt = sel.indexOf(4) >= 0;
+        var all = sel.indexOf(5) >= 0, ie = sel.indexOf(1) >= 0, pt = sel.indexOf(4) >= 0, gone = {};
         Object.keys(s.entries).forEach(function (k) {
           var t = CATS[s.entries[k].cat] && CATS[s.entries[k].cat][1];
-          if (all || (ie && (t === 'e' || t === 'i')) || (pt && t === 'p')) delete s.entries[k];
+          if (all || (ie && (t === 'e' || t === 'i')) || (pt && t === 'p')) { gone[k] = s.entries[k]; delete s.entries[k]; }
         });
-        if (sel.indexOf(2) >= 0) s.paddy = { katha: 0, kg: 0, mill: 0, labour: 0 };
-        if (sel.indexOf(3) >= 0) data.partners = ['বুলবুল', 'পার্টনার-২', 'পার্টনার-৩', 'পার্টনার-৪', 'পার্টনার-৫', 'পার্টনার-৬'];
+        rec.payload.entries = JSON.parse(JSON.stringify(gone));
+        if (sel.indexOf(2) >= 0) { rec.payload.paddy = JSON.parse(JSON.stringify(s.paddy)); s.paddy = { katha: 0, kg: 0, mill: 0, labour: 0 }; }
+        if (sel.indexOf(3) >= 0) { rec.payload.partners = data.partners.slice(); data.partners = ['বুলবুল', 'পার্টনার-২', 'পার্টনার-৩', 'পার্টনার-৪', 'পার্টনার-৫', 'পার্টনার-৬']; }
       }
+      data.archive[rec.id] = rec;
       save(); renderAll();
+    });
+  };
+
+  // ===== আর্কাইভ =====
+  function archList() { return Object.keys(data.archive || {}).map(function (k) { return data.archive[k]; }).sort(function (a, b) { return b.at - a.at; }); }
+  function fdt(ts) {
+    var d = new Date(ts), hh = d.getHours(), ap = hh >= 12 ? 'PM' : 'AM', h12 = hh % 12 || 12;
+    var mm = ('0' + d.getMinutes()).slice(-2);
+    return bn(('0' + d.getDate()).slice(-2)) + ' ' + MONTHS[d.getMonth()] + ' ' + bn(String(d.getFullYear()).slice(2)) + ', ' + bn(('0' + h12).slice(-2) + ':' + mm) + ' ' + ap;
+  }
+  function renderArchive() {
+    var l = archList(), n = l.filter(function (r) { return !r.restoredAt; }).length;
+    $('arch-count').textContent = l.length ? bn(l.length) : '';
+    var html = '';
+    if (!l.length) html = '<p class="hint" style="text-align:center">আর্কাইভ খালি। কিছু মুছলে এখানে জমা হবে।</p>';
+    l.forEach(function (r) {
+      var p = r.payload || {}, ents = p.entries || (p.season ? p.season.entries : {}) || {}, ie = 0, pt = 0;
+      Object.keys(ents).forEach(function (k) { var t = CATS[ents[k].cat] && CATS[ents[k].cat][1]; if (t === 'p') pt++; else ie++; });
+      html += '<div class="arch-item"><b class="arch-t">' + esc(r.sname) + '</b>' +
+        '<div>🕒 মোছা হয়েছে: ' + fdt(r.at) + '</div>' +
+        '<div>🗑 যা মোছা হয়েছে: ' + esc(r.what.join(', ')) + '</div>' +
+        '<div>📋 হিসাব: ' + bn(ie) + 'টি, পার্টনার লেনদেন: ' + bn(pt) + 'টি' + (p.paddy ? ', ধানের হিসাব সহ' : '') + (p.partners ? ', পার্টনারের নাম সহ' : '') + '</div>' +
+        (r.restoredAt ? '<div class="arch-ok">♻️ ফিরিয়ে আনা হয়েছে: ' + fdt(r.restoredAt) + '</div>' : '') +
+        '<div class="arch-btns"><button class="row-btn" onclick="_dmArch(\'' + r.id + '\',\'dl\')">⬇️ ডাউনলোড</button>' +
+        '<button class="row-btn" onclick="_dmArch(\'' + r.id + '\',\'rs\')">♻️ ফিরিয়ে আনুন</button>' +
+        '<button class="row-btn arch-del" onclick="_dmArch(\'' + r.id + '\',\'rm\')">✖ আর্কাইভ থেকে মুছুন</button></div></div>';
+    });
+    $('arch-list').innerHTML = html;
+  }
+  window.openArchive = function () { renderArchive(); $('arch-modal').style.display = 'flex'; };
+  window.closeArchive = function () { $('arch-modal').style.display = 'none'; };
+  window._dmArch = function (id, act) {
+    var r = data.archive[id]; if (!r) return;
+    if (act === 'dl') {
+      download(new Blob([JSON.stringify(r)], { type: 'application/json' }), 'DeepMachine-archive-' + r.sname.replace(/[^\u0980-\u09FFA-Za-z0-9 ._-]/g, '') + '.json'); return;
+    }
+    if (act === 'rm') {
+      $('arch-modal').style.display = 'none';
+      showConfirm('এটি আর্কাইভ থেকেও চিরতরে মুছে যাবে। নিশ্চিত?', function () { delete data.archive[id]; save(); renderAll(); window.openArchive(); });
+      return;
+    }
+    $('arch-modal').style.display = 'none';
+    showConfirm('"' + r.sname + '"-এর মোছা অংশ ফিরিয়ে আনবেন?', function () {
+      var p = JSON.parse(JSON.stringify(r.payload || {})), sid = r.sid;
+      if (p.season) {
+        var nid = data.seasons[sid] ? uid() : sid; data.seasons[nid] = p.season; if (!p.season.entries) p.season.entries = {}; data.current = nid;
+      } else {
+        var s = data.seasons[sid];
+        if (!s) { s = newSeason(r.smeta.name); s.from = r.smeta.from; s.to = r.smeta.to; s.created = r.smeta.created || Date.now(); data.seasons[sid] = s; }
+        Object.keys(p.entries || {}).forEach(function (k) { s.entries[s.entries[k] ? uid() : k] = p.entries[k]; });
+        if (p.paddy) s.paddy = p.paddy;
+        if (p.partners) data.partners = p.partners;
+        data.current = sid;
+      }
+      r.restoredAt = Date.now(); save(); renderAll(); window.openArchive();
     });
   };
 
@@ -334,7 +396,7 @@
     $('paddy-season').textContent = '— ' + sname(season());
     $('f-partner').innerHTML = data.partners.map(function (n, i) { return '<option value="' + i + '">' + esc(n) + '</option>'; }).join('');
     if (!$('f-date').value) $('f-date').value = today();
-    renderCards(); renderPaddy(true); renderTable(); renderPartners(); renderStamp();
+    renderCards(); renderPaddy(true); renderTable(); renderPartners(); renderStamp(); renderArchive();
   }
   function renderCards() {
     var r = calc();
