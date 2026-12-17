@@ -11,7 +11,7 @@ body.locked .shell{visibility:hidden}
 .dot{width:9px;height:9px;border-radius:50%;background:#22c55e;display:inline-block}
 .icon-round{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:16px}
 .hero{display:flex;align-items:center;gap:22px;background:linear-gradient(135deg,#0d1a2e,#10281f);border:1px solid var(--line);border-radius:16px;padding:18px 24px}
-.hero-logo{height:96px;border-radius:8px}
+.hero-logo{height:112px;filter:drop-shadow(0 0 3px rgba(255,255,255,.55)) drop-shadow(0 0 14px rgba(212,168,58,.45))}
 .hero h1{margin:0;font-family:Montserrat,Arial;font-size:30px;color:#fff}
 .hero-tag{color:var(--gold);letter-spacing:2.5px;font-weight:600;font-size:13px;margin-top:4px;font-family:Montserrat,Arial}
 .hero-season{margin-top:8px;font-size:20px;font-weight:700;color:#7fd6a2}
