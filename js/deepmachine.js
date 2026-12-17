@@ -388,6 +388,5 @@
   try { applyTheme(localStorage.getItem('dm-theme') === 'light'); } catch (e) {}
 
   // ===== শুরু =====
-  $('login-overlay').style.display = 'flex';
   if (initFirebase()) auth.onAuthStateChanged(onUser);
 })();
