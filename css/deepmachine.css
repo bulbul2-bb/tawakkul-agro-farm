@@ -92,3 +92,15 @@ body.light .in{color:#15803d}
 body.light .out{color:#c0263f}
 body.light .neg{color:#c0263f}
 body.light .pos{color:#15803d}
+
+.season-left select,.season-right select{width:auto;min-width:140px}.season-right input[type=month]{width:auto;min-width:150px}
+
+.season-bar{display:block;border-left:5px solid var(--green)}
+.sb-row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center}
+.sb-row+.sb-row{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.season-right{margin-left:auto}
+.season-left input[type=text]{min-width:230px}
+.btn-danger{background:#b42339}.btn-danger:hover{background:#8f1a2c}
+.btn-danger-o{background:transparent;color:#ff7088;border:1px solid #b42339}
+.sub-title{margin:18px 0 8px;font-size:17px;color:var(--mut)}
+.season-left input[type=text]{width:260px;min-width:0}@media(max-width:700px){.season-left input[type=text]{width:100%}.season-right{margin-left:0}}
