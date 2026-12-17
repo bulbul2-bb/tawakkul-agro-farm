@@ -93,7 +93,10 @@
   // ===== লগইন =====
   function initFirebase() {
     if (typeof firebase === 'undefined') { loginError('Firebase লোড হয়নি। ইন্টারনেট দেখুন।'); return false; }
-    if (!firebase.apps.length) { loginError('js/firebase-config.js ফাইলটি পাওয়া যায়নি বা ঠিক নেই।'); return false; }
+    if (!firebase.apps.length) {
+      if (typeof firebaseConfig === 'undefined') { loginError('js/firebase-config.js ফাইলটি পাওয়া যায়নি।'); return false; }
+      firebase.initializeApp(firebaseConfig);
+    }
     db = firebase.database(); auth = firebase.auth();
     return true;
   }
