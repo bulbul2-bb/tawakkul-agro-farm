@@ -48,9 +48,7 @@
       </div>
       <div class="season-right">
         <button class="btn btn-ghost" onclick="openEdit()" title="নাম বা সময় সংশোধন">✏️ Edit</button>
-        <button class="btn btn-ghost" onclick="clearSeason()" title="এই মৌসুমের সব হিসাব খালি করুন">🧹 Clear</button>
-        <button class="btn btn-danger" onclick="deleteSeason()" title="এই মৌসুম পুরোটা মুছুন">🗑 Delete</button>
-        <button class="btn btn-danger-o" onclick="deleteAll()" title="সব মৌসুমের সব ডেটা">⚠️ Delete All</button>
+        <button class="btn btn-danger" onclick="openDelete()" title="কী কী মুছবেন বেছে নিন">🗑 Delete</button>
       </div>
     </div>
     <div class="sb-title sb-title-new">নতুন মৌসুম</div>
@@ -188,6 +186,24 @@
 
   <div class="print-stamp" id="print-stamp"></div>
   <footer class="foot">Developed by <span>Mahbub Alam Bulbul</span></footer>
+</div>
+
+<!-- মুছে ফেলার বক্স -->
+<div id="del-modal" class="overlay" onclick="if(event.target===this)closeDelete()">
+  <div class="modal-box del-box">
+    <h3 class="sec-title" style="text-align:center">কী মুছবেন?</h3>
+    <p class="del-season" id="del-season"></p>
+    <label class="del-item"><input type="checkbox" id="dl-1"><span><b>নতুন হিসাব এন্ট্রি</b><small id="dl-1-t"></small></span></label>
+    <label class="del-item"><input type="checkbox" id="dl-2"><span><b>🌾 ধানের হিসাব</b><small id="dl-2-t"></small></span></label>
+    <label class="del-item"><input type="checkbox" id="dl-3"><span><b>🤝 ৬ পার্টনারের হিসাব</b><small>পার্টনারদের নাম আগের অবস্থায় ফিরবে (সব মৌসুমে)</small></span></label>
+    <label class="del-item"><input type="checkbox" id="dl-4"><span><b>পার্টনারের লেনদেন</b><small id="dl-4-t"></small></span></label>
+    <label class="del-item"><input type="checkbox" id="dl-5"><span><b>মৌসুমের সকল হিসাব</b><small id="dl-5-t"></small></span></label>
+    <label class="del-item del-red"><input type="checkbox" id="dl-6"><span><b>পুরো মৌসুম</b><small>মৌসুমটি নিজেই সব হিসাবসহ মুছে যাবে</small></span></label>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeDelete()">বাতিল</button>
+      <button class="btn btn-danger" onclick="deleteSelected()">🗑 মুছুন</button>
+    </div>
+  </div>
 </div>
 
 <!-- মৌসুম সংশোধন বক্স -->
