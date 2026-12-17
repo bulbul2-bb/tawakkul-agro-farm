@@ -186,27 +186,43 @@
     var s = season(); s.name = $('s-name').value; s.from = f; s.to = t;
     $('edit-modal').style.display = 'none'; save(); renderAll();
   };
-  window.clearSeason = function () {
-    showConfirm('"' + sname(season()) + '" মৌসুমের সব এন্ট্রি ও ধানের হিসাব মুছে খালি হবে। এই মৌসুম থাকবে। নিশ্চিত?', function () {
-      var s = season(); s.entries = {}; s.paddy = { katha: 0, kg: 0, mill: 0, labour: 0 }; save(); renderAll();
-    });
+  function cnt(fn) { var n = 0; entries().forEach(function (e) { var t = CATS[e.cat] && CATS[e.cat][1]; if (fn(t)) n++; }); return n; }
+  window.openDelete = function () {
+    $('del-season').textContent = sname(season());
+    for (var i = 1; i <= 6; i++) $('dl-' + i).checked = false;
+    var p = season().paddy, hasP = p.katha || p.kg || p.mill || p.labour;
+    $('dl-1-t').textContent = 'আয়-ব্যয়ের এন্ট্রি: ' + bn(cnt(function (t) { return t === 'e' || t === 'i'; })) + 'টি';
+    $('dl-2-t').textContent = hasP ? 'কাঠা, কেজি, মাড়াই ও চমিকের হিসাব' : 'কোনো তথ্য নেই';
+    $('dl-4-t').textContent = 'জমা / টাকা নেওয়া / ধান নেওয়া: ' + bn(cnt(function (t) { return t === 'p'; })) + 'টি';
+    $('dl-5-t').textContent = 'তালিকার সব এন্ট্রি: ' + bn(cnt(function () { return true; })) + 'টি';
+    $('del-modal').style.display = 'flex';
   };
-  window.deleteSeason = function () {
-    showConfirm('"' + sname(season()) + '" মৌসুমটি এর সব হিসাবসহ পুরোপুরি মুছে যাবে। নিশ্চিত?', function () {
-      delete data.seasons[data.current];
-      var rest = Object.keys(data.seasons);
-      if (!rest.length) { var id = uid(); data.seasons[id] = newSeason('প্রথম মৌসুম'); rest = [id]; }
-      rest.sort(function (a, b) { return data.seasons[b].created - data.seasons[a].created; });
-      data.current = rest[0]; $('season-search').value = ''; save(); renderAll();
-    });
-  };
-  window.deleteAll = function () {
-    showConfirm('সতর্কতা: সব মৌসুমের সব ডেটা মুছে যাবে (পার্টনারের নাম ও স্ট্যাম্প থাকবে)। এটা ফেরত আনা যাবে না।', function () {
-      showPrompt('নিশ্চিত করতে এখানে লিখুন: মুছুন', '', function (v) {
-        if (v.trim() !== 'মুছুন') { showAlert('লেখা মেলেনি, কিছু মোছা হয়নি।'); return; }
-        var id = uid(); data.seasons = {}; data.seasons[id] = newSeason('প্রথম মৌসুম'); data.current = id;
-        $('season-search').value = ''; save(); renderAll();
-      });
+  window.closeDelete = function () { $('del-modal').style.display = 'none'; };
+  window.deleteSelected = function () {
+    var sel = [];
+    for (var i = 1; i <= 6; i++) if ($('dl-' + i).checked) sel.push(i);
+    if (!sel.length) { showAlert('যেটা মুছবেন তাতে টিক দিন'); return; }
+    var names = { 1: 'নতুন হিসাব এন্ট্রি', 2: 'ধানের হিসাব', 3: '৬ পার্টনারের নাম', 4: 'পার্টনারের লেনদেন', 5: 'মৌসুমের সকল হিসাব', 6: 'পুরো মৌসুম' };
+    var list = sel.map(function (i) { return names[i]; }).join(', ');
+    $('del-modal').style.display = 'none';
+    showConfirm('"' + sname(season()) + '" থেকে মুছে যাবে: ' + list + '। নিশ্চিত?', function () {
+      var s = season();
+      if (sel.indexOf(6) >= 0) {
+        delete data.seasons[data.current];
+        var rest = Object.keys(data.seasons);
+        if (!rest.length) { var id = uid(); data.seasons[id] = newSeason('প্রথম মৌসুম'); rest = [id]; }
+        rest.sort(function (a, b) { return data.seasons[b].created - data.seasons[a].created; });
+        data.current = rest[0]; $('season-search').value = '';
+      } else {
+        var all = sel.indexOf(5) >= 0, ie = sel.indexOf(1) >= 0, pt = sel.indexOf(4) >= 0;
+        Object.keys(s.entries).forEach(function (k) {
+          var t = CATS[s.entries[k].cat] && CATS[s.entries[k].cat][1];
+          if (all || (ie && (t === 'e' || t === 'i')) || (pt && t === 'p')) delete s.entries[k];
+        });
+        if (sel.indexOf(2) >= 0) s.paddy = { katha: 0, kg: 0, mill: 0, labour: 0 };
+        if (sel.indexOf(3) >= 0) data.partners = ['বুলবুল', 'পার্টনার-২', 'পার্টনার-৩', 'পার্টনার-৪', 'পার্টনার-৫', 'পার্টনার-৬'];
+      }
+      save(); renderAll();
     });
   };
 
