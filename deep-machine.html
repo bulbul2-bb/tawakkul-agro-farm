@@ -49,6 +49,7 @@
       <div class="season-right">
         <button class="btn btn-ghost" onclick="openEdit()" title="নাম বা সময় সংশোধন">✏️ Edit</button>
         <button class="btn btn-danger" onclick="openDelete()" title="কী কী মুছবেন বেছে নিন">🗑 Delete</button>
+        <button class="btn btn-ghost" onclick="openArchive()" title="মুছে ফেলা অংশ ফিরিয়ে আনুন">🗂️ Archive <span id="arch-count" class="badge"></span></button>
       </div>
     </div>
     <div class="sb-title sb-title-new">নতুন মৌসুম</div>
@@ -186,6 +187,15 @@
 
   <div class="print-stamp" id="print-stamp"></div>
   <footer class="foot">Developed by <span>Mahbub Alam Bulbul</span></footer>
+</div>
+
+<!-- আর্কাইভ বক্স -->
+<div id="arch-modal" class="overlay" onclick="if(event.target===this)closeArchive()">
+  <div class="modal-box arch-box">
+    <h3 class="sec-title" style="text-align:center">🗂️ মুছে ফেলা অংশের আর্কাইভ</h3>
+    <div id="arch-list"></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeArchive()">বন্ধ করুন</button></div>
+  </div>
 </div>
 
 <!-- মুছে ফেলার বক্স -->
