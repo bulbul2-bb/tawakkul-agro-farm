@@ -613,5 +613,20 @@
 <script src="js/storage.js"></script>
 <script src="js/export.js"></script>
 <script src="js/calendar.js"></script>
-<script src="js/app.js"></script></body>
+<script src="js/app.js"></script>
+<!-- Deep Machine বাটন (শুধু অ্যাডমিন) -->
+<a href="deep-machine.html" id="dm-link" class="no-print" style="display:none;position:fixed;top:14px;left:18px;z-index:50;background:#143a2b;color:#fff;text-decoration:none;padding:9px 14px;border-radius:10px;font-weight:700;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.3);border:1px solid #d4a83a">⚙️ Deep Machine</a>
+<script>
+(function () {
+  try {
+    if (typeof firebase === 'undefined' || !firebase.apps.length) return;
+    firebase.auth().onAuthStateChanged(function (u) {
+      var b = document.getElementById('dm-link');
+      if (!b) return;
+      b.style.display = (u && u.uid === MAIN_PARTNER_UID) ? 'inline-block' : 'none';
+    });
+  } catch (e) {}
+})();
+</script>
+</body>
 </html>
