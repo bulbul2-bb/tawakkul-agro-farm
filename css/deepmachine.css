@@ -79,3 +79,14 @@ td.l{text-align:left}
 .print-stamp{display:none}
 @media print{.print-stamp{display:block;text-align:right;margin-top:20px}.print-stamp img{height:110px}.neg,.pos{color:#000}}
 @media(max-width:700px){.stamp-grid{grid-template-columns:1fr}}
+body.light .hero{background:linear-gradient(135deg,#ffffff,#e4f2ea);border-color:#cfe0d6}
+body.light .hero h1{color:#0f2a1f}
+body.light .hero-tag{color:#a67c00}
+body.light .hero-season{color:#1f7a4d}
+body.light .hero-logo{filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
+body.light .login{background:linear-gradient(160deg,#e9f3ee,#d9ebe2)}
+body.light th{background:#1f7a4d}
+body.light .in{color:#15803d}
+body.light .out{color:#c0263f}
+body.light .neg{color:#c0263f}
+body.light .pos{color:#15803d}
