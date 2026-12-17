@@ -97,7 +97,6 @@
           </optgroup>
           <optgroup label="পার্টনার হিসাব">
             <option value="p_in">পার্টনার টাকা জমা দিয়েছেন</option>
-            <option value="p_paddy">পার্টনার ধান নিয়েছেন</option>
           </optgroup>
           <optgroup label="আয়">
             <option value="i_straw">খড় বিক্রি</option>
@@ -109,7 +108,6 @@
       <div id="box-who" style="display:none"><label>কেয়ারটেকারের নাম</label><input type="text" id="f-who"></div>
       <div id="box-count" style="display:none"><label>কত জন শ্রমিক</label><input type="number" step="1" id="f-count" oninput="calcAmount()" placeholder="0"></div>
       <div id="box-rate" style="display:none"><label>প্রতি জনের মজুরি (৳)</label><input type="number" step="0.01" id="f-rate" oninput="calcAmount()" placeholder="0"></div>
-      <div id="box-katha" style="display:none"><label>ধান (কাঠা)</label><input type="number" step="0.01" id="f-katha" placeholder="0"></div>
       <div id="box-purpose" style="display:none"><label id="purpose-label">কী কাজে ব্যয় করেছেন</label><input type="text" id="f-purpose"></div>
       <div id="box-amount"><label>টাকার পরিমাণ (৳)</label><input type="number" step="0.01" id="f-amount" placeholder="0"></div>
       <div><label>বিবরণ</label><input type="text" id="f-note" placeholder="বিস্তারিত লিখুন..."></div>
@@ -121,19 +119,48 @@
   <!-- ধানের হিসাব -->
   <section class="panel" id="paddy-panel">
     <h3 class="sec-title">🌾 ধানের হিসাব <small id="paddy-season"></small></h3>
-    <div class="form-grid no-print">
-      <div><label>জমির মালিকদের কাছ থেকে পাওয়া (কাঠা)</label><input type="number" step="0.01" id="pd-katha" oninput="savePaddy()" placeholder="0"></div>
-      <div><label>মাড়াই মেশিনের ভাগ (%)</label><input type="number" step="0.01" id="pd-mill" oninput="savePaddy()" placeholder="0"></div>
-      <div><label>চমিক (শ্রমিক) ভাগ (%)</label><input type="number" step="0.01" id="pd-labour" oninput="savePaddy()" placeholder="0"></div>
+
+    <div class="contract">
+      <span class="ct-title">শ্রমিক ও মাড়াই মেশিনের ভাগ (চুক্তি):</span>
+      <span class="ct-item" id="ct-mill"></span>
+      <span class="ct-item" id="ct-lab"></span>
+      <button class="btn btn-ghost no-print" onclick="openContract()">✏️ Edit</button>
     </div>
+
     <div class="cards mini">
       <div class="card"><h4>মোট প্রাপ্ত ধান</h4><p id="pd-recv">০ কাঠা</p></div>
-      <div class="card"><h4>মাড়াই + চমিক বাদ</h4><p id="pd-cut">০ কাঠা</p></div>
-      <div class="card c-green"><h4>পার্টনারদের ভাগের ধান</h4><p id="pd-net">০ কাঠা</p><small id="pd-net-mon"></small></div>
-      <div class="card c-gold"><h4>পার্টনাররা নিয়েছেন</h4><p id="pd-sold">০ কাঠা</p><small id="pd-sold-mon"></small></div>
-      <div class="card c-blue"><h4>বাকি আছে</h4><p id="pd-stock">০ কাঠা</p><small id="pd-stock-mon"></small></div>
+      <div class="card"><h4>মাড়াই + শ্রমিক ভাগ</h4><p id="pd-cut">০ কাঠা</p><small id="pd-cut-sub"></small></div>
+      <div class="card c-green"><h4>পার্টনারদের ভাগ</h4><p id="pd-net">০ কাঠা</p></div>
+      <div class="card c-gold"><h4>প্রতি পার্টনার পাবেন</h4><p id="pd-each">০ কাঠা</p></div>
+      <div class="card c-blue"><h4>বাকি আছে</h4><p id="pd-stock">০ কাঠা</p><small id="pd-stock-sub"></small></div>
     </div>
-    <p class="hint" id="pd-katha-info" style="font-size:15px"></p>
+
+    <h4 class="sub-title no-print">ধানের নতুন এন্ট্রি</h4>
+    <div class="form-grid no-print">
+      <div><label>তারিখ</label><input type="date" id="pe-date"></div>
+      <div>
+        <label>ধরন</label>
+        <select id="pe-type" onchange="onPaddyType()">
+          <option value="" disabled selected>নির্বাচন করুন...</option>
+          <option value="d_recv">ধান পেয়েছি</option>
+          <option value="p_paddy">ধান দিয়েছি (পার্টনারকে)</option>
+          <option value="d_straw">খড় দিয়েছি</option>
+        </select>
+      </div>
+      <div id="pe-b-partner" style="display:none"><label>কাকে</label><select id="pe-partner"></select></div>
+      <div id="pe-b-qty" style="display:none"><label>ধান (কাঠা)</label><input type="number" step="0.01" id="pe-qty" placeholder="0"></div>
+      <div id="pe-b-straw" style="display:none"><label>খড়ের পরিমাণ</label><input type="text" id="pe-straw" placeholder="যেমন: ৫ আঁটি"></div>
+      <div><label>বিবরণ</label><input type="text" id="pe-note" placeholder="বিস্তারিত লিখুন..."></div>
+      <div class="btn-cell"><button class="btn btn-primary" id="pe-save" onclick="savePaddyEntry()">Save</button></div>
+    </div>
+
+    <h4 class="sub-title">ধানের লেনদেন</h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>তারিখ</th><th>ধরন</th><th>কাকে</th><th>পরিমাণ</th><th>বিবরণ</th><th class="no-print">অ্যাকশন</th></tr></thead>
+        <tbody id="pd-rows"></tbody>
+      </table>
+    </div>
   </section>
 
   <!-- পার্টনার -->
@@ -145,7 +172,7 @@
         <tbody id="p-rows"></tbody>
       </table>
     </div>
-    <h4 class="sub-title">পার্টনারের লেনদেন</h4>
+    <h4 class="sub-title">পার্টনারের জমা</h4>
     <div class="table-wrap">
       <table>
         <thead><tr><th>তারিখ</th><th>পার্টনার</th><th>ধরন</th><th>বিবরণ</th><th>পরিমাণ</th><th class="no-print">অ্যাকশন</th></tr></thead>
@@ -234,6 +261,22 @@
     <div class="modal-actions">
       <button class="btn btn-ghost" onclick="closeEdit()">বাতিল</button>
       <button class="btn btn-primary" onclick="saveSeasonEdit()">সংরক্ষণ</button>
+    </div>
+  </div>
+</div>
+
+<!-- চুক্তি বক্স -->
+<div id="contract-modal" class="overlay" onclick="if(event.target===this)closeContract()">
+  <div class="modal-box edit-box">
+    <h3 class="sec-title" style="text-align:center">শ্রমিক ও মাড়াই মেশিনের ভাগ</h3>
+    <p class="hint" style="margin:0 0 6px">মৌসুমের শুরুতে একবার ঠিক করুন। প্রতি ১০০ কাঠা ধানে কে কত কাঠা পাবে।</p>
+    <label>মাড়াই মেশিন: প্রতি ১০০ কাঠায় (কাঠা)</label>
+    <input type="number" step="0.01" id="ct-mill-in" placeholder="0">
+    <label>শ্রমিক: প্রতি ১০০ কাঠায় (কাঠা)</label>
+    <input type="number" step="0.01" id="ct-lab-in" placeholder="0">
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeContract()">বাতিল</button>
+      <button class="btn btn-primary" onclick="saveContract()">সংরক্ষণ</button>
     </div>
   </div>
 </div>
