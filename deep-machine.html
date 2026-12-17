@@ -39,36 +39,23 @@
 
   <!-- মৌসুম বার -->
   <section class="panel season-bar no-print">
+    <div class="sb-title">মৌসুম</div>
     <div class="sb-row">
       <div class="season-left">
-        <label class="mini-label">মৌসুম</label>
         <select id="season-select" onchange="switchSeason()"></select>
         <input type="text" id="season-search" placeholder="মৌসুম খুঁজুন (যেমন: ২০২৭, আগস্ট)" oninput="filterSeasons()" onkeydown="if(event.key==='Enter')searchSeason()">
         <button class="btn btn-green" onclick="searchSeason()">Search</button>
       </div>
       <div class="season-right">
-        <button class="btn btn-ghost" onclick="toggleEdit()" title="নাম বা সময় সংশোধন">✏️ সংশোধন</button>
-        <button class="btn btn-ghost" onclick="clearSeason()" title="এই মৌসুমের সব হিসাব খালি করুন">🧹 হিসাব খালি</button>
-        <button class="btn btn-danger" onclick="deleteSeason()" title="এই মৌসুম পুরোটা মুছুন">🗑 মৌসুম মুছুন</button>
-        <button class="btn btn-danger-o" onclick="deleteAll()" title="সব মৌসুমের সব ডেটা">⚠️ সব ডেটা মুছুন</button>
+        <button class="btn btn-ghost" onclick="openEdit()" title="নাম বা সময় সংশোধন">✏️ Edit</button>
+        <button class="btn btn-ghost" onclick="clearSeason()" title="এই মৌসুমের সব হিসাব খালি করুন">🧹 Clear</button>
+        <button class="btn btn-danger" onclick="deleteSeason()" title="এই মৌসুম পুরোটা মুছুন">🗑 Delete</button>
+        <button class="btn btn-danger-o" onclick="deleteAll()" title="সব মৌসুমের সব ডেটা">⚠️ Delete All</button>
       </div>
     </div>
-    <div class="sb-row sb-edit" id="edit-row" style="display:none">
-      <div class="season-left">
-        <label class="mini-label">সংশোধন</label>
-        <select id="s-name" onchange="saveSeasonName()" title="প্রথম / দ্বিতীয়">
-          <option value="প্রথম মৌসুম">প্রথম মৌসুম</option>
-          <option value="দ্বিতীয় মৌসুম">দ্বিতীয় মৌসুম</option>
-        </select>
-        <input type="month" id="s-from" onchange="saveSeasonPeriod()" title="শুরুর মাস">
-        <span class="mini-label">–</span>
-        <input type="month" id="s-to" onchange="saveSeasonPeriod()" title="শেষের মাস">
-        <button class="btn btn-ghost" onclick="toggleEdit()">✔ হয়েছে</button>
-      </div>
-    </div>
+    <div class="sb-title sb-title-new">নতুন মৌসুম</div>
     <div class="sb-row sb-new">
       <div class="season-right" style="margin-left:0">
-        <label class="mini-label">নতুন মৌসুম</label>
         <select id="new-name">
           <option value="প্রথম মৌসুম">প্রথম মৌসুম</option>
           <option value="দ্বিতীয় মৌসুম">দ্বিতীয় মৌসুম</option>
@@ -201,6 +188,26 @@
 
   <div class="print-stamp" id="print-stamp"></div>
   <footer class="foot">Developed by <span>Mahbub Alam Bulbul</span></footer>
+</div>
+
+<!-- মৌসুম সংশোধন বক্স -->
+<div id="edit-modal" class="overlay" onclick="if(event.target===this)closeEdit()">
+  <div class="modal-box edit-box">
+    <h3 class="sec-title" style="text-align:center">মৌসুম সংশোধন</h3>
+    <label>মৌসুম</label>
+    <select id="s-name">
+      <option value="প্রথম মৌসুম">প্রথম মৌসুম</option>
+      <option value="দ্বিতীয় মৌসুম">দ্বিতীয় মৌসুম</option>
+    </select>
+    <label>শুরুর মাস</label>
+    <input type="month" id="s-from">
+    <label>শেষের মাস</label>
+    <input type="month" id="s-to">
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeEdit()">বাতিল</button>
+      <button class="btn btn-primary" onclick="saveSeasonEdit()">সংরক্ষণ</button>
+    </div>
+  </div>
 </div>
 
 <!-- মোডাল -->
