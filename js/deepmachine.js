@@ -38,6 +38,24 @@
   function fdate(s) { if (!s) return ''; var p = s.split('-'); return bn(p[2] + '/' + p[1] + '/' + p[0]); }
   function uid() { return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
+
+  var MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+  function mtxt(v) { var p = v.split('-'); return { y: p[0], m: MONTHS[parseInt(p[1], 10) - 1] }; }
+  function period(s) {
+    if (!s.from && !s.to) return '';
+    if (s.from && !s.to) { var a = mtxt(s.from); return a.m + ' ' + bn(a.y) + ' থেকে'; }
+    if (!s.from && s.to) { var b = mtxt(s.to); return b.m + ' ' + bn(b.y) + ' পর্যন্ত'; }
+    var f = mtxt(s.from), t = mtxt(s.to);
+    if (f.y === t.y) return f.m + ' – ' + t.m + ' ' + bn(t.y);
+    return f.m + ' ' + bn(f.y) + ' – ' + t.m + ' ' + bn(t.y);
+  }
+  function sname(s) { var p = period(s); return s.name + (p ? ' (' + p + ')' : ''); }
+  window.saveSeasonPeriod = function () {
+    var s = season(); s.from = $('s-from').value || ''; s.to = $('s-to').value || '';
+    if (s.from && s.to && s.from > s.to) { showAlert('শেষের মাস শুরুর মাসের আগে হতে পারে না'); s.to = ''; }
+    save(); renderAll();
+  };
+
   // ===== মোডাল =====
   var modalCb = null;
   function openModal(msg, opts) {
@@ -245,10 +263,11 @@
     if (!data) return;
     var sel = $('season-select');
     var ids = Object.keys(data.seasons).sort(function (a, b) { return data.seasons[b].created - data.seasons[a].created; });
-    sel.innerHTML = ids.map(function (k) { return '<option value="' + k + '">' + esc(data.seasons[k].name) + '</option>'; }).join('');
+    sel.innerHTML = ids.map(function (k) { return '<option value="' + k + '">' + esc(sname(data.seasons[k])) + '</option>'; }).join('');
     sel.value = data.current;
-    $('hero-season').textContent = season().name;
-    $('paddy-season').textContent = '— ' + season().name;
+    $('hero-season').textContent = sname(season());
+    $('s-from').value = season().from || ''; $('s-to').value = season().to || '';
+    $('paddy-season').textContent = '— ' + sname(season());
     $('f-partner').innerHTML = data.partners.map(function (n, i) { return '<option value="' + i + '">' + esc(n) + '</option>'; }).join('');
     if (!$('f-date').value) $('f-date').value = today();
     renderCards(); renderPaddy(true); renderTable(); renderPartners(); renderStamp();
@@ -346,7 +365,7 @@
     var h = '<html><head><meta charset="UTF-8"></head><body><table style="border-collapse:collapse;font-family:Nikosh,Arial">';
     h += '<tr><td colspan="7" style="text-align:center;font-size:22px;font-weight:bold">Tawakkul Deep Machine Project</td></tr>';
     h += '<tr><td colspan="7" style="text-align:center;color:#b8860b">SINCE 1986 · PURE WATER · GREEN HARVEST</td></tr>';
-    h += '<tr><td colspan="7" style="text-align:center;font-size:16px;font-weight:bold">' + esc(s.name) + '</td></tr><tr><td colspan="7"></td></tr>';
+    h += '<tr><td colspan="7" style="text-align:center;font-size:16px;font-weight:bold">' + esc(sname(s)) + '</td></tr><tr><td colspan="7"></td></tr>';
     h += '<tr><td colspan="2" style="' + st + 'font-weight:bold">মোট আয়</td><td colspan="2" style="' + st + 'font-weight:bold">মোট ব্যয়</td><td colspan="2" style="' + st + 'font-weight:bold">নিট লাভ/ক্ষতি</td><td style="' + st + 'font-weight:bold">১/৬ ভাগ</td></tr>';
     h += '<tr><td colspan="2" style="' + st + '">' + taka(r.inc) + '</td><td colspan="2" style="' + st + '">' + taka(r.exp) + '</td><td colspan="2" style="' + st + '">' + taka(r.net) + '</td><td style="' + st + '">' + taka(r.net / 6) + '</td></tr><tr><td colspan="7"></td></tr>';
     h += '<tr><td colspan="7" style="' + st + 'font-weight:bold">ধান: প্রাপ্ত ' + kg(r.recv) + ' | নিট ' + kg(r.netPaddy) + ' | বিক্রি ' + kg(r.sold) + ' | মজুত ' + kg(r.stock) + '</td></tr><tr><td colspan="7"></td></tr>';
@@ -358,7 +377,7 @@
       h += '<tr><td style="' + st + '">' + bn(i + 1) + '</td><td style="' + st + '">' + fdate(e.date) + '</td><td style="' + st + '">' + esc(c[0]) + '</td><td style="' + st + '">' + esc(d) + '</td><td style="' + st + '">' + (e.qty ? fmt(e.qty) + ' কেজি' : '') + '</td><td style="' + st + '">' + ty + '</td><td style="' + st + '">' + (e.cat === 'p_paddy' ? '' : fmt(e.amount)) + '</td></tr>';
     });
     h += '</table></body></html>';
-    download(new Blob(['\ufeff' + h], { type: 'application/vnd.ms-excel;charset=utf-8' }), 'DeepMachine-' + s.name + '.xls');
+    download(new Blob(['\ufeff' + h], { type: 'application/vnd.ms-excel;charset=utf-8' }), 'DeepMachine-' + s.name + (s.from ? '-' + s.from : '') + '.xls');
   };
   function download(blob, name) {
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
