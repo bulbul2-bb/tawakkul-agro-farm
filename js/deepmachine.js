@@ -1,0 +1,390 @@
+/* Tawakkul Deep Machine Project — মূল JS */
+(function () {
+  'use strict';
+
+  // ===== সেটিংস =====
+  var ADMIN_UID = 'isaIBYG4hOXSFHeQF0Ou7XLn13D3';
+  var DB_PATH = 'deepmachine/data';
+  var MON = 40; // ১ মণ = ৪০ কেজি
+
+  var CATS = {
+    e_power: ['বিদ্যুৎ বিল', 'e'], e_caretaker: ['কেয়ারটেকার বেতন', 'e'], e_labour: ['শ্রমিক মজুরি', 'e'],
+    e_elec: ['ইলেকট্রিক আইটেম মেরামত', 'e'], e_pump: ['পাম্প / যন্ত্রাংশ মেরামত', 'e'], e_house: ['ঘর মেরামত', 'e'],
+    e_other: ['অন্যান্য ব্যয়', 'e'],
+    p_in: ['পার্টনার জমা', 'p'], p_out: ['পার্টনার টাকা নিয়েছেন', 'p'], p_paddy: ['পার্টনার ধান নিয়েছেন', 'p'],
+    i_paddy: ['ধান বিক্রি', 'i'], i_straw: ['খড় বিক্রি', 'i'], i_other: ['অন্যান্য আয়', 'i']
+  };
+
+  var db = null, auth = null, ref = null;
+  var data = null;          // পুরো ডেটা
+  var editId = null;
+  var paddyTimer = null;
+
+  // ===== ছোট সাহায্যকারী =====
+  function $(id) { return document.getElementById(id); }
+  var BN = '০১২৩৪৫৬৭৮৯';
+  function bn(x) { return String(x).replace(/[0-9]/g, function (d) { return BN[d]; }); }
+  function num(v) { var n = parseFloat(v); return isNaN(n) ? 0 : n; }
+  function fmt(n, d) {
+    n = Math.round(n * 100) / 100;
+    var s = n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: d === undefined ? 2 : d });
+    return bn(s);
+  }
+  function taka(n) { return (n < 0 ? '−' : '') + '৳ ' + fmt(Math.abs(n)); }
+  function kg(n) { return fmt(n) + ' কেজি'; }
+  function monText(k) { var m = Math.floor(k / MON + 1e-9), r = Math.round((k - m * MON) * 100) / 100; return fmt(m) + ' মণ' + (r > 0 ? ' ' + fmt(r) + ' কেজি' : ''); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function fdate(s) { if (!s) return ''; var p = s.split('-'); return bn(p[2] + '/' + p[1] + '/' + p[0]); }
+  function uid() { return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  // ===== মোডাল =====
+  var modalCb = null;
+  function openModal(msg, opts) {
+    opts = opts || {};
+    $('modal-msg').textContent = msg;
+    var inp = $('modal-input');
+    inp.style.display = opts.input ? 'block' : 'none';
+    inp.value = opts.value || '';
+    $('modal-cancel').style.display = opts.cancel ? '' : 'none';
+    modalCb = opts.onOk || null;
+    $('modal-ok').onclick = function () {
+      var v = inp.value, cb = modalCb;
+      closeModal();
+      if (cb) cb(v);
+    };
+    $('modal').style.display = 'flex';
+    if (opts.input) setTimeout(function () { inp.focus(); }, 50);
+  }
+  function closeModal() { $('modal').style.display = 'none'; modalCb = null; }
+  function showAlert(msg) { openModal(msg, {}); }
+  function showConfirm(msg, ok) { openModal(msg, { cancel: true, onOk: ok }); }
+  function showPrompt(msg, val, ok) { openModal(msg, { cancel: true, input: true, value: val, onOk: ok }); }
+  window.closeModal = closeModal;
+
+  // ===== ডেটা কাঠামো =====
+  function blankData() {
+    var id = uid();
+    var d = { partners: ['বুলবুল', 'পার্টনার-২', 'পার্টনার-৩', 'পার্টনার-৪', 'পার্টনার-৫', 'পার্টনার-৬'], current: id, seasons: {} };
+    d.seasons[id] = newSeason('প্রথম মৌসুম');
+    return d;
+  }
+  function newSeason(name) { return { name: name, created: Date.now(), paddy: { katha: 0, kg: 0, mill: 0, labour: 0 }, entries: {} }; }
+  function normalize(d) {
+    if (!d || typeof d !== 'object') return blankData();
+    if (!d.partners || d.partners.length < 6) {
+      var p = d.partners ? d.partners.slice() : [];
+      var def = ['বুলবুল', 'পার্টনার-২', 'পার্টনার-৩', 'পার্টনার-৪', 'পার্টনার-৫', 'পার্টনার-৬'];
+      while (p.length < 6) p.push(def[p.length]);
+      d.partners = p;
+    }
+    if (!d.seasons || !Object.keys(d.seasons).length) { var b = blankData(); d.seasons = b.seasons; d.current = b.current; }
+    if (!d.seasons[d.current]) d.current = Object.keys(d.seasons)[0];
+    Object.keys(d.seasons).forEach(function (k) {
+      var s = d.seasons[k];
+      if (!s.entries) s.entries = {};
+      if (!s.paddy) s.paddy = { katha: 0, kg: 0, mill: 0, labour: 0 };
+    });
+    return d;
+  }
+  function season() { return data.seasons[data.current]; }
+  function save() { if (ref) ref.set(data).catch(function (e) { showAlert('সেভ হয়নি: ' + e.message); }); }
+
+  // ===== লগইন =====
+  function initFirebase() {
+    if (typeof firebase === 'undefined') { loginError('Firebase লোড হয়নি। ইন্টারনেট দেখুন।'); return false; }
+    if (!firebase.apps.length) { loginError('js/firebase-config.js ফাইলটি পাওয়া যায়নি বা ঠিক নেই।'); return false; }
+    db = firebase.database(); auth = firebase.auth();
+    return true;
+  }
+  function loginError(m) { var e = $('login-error'); e.textContent = m; e.style.display = 'block'; }
+  function showLogin() { document.body.classList.add('locked'); $('login-overlay').style.display = 'flex'; }
+  function hideLogin() { document.body.classList.remove('locked'); $('login-overlay').style.display = 'none'; }
+
+  window.doLogin = function () {
+    if (!auth) return;
+    var em = $('login-email').value.trim(), pw = $('login-pass').value;
+    $('login-error').style.display = 'none';
+    if (!em || !pw) { loginError('ইমেইল ও পাসওয়ার্ড দিন'); return; }
+    $('login-btn').disabled = true;
+    auth.signInWithEmailAndPassword(em, pw).catch(function () {
+      loginError('ইমেইল বা পাসওয়ার্ড ভুল');
+    }).then(function () { $('login-btn').disabled = false; });
+  };
+  window.doLogout = function () { if (ref) ref.off(); auth.signOut(); };
+
+  function onUser(user) {
+    if (!user) { data = null; showLogin(); return; }
+    if (user.uid !== ADMIN_UID) {
+      loginError('এই পেজ শুধু অ্যাডমিনের জন্য।');
+      auth.signOut(); return;
+    }
+    $('user-mail').textContent = user.email;
+    hideLogin();
+    ref = db.ref(DB_PATH);
+    ref.on('value', function (snap) {
+      var v = snap.val();
+      var first = !v;
+      data = normalize(v);
+      if (first) save();
+      renderAll();
+    }, function (err) { showAlert('ডেটা পড়া যায়নি: ' + err.message); });
+  }
+
+  // ===== মৌসুম =====
+  window.switchSeason = function () { data.current = $('season-select').value; save(); renderAll(); };
+  window.createSeason = function () {
+    var n = $('new-season').value.trim();
+    if (!n) { showAlert('নতুন মৌসুমের নাম লিখুন'); return; }
+    var id = uid(); data.seasons[id] = newSeason(n); data.current = id;
+    $('new-season').value = ''; save(); renderAll();
+  };
+  window.renameSeason = function () {
+    showPrompt('মৌসুমের নতুন নাম লিখুন', season().name, function (v) {
+      v = v.trim(); if (!v) return; season().name = v; save(); renderAll();
+    });
+  };
+
+  // ===== এন্ট্রি ফর্ম =====
+  window.onCatChange = function () {
+    var c = $('f-cat').value, t = (CATS[c] || [])[1];
+    var showWho = ['e_labour', 'e_elec', 'e_pump', 'e_house', 'e_caretaker'].indexOf(c) >= 0;
+    $('box-who').style.display = showWho ? '' : 'none';
+    $('who-label').textContent = c === 'e_pump' || c === 'e_elec' || c === 'e_house' ? 'মেকানিক / কারিগর' : 'নাম';
+    $('box-qty').style.display = (c === 'i_paddy' || c === 'p_paddy') ? '' : 'none';
+    $('box-rate').style.display = c === 'i_paddy' ? '' : 'none';
+    $('box-partner').style.display = t === 'p' ? '' : 'none';
+    $('box-amount').style.display = c === 'p_paddy' ? 'none' : '';
+  };
+  window.calcAmount = function () {
+    if ($('f-cat').value !== 'i_paddy') return;
+    var q = num($('f-qty').value), r = num($('f-rate').value);
+    if (q && r) $('f-amount').value = Math.round(q / MON * r * 100) / 100;
+  };
+  function clearForm() {
+    editId = null;
+    ['f-who', 'f-qty', 'f-rate', 'f-amount', 'f-note'].forEach(function (i) { $(i).value = ''; });
+    $('f-cat').value = ''; $('f-date').value = today();
+    $('save-btn').textContent = 'Save';
+    window.onCatChange();
+  }
+  window.saveEntry = function () {
+    var c = $('f-cat').value, date = $('f-date').value;
+    if (!date) { showAlert('তারিখ দিন'); return; }
+    if (!c) { showAlert('ধরন নির্বাচন করুন'); return; }
+    var t = CATS[c][1], amount = num($('f-amount').value), q = num($('f-qty').value);
+    if (c === 'p_paddy') { if (!q) { showAlert('ধানের পরিমাণ (কেজি) দিন'); return; } amount = 0; }
+    else if (!amount) { showAlert('টাকার পরিমাণ দিন'); return; }
+    var e = { date: date, cat: c, amount: amount, note: $('f-note').value.trim() };
+    if ($('box-who').style.display !== 'none') e.who = $('f-who').value.trim();
+    if ($('box-qty').style.display !== 'none') e.qty = q;
+    if ($('box-rate').style.display !== 'none') e.rate = num($('f-rate').value);
+    if (t === 'p') e.partner = parseInt($('f-partner').value, 10) || 0;
+    var id = editId || uid();
+    season().entries[id] = e;
+    save(); clearForm(); renderAll();
+  };
+  function editEntry(id) {
+    var e = season().entries[id]; if (!e) return;
+    editId = id;
+    $('f-date').value = e.date; $('f-cat').value = e.cat; window.onCatChange();
+    $('f-who').value = e.who || ''; $('f-qty').value = e.qty || ''; $('f-rate').value = e.rate || '';
+    $('f-amount').value = e.amount || ''; $('f-note').value = e.note || '';
+    if (e.partner !== undefined) $('f-partner').value = e.partner;
+    $('save-btn').textContent = 'Update';
+    window.scrollTo({ top: $('f-date').getBoundingClientRect().top + window.scrollY - 120, behavior: 'smooth' });
+  }
+  function delEntry(id) {
+    showConfirm('এই হিসাবটি মুছে ফেলবেন?', function () { delete season().entries[id]; save(); renderAll(); });
+  }
+  window._dmEdit = editEntry; window._dmDel = delEntry;
+
+  // ===== ধানের হিসাব সেভ =====
+  window.savePaddy = function () {
+    var p = season().paddy;
+    p.katha = num($('pd-katha').value); p.kg = num($('pd-kg').value);
+    p.mill = num($('pd-mill').value); p.labour = num($('pd-labour').value);
+    renderPaddy(false);
+    renderPartners();
+    clearTimeout(paddyTimer); paddyTimer = setTimeout(save, 700);
+  };
+
+  // ===== হিসাব =====
+  function entries() {
+    var a = [], es = season().entries;
+    Object.keys(es).forEach(function (k) { var e = es[k]; e._id = k; a.push(e); });
+    a.sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : (x._id < y._id ? -1 : 1); });
+    return a;
+  }
+  function calc() {
+    var r = { inc: 0, exp: 0, sold: 0, pin: [0, 0, 0, 0, 0, 0], pout: [0, 0, 0, 0, 0, 0], ppad: [0, 0, 0, 0, 0, 0] };
+    entries().forEach(function (e) {
+      var t = CATS[e.cat] && CATS[e.cat][1];
+      if (t === 'i') { r.inc += e.amount; if (e.cat === 'i_paddy') r.sold += e.qty || 0; }
+      else if (t === 'e') r.exp += e.amount;
+      else if (t === 'p') {
+        var i = e.partner || 0;
+        if (e.cat === 'p_in') r.pin[i] += e.amount;
+        else if (e.cat === 'p_out') r.pout[i] += e.amount;
+        else if (e.cat === 'p_paddy') r.ppad[i] += e.qty || 0;
+      }
+    });
+    r.net = r.inc - r.exp;
+    var p = season().paddy;
+    r.recv = p.kg; r.millKg = p.kg * p.mill / 100; r.labKg = p.kg * p.labour / 100;
+    r.netPaddy = r.recv - r.millKg - r.labKg;
+    r.stock = r.netPaddy - r.sold;
+    return r;
+  }
+
+  // ===== রেন্ডার =====
+  function renderAll() {
+    if (!data) return;
+    var sel = $('season-select');
+    var ids = Object.keys(data.seasons).sort(function (a, b) { return data.seasons[b].created - data.seasons[a].created; });
+    sel.innerHTML = ids.map(function (k) { return '<option value="' + k + '">' + esc(data.seasons[k].name) + '</option>'; }).join('');
+    sel.value = data.current;
+    $('hero-season').textContent = season().name;
+    $('paddy-season').textContent = '— ' + season().name;
+    $('f-partner').innerHTML = data.partners.map(function (n, i) { return '<option value="' + i + '">' + esc(n) + '</option>'; }).join('');
+    if (!$('f-date').value) $('f-date').value = today();
+    renderCards(); renderPaddy(true); renderTable(); renderPartners(); renderStamp();
+  }
+  function renderCards() {
+    var r = calc();
+    $('k-income').textContent = taka(r.inc);
+    $('k-expense').textContent = taka(r.exp);
+    $('k-net').textContent = taka(r.net);
+    $('k-net').style.color = r.net < 0 ? '#ff7088' : '#4fd283';
+    $('k-share').textContent = taka(r.net / 6);
+  }
+  function renderPaddy(fillInputs) {
+    var p = season().paddy, r = calc();
+    if (fillInputs) {
+      $('pd-katha').value = p.katha || ''; $('pd-kg').value = p.kg || '';
+      $('pd-mill').value = p.mill || ''; $('pd-labour').value = p.labour || '';
+    }
+    $('pd-recv').textContent = kg(r.recv) + (p.katha ? ' (' + fmt(p.katha) + ' কাঠা)' : '');
+    $('pd-cut').textContent = kg(r.millKg + r.labKg);
+    $('pd-net').textContent = kg(r.netPaddy); $('pd-net-mon').textContent = '= ' + monText(r.netPaddy);
+    $('pd-sold').textContent = kg(r.sold); $('pd-sold-mon').textContent = '= ' + monText(r.sold);
+    $('pd-stock').textContent = kg(r.stock); $('pd-stock-mon').textContent = '= ' + monText(Math.max(r.stock, 0));
+  }
+  function renderTable() {
+    var list = entries(), html = '';
+    if (!list.length) html = '<tr><td colspan="7" style="color:var(--mut)">এই মৌসুমে এখনো কোনো হিসাব নেই</td></tr>';
+    list.forEach(function (e, i) {
+      var c = CATS[e.cat] || ['?', 'e'], t = c[1], desc = [];
+      if (e.who) desc.push(esc(e.who));
+      if (e.partner !== undefined) desc.push(esc(data.partners[e.partner] || ''));
+      if (e.note) desc.push(esc(e.note));
+      var qty = e.qty ? fmt(e.qty) + ' কেজি' : '';
+      var cls = t === 'i' ? 'in' : t === 'e' ? 'out' : '';
+      var sign = t === 'i' ? '+ ' : t === 'e' ? '− ' : '';
+      var amt = e.cat === 'p_paddy' ? '—' : sign + '৳ ' + fmt(e.amount);
+      html += '<tr><td>' + bn(i + 1) + '</td><td>' + fdate(e.date) + '</td><td>' + esc(c[0]) + '</td><td class="l">' + (desc.join(' · ') || '—') +
+        '</td><td>' + qty + '</td><td class="' + cls + '">' + amt + '</td><td class="no-print"><button class="row-btn" onclick="_dmEdit(\'' + e._id + '\')">✏️</button><button class="row-btn" onclick="_dmDel(\'' + e._id + '\')">🗑</button></td></tr>';
+    });
+    $('rows').innerHTML = html;
+  }
+  function renderPartners() {
+    var r = calc(), share = r.net / 6, pShare = r.netPaddy / 6, html = '';
+    data.partners.forEach(function (n, i) {
+      var bal = share + r.pin[i] - r.pout[i], pbal = pShare - r.ppad[i];
+      html += '<tr><td><input class="pname" value="' + esc(n) + '" onchange="_dmRename(' + i + ',this.value)"></td>' +
+        '<td>' + taka(share) + '</td><td>' + taka(r.pin[i]) + '</td><td>' + taka(r.pout[i]) + '</td>' +
+        '<td class="' + (bal < 0 ? 'neg' : 'pos') + '">' + taka(bal) + '</td>' +
+        '<td>' + kg(pShare) + '</td><td>' + kg(r.ppad[i]) + '</td><td class="' + (pbal < 0 ? 'neg' : 'pos') + '">' + kg(pbal) + '</td></tr>';
+    });
+    $('p-rows').innerHTML = html;
+  }
+  window._dmRename = function (i, v) {
+    v = v.trim(); if (!v) { renderPartners(); return; }
+    data.partners[i] = v; save(); renderAll();
+  };
+
+  // ===== স্ট্যাম্প (শুধু সুরক্ষিত ডাটাবেসে, GitHub-এ নয়) =====
+  function renderStamp() {
+    var st = data.stamp, box = $('stamp-box'), ps = $('print-stamp');
+    if (st && st.img) {
+      box.innerHTML = '<img src="' + st.img + '" alt="stamp">';
+      var yr = st.year ? parseInt(st.year, 10) : 0, nowY = new Date().getFullYear();
+      $('stamp-year').value = yr || '';
+      $('stamp-status').textContent = yr ? (yr >= nowY ? 'মেয়াদ আছে — ' + bn(yr) + ' সাল পর্যন্ত (আর ' + bn(yr - nowY) + ' বছর)' : '⚠️ মেয়াদ শেষ হয়েছে (' + bn(yr) + ')') : 'মেয়াদের সাল দিন';
+      ps.innerHTML = '<img src="' + st.img + '" alt="stamp">';
+    } else {
+      box.innerHTML = '<span>কোনো স্ট্যাম্প নেই</span>';
+      $('stamp-status').textContent = ''; ps.innerHTML = '';
+    }
+  }
+  window.uploadStamp = function () {
+    var f = $('stamp-file').files[0]; if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var m = 700, w = img.width, h = img.height, s = Math.min(1, m / Math.max(w, h));
+        var cv = document.createElement('canvas'); cv.width = Math.round(w * s); cv.height = Math.round(h * s);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        data.stamp = data.stamp || {};
+        data.stamp.img = cv.toDataURL('image/jpeg', 0.72);
+        save(); renderStamp(); $('stamp-file').value = '';
+      };
+      img.src = rd.result;
+    };
+    rd.readAsDataURL(f);
+  };
+  window.saveStampYear = function () { data.stamp = data.stamp || {}; data.stamp.year = num($('stamp-year').value); save(); renderStamp(); };
+  window.removeStamp = function () { showConfirm('স্ট্যাম্প মুছে ফেলবেন?', function () { delete data.stamp; save(); renderStamp(); }); };
+
+  // ===== Excel =====
+  window.exportExcel = function () {
+    var r = calc(), s = season(), st = 'border:1px solid #000;text-align:center;padding:4px;';
+    var h = '<html><head><meta charset="UTF-8"></head><body><table style="border-collapse:collapse;font-family:Nikosh,Arial">';
+    h += '<tr><td colspan="7" style="text-align:center;font-size:22px;font-weight:bold">Tawakkul Deep Machine Project</td></tr>';
+    h += '<tr><td colspan="7" style="text-align:center;color:#b8860b">SINCE 1986 · PURE WATER · GREEN HARVEST</td></tr>';
+    h += '<tr><td colspan="7" style="text-align:center;font-size:16px;font-weight:bold">' + esc(s.name) + '</td></tr><tr><td colspan="7"></td></tr>';
+    h += '<tr><td colspan="2" style="' + st + 'font-weight:bold">মোট আয়</td><td colspan="2" style="' + st + 'font-weight:bold">মোট ব্যয়</td><td colspan="2" style="' + st + 'font-weight:bold">নিট লাভ/ক্ষতি</td><td style="' + st + 'font-weight:bold">১/৬ ভাগ</td></tr>';
+    h += '<tr><td colspan="2" style="' + st + '">' + taka(r.inc) + '</td><td colspan="2" style="' + st + '">' + taka(r.exp) + '</td><td colspan="2" style="' + st + '">' + taka(r.net) + '</td><td style="' + st + '">' + taka(r.net / 6) + '</td></tr><tr><td colspan="7"></td></tr>';
+    h += '<tr><td colspan="7" style="' + st + 'font-weight:bold">ধান: প্রাপ্ত ' + kg(r.recv) + ' | নিট ' + kg(r.netPaddy) + ' | বিক্রি ' + kg(r.sold) + ' | মজুত ' + kg(r.stock) + '</td></tr><tr><td colspan="7"></td></tr>';
+    h += '<tr style="background:#143a2b;color:#fff">' + ['ক্রম', 'তারিখ', 'ধরন', 'বিবরণ', 'পরিমাণ', 'আয়/ব্যয়', 'টাকা'].map(function (x) { return '<th style="' + st + '">' + x + '</th>'; }).join('') + '</tr>';
+    entries().forEach(function (e, i) {
+      var c = CATS[e.cat] || ['?', 'e'];
+      var d = [e.who, e.partner !== undefined ? data.partners[e.partner] : '', e.note].filter(Boolean).join(' · ');
+      var ty = c[1] === 'i' ? 'আয়' : c[1] === 'e' ? 'ব্যয়' : 'পার্টনার';
+      h += '<tr><td style="' + st + '">' + bn(i + 1) + '</td><td style="' + st + '">' + fdate(e.date) + '</td><td style="' + st + '">' + esc(c[0]) + '</td><td style="' + st + '">' + esc(d) + '</td><td style="' + st + '">' + (e.qty ? fmt(e.qty) + ' কেজি' : '') + '</td><td style="' + st + '">' + ty + '</td><td style="' + st + '">' + (e.cat === 'p_paddy' ? '' : fmt(e.amount)) + '</td></tr>';
+    });
+    h += '</table></body></html>';
+    download(new Blob(['\ufeff' + h], { type: 'application/vnd.ms-excel;charset=utf-8' }), 'DeepMachine-' + s.name + '.xls');
+  };
+  function download(blob, name) {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  // ===== শেয়ার / ব্যাকআপ =====
+  window.shareBackup = function () {
+    var copy = JSON.parse(JSON.stringify(data));
+    var name = 'DeepMachine-backup-' + today() + '.json';
+    var blob = new Blob([JSON.stringify(copy)], { type: 'application/json' });
+    try {
+      var file = new File([blob], name, { type: 'application/json' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: 'Deep Machine ব্যাকআপ' }).catch(function () {}); return;
+      }
+    } catch (e) {}
+    download(blob, name);
+  };
+
+  // ===== থিম =====
+  function applyTheme(l) { document.body.classList.toggle('light', l); $('themeToggle').textContent = l ? '☀️' : '🌙'; }
+  $('themeToggle').onclick = function () {
+    var l = !document.body.classList.contains('light'); applyTheme(l);
+    try { localStorage.setItem('dm-theme', l ? 'light' : 'dark'); } catch (e) {}
+  };
+  try { applyTheme(localStorage.getItem('dm-theme') === 'light'); } catch (e) {}
+
+  // ===== শুরু =====
+  $('login-overlay').style.display = 'flex';
+  if (initFirebase()) auth.onAuthStateChanged(onUser);
+})();
