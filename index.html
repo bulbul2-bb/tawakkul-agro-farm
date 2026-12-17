@@ -615,16 +615,26 @@
 <script src="js/calendar.js"></script>
 <script src="js/app.js"></script>
 <!-- Deep Machine বাটন (শুধু অ্যাডমিন) -->
-<a href="deep-machine.html" id="dm-link" class="no-print" style="display:none;position:fixed;top:14px;left:18px;z-index:50;background:#143a2b;color:#fff;text-decoration:none;padding:9px 14px;border-radius:10px;font-weight:700;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.3);border:1px solid #d4a83a">⚙️ Deep Machine</a>
+<a href="deep-machine.html" id="dm-link" class="no-print" style="display:none;position:absolute;top:40px;left:36px;z-index:50;background:#143a2b;color:#fff;text-decoration:none;padding:9px 14px;border-radius:10px;font-weight:700;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.3);border:1px solid #d4a83a">⚙️ Deep Machine</a>
 <script>
 (function () {
   try {
     if (typeof firebase === 'undefined' || !firebase.apps.length) return;
+    var b = document.getElementById('dm-link');
+    document.body.appendChild(b);
+    function place() {
+      var all = document.querySelectorAll('button'), lo = null;
+      for (var i = 0; i < all.length; i++) { if (/logout/i.test(all[i].textContent)) { lo = all[i]; break; } }
+      if (!lo || !lo.offsetHeight) return;
+      var r = lo.getBoundingClientRect();
+      b.style.top = (r.top + window.pageYOffset + (r.height - b.offsetHeight) / 2) + 'px';
+    }
     firebase.auth().onAuthStateChanged(function (u) {
-      var b = document.getElementById('dm-link');
-      if (!b) return;
-      b.style.display = (u && u.uid === MAIN_PARTNER_UID) ? 'inline-block' : 'none';
+      var ok = u && u.uid === MAIN_PARTNER_UID;
+      b.style.display = ok ? 'inline-block' : 'none';
+      if (ok) { place(); setTimeout(place, 400); setTimeout(place, 1500); }
     });
+    window.addEventListener('resize', place);
   } catch (e) {}
 })();
 </script>
