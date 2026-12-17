@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tawakkul Deep Machine Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Montserrat:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="css/deepmachine.css">
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+</head>
+<body class="locked">
+
+<div class="shell" id="app">
+
+  <!-- উপরের বার -->
+  <div class="topbar no-print">
+    <a href="index.html" class="back-link" title="খামারে ফিরে যান">← খামার</a>
+    <div class="topbar-right">
+      <span class="user-chip" id="user-chip"><span class="dot"></span><span id="user-mail"></span></span>
+      <button class="icon-round" id="themeToggle" title="থিম বদলান">🌙</button>
+      <button class="btn btn-dark" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <!-- হেডার -->
+  <header class="hero">
+    <img src="img/tdm-logo.png" alt="Tawakkul Deep Machine Project" class="hero-logo">
+    <div class="hero-text">
+      <h1>Tawakkul Deep Machine Project</h1>
+      <div class="hero-tag">SINCE 1986 · PURE WATER · GREEN HARVEST</div>
+      <div class="hero-season" id="hero-season"></div>
+    </div>
+  </header>
+  <div class="ornament"><span class="line"></span><span class="dots"><i></i><b></b><i></i></span><span class="line"></span></div>
+
+  <!-- মৌসুম বার -->
+  <section class="panel season-bar no-print">
+    <div class="season-left">
+      <label class="mini-label">মৌসুম</label>
+      <select id="season-select" onchange="switchSeason()"></select>
+      <button class="btn btn-ghost" onclick="renameSeason()" title="নাম বদলান">✏️</button>
+    </div>
+    <div class="season-right">
+      <input type="text" id="new-season" placeholder="নতুন মৌসুমের নাম (যেমন: বোরো ২০২৭)">
+      <button class="btn btn-green" onclick="createSeason()">+ মৌসুম তৈরি</button>
+    </div>
+  </section>
+
+  <!-- ড্যাশবোর্ড -->
+  <section class="cards">
+    <div class="card c-green"><h4>মোট আয়</h4><p id="k-income">৳ ০</p></div>
+    <div class="card c-red"><h4>মোট ব্যয়</h4><p id="k-expense">৳ ০</p></div>
+    <div class="card c-blue" id="k-net-card"><h4>নিট লাভ / ক্ষতি</h4><p id="k-net">৳ ০</p></div>
+    <div class="card c-gold"><h4>প্রতি পার্টনারের ভাগ <small>(১/৬)</small></h4><p id="k-share">৳ ০</p></div>
+  </section>
+
+  <!-- এন্ট্রি ফর্ম -->
+  <section class="panel no-print">
+    <h3 class="sec-title">নতুন হিসাব এন্ট্রি</h3>
+    <div class="form-grid">
+      <div><label>তারিখ</label><input type="date" id="f-date"></div>
+      <div>
+        <label>ধরন</label>
+        <select id="f-cat" onchange="onCatChange()">
+          <option value="" disabled selected>নির্বাচন করুন...</option>
+          <optgroup label="ব্যয়">
+            <option value="e_power">বিদ্যুৎ বিল</option>
+            <option value="e_caretaker">কেয়ারটেকার বেতন</option>
+            <option value="e_labour">শ্রমিক মজুরি</option>
+            <option value="e_elec">ইলেকট্রিক আইটেম মেরামত</option>
+            <option value="e_pump">পাম্প / মাটির নিচের যন্ত্রাংশ মেরামত</option>
+            <option value="e_house">ঘর মেরামত</option>
+            <option value="e_other">অন্যান্য ব্যয়</option>
+          </optgroup>
+          <optgroup label="পার্টনার হিসাব">
+            <option value="p_in">পার্টনার টাকা জমা দিয়েছেন</option>
+            <option value="p_out">পার্টনার টাকা নিয়েছেন</option>
+            <option value="p_paddy">পার্টনার ধান নিয়েছেন (কেজি)</option>
+          </optgroup>
+          <optgroup label="আয়">
+            <option value="i_paddy">ধান বিক্রি</option>
+            <option value="i_straw">খড় বিক্রি</option>
+            <option value="i_other">অন্যান্য আয়</option>
+          </optgroup>
+        </select>
+      </div>
+      <div id="box-partner" style="display:none"><label>পার্টনার</label><select id="f-partner"></select></div>
+      <div id="box-who" style="display:none"><label id="who-label">মেকানিক / কারিগর</label><input type="text" id="f-who" placeholder="নাম"></div>
+      <div id="box-qty" style="display:none"><label>পরিমাণ (কেজি)</label><input type="number" step="0.01" id="f-qty" placeholder="0" oninput="calcAmount()"></div>
+      <div id="box-rate" style="display:none"><label>দর (প্রতি মণ ৳)</label><input type="number" step="0.01" id="f-rate" placeholder="0" oninput="calcAmount()"></div>
+      <div id="box-amount"><label>টাকার পরিমাণ (৳)</label><input type="number" step="0.01" id="f-amount" placeholder="0"></div>
+      <div class="span2"><label>বিবরণ (কী নষ্ট হয়েছিল, কীভাবে ঠিক হলো)</label><input type="text" id="f-note" placeholder="বিস্তারিত লিখুন..."></div>
+      <div class="btn-cell"><button class="btn btn-primary" id="save-btn" onclick="saveEntry()">Save</button></div>
+    </div>
+    <p class="hint">ধান বিক্রিতে কেজি ও মণ-দর দিলে টাকা নিজে হিসাব হবে (১ মণ = ৪০ কেজি)।</p>
+  </section>
+
+  <!-- ধানের হিসাব -->
+  <section class="panel" id="paddy-panel">
+    <h3 class="sec-title">🌾 ধানের হিসাব <small id="paddy-season"></small></h3>
+    <div class="form-grid no-print">
+      <div><label>জমির মালিকদের কাছ থেকে পাওয়া (কাঠা)</label><input type="number" step="0.01" id="pd-katha" oninput="savePaddy()" placeholder="0"></div>
+      <div><label>ঐ ধান মোট (কেজি)</label><input type="number" step="0.01" id="pd-kg" oninput="savePaddy()" placeholder="0"></div>
+      <div><label>মাড়াই মেশিনের ভাগ (%)</label><input type="number" step="0.01" id="pd-mill" oninput="savePaddy()" placeholder="0"></div>
+      <div><label>চমিক (শ্রমিক) ভাগ (%)</label><input type="number" step="0.01" id="pd-labour" oninput="savePaddy()" placeholder="0"></div>
+    </div>
+    <div class="cards mini">
+      <div class="card"><h4>মোট প্রাপ্ত ধান</h4><p id="pd-recv">০ কেজি</p></div>
+      <div class="card"><h4>মাড়াই + চমিক বাদ</h4><p id="pd-cut">০ কেজি</p></div>
+      <div class="card c-green"><h4>প্রজেক্টের নিট ধান</h4><p id="pd-net">০ কেজি</p><small id="pd-net-mon"></small></div>
+      <div class="card c-gold"><h4>বিক্রি হয়েছে</h4><p id="pd-sold">০ কেজি</p><small id="pd-sold-mon"></small></div>
+      <div class="card c-blue"><h4>মজুত আছে</h4><p id="pd-stock">০ কেজি</p><small id="pd-stock-mon"></small></div>
+    </div>
+  </section>
+
+  <!-- পার্টনার -->
+  <section class="panel" id="partner-panel">
+    <h3 class="sec-title">🤝 ৬ পার্টনারের হিসাব <small>(সমান ১/৬ ভাগ)</small></h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>পার্টনার</th><th>লাভের ভাগ (৳)</th><th>জমা (৳)</th><th>নিয়েছেন (৳)</th><th>পাওনা (৳)</th><th>ধানের ভাগ</th><th>ধান নিয়েছেন</th><th>ধান পাওনা</th></tr></thead>
+        <tbody id="p-rows"></tbody>
+      </table>
+    </div>
+    <p class="hint">পাওনা = লাভের ভাগ + জমা − নিয়েছেন। পার্টনারের নাম বদলাতে নামের ঘরে ক্লিক করে লিখুন।</p>
+  </section>
+
+  <!-- স্ট্যাম্প -->
+  <section class="panel no-print" id="stamp-panel">
+    <h3 class="sec-title">📜 চুক্তির স্ট্যাম্প <small>(শুধু আপনি দেখতে পাবেন)</small></h3>
+    <div class="stamp-grid">
+      <div class="stamp-box" id="stamp-box"><span>কোনো স্ট্যাম্প নেই</span></div>
+      <div class="stamp-ctl">
+        <label>স্ট্যাম্প ছবি নির্বাচন</label>
+        <input type="file" id="stamp-file" accept="image/*" onchange="uploadStamp()">
+        <label style="margin-top:10px">মেয়াদ (সাল পর্যন্ত)</label>
+        <input type="number" id="stamp-year" placeholder="যেমন: 2030" onchange="saveStampYear()">
+        <p id="stamp-status" class="hint"></p>
+        <button class="btn btn-ghost" onclick="removeStamp()">🗑 স্ট্যাম্প মুছুন</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- তালিকা -->
+  <div class="table-head">
+    <h3 class="sec-title">মৌসুমের সকল হিসাব</h3>
+    <div class="actions no-print">
+      <button class="btn btn-ghost" onclick="window.print()">🖨 প্রিন্ট</button>
+      <button class="btn btn-ghost" onclick="exportExcel()">📊 Excel</button>
+      <button class="btn btn-ghost" onclick="shareBackup()">☁️ শেয়ার / সেভ</button>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ক্রম</th><th>তারিখ</th><th>ধরন</th><th>বিবরণ</th><th>পরিমাণ</th><th>টাকা (৳)</th><th class="no-print">অ্যাকশন</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <div class="print-stamp" id="print-stamp"></div>
+  <footer class="foot">Developed by <span>Mahbub Alam Bulbul</span></footer>
+</div>
+
+<!-- মোডাল -->
+<div id="modal" class="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <p id="modal-msg"></p>
+    <input type="text" id="modal-input" style="display:none">
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modal-cancel" onclick="closeModal()">বাতিল</button>
+      <button class="btn btn-primary" id="modal-ok">ঠিক আছে</button>
+    </div>
+  </div>
+</div>
+
+<!-- লগইন -->
+<div id="login-overlay" class="overlay login">
+  <form class="login-card" onsubmit="event.preventDefault(); doLogin();" novalidate>
+    <img src="img/tdm-banner.jpg" alt="" class="login-banner">
+    <h2>Tawakkul Deep Machine Project</h2>
+    <p class="login-sub">শুধু অ্যাডমিনের জন্য · Admin only</p>
+    <label for="login-email">Email</label>
+    <input type="email" id="login-email" placeholder="Enter your email" autocomplete="username">
+    <label for="login-pass">Password</label>
+    <input type="password" id="login-pass" placeholder="Enter your password" autocomplete="current-password">
+    <p id="login-error" class="login-error"></p>
+    <button type="submit" id="login-btn" class="btn btn-primary wide">Log In</button>
+  </form>
+</div>
+
+<script src="js/firebase-config.js"></script>
+<script src="js/deepmachine.js"></script>
+</body>
+</html>
