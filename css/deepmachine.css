@@ -141,3 +141,10 @@ body.light .pos{color:#15803d}
 .arch-ok{color:#4fd283;font-weight:700}
 .arch-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.arch-btns .row-btn{margin:0;padding:6px 10px}
 .arch-del{color:#ff7088}
+
+.card .k-line{font-size:24px;margin:2px 0 0}
+.card .k-cap{display:block;color:var(--mut);font-size:12px;margin-bottom:6px}
+
+.card .k-list{text-align:left;font-size:21px;font-weight:700;line-height:1.55;padding:0 14px}
+
+.card .k-list{font-size:19px}
