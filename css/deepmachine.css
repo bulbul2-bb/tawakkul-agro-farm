@@ -104,3 +104,25 @@ body.light .pos{color:#15803d}
 .btn-danger-o{background:transparent;color:#ff7088;border:1px solid #b42339}
 .sub-title{margin:18px 0 8px;font-size:17px;color:var(--mut)}
 .season-left input[type=text]{width:260px;min-width:0}@media(max-width:700px){.season-left input[type=text]{width:100%}.season-right{margin-left:0}}
+
+/* ছোট ও এক লাইনের মৌসুম বার */
+.season-bar{padding:10px 14px}
+.season-bar .btn{padding:5px 10px;font-size:13px;border-radius:6px;white-space:nowrap}
+.season-bar input,.season-bar select{padding:5px 8px;font-size:14px;border-radius:6px}
+.season-bar .season-left,.season-bar .season-right{gap:6px;flex-wrap:nowrap}
+.season-bar .mini-label{font-size:14px;white-space:nowrap}
+.season-bar select{min-width:0;width:auto}
+.season-bar #season-select{max-width:260px}
+.season-bar input[type=month]{width:140px;min-width:0}
+.season-left input[type=text]{width:170px}
+.sb-row{flex-wrap:wrap}
+.sb-row+.sb-row{margin-top:8px;padding-top:8px}
+@media(max-width:900px){.season-bar .season-left,.season-bar .season-right{flex-wrap:wrap}}
+
+.sb-title{font-weight:700;color:var(--mut);font-size:15px;margin:0 0 6px}
+.sb-title-new{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.sb-row+.sb-row{margin-top:0;padding-top:0;border-top:none}
+.sb-edit{margin-bottom:0}
+#edit-title{margin-top:10px}
+
+.edit-box{max-width:400px;text-align:left}.edit-box label{margin-top:10px}
