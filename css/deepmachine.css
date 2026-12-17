@@ -126,3 +126,10 @@ body.light .pos{color:#15803d}
 #edit-title{margin-top:10px}
 
 .edit-box{max-width:400px;text-align:left}.edit-box label{margin-top:10px}
+
+.del-box{max-width:430px;text-align:left}
+.del-season{text-align:center;color:var(--gold);font-weight:700;margin:-4px 0 10px}
+.del-item{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border:1px solid var(--line);border-radius:8px;margin:0 0 7px;cursor:pointer;color:var(--text);background:var(--panel2)}
+.del-item input{width:18px;height:18px;margin-top:3px;flex:none;padding:0}
+.del-item span{display:flex;flex-direction:column}.del-item small{color:var(--mut);font-weight:400;font-size:13px}
+.del-red{border-color:#b42339}.del-red b{color:#ff7088}
