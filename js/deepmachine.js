@@ -50,11 +50,6 @@
     return f.m + ' ' + bn(f.y) + ' – ' + t.m + ' ' + bn(t.y);
   }
   function sname(s) { var p = period(s); return s.name + (p ? ' (' + p + ')' : ''); }
-  window.saveSeasonPeriod = function () {
-    var s = season(); s.from = $('s-from').value || ''; s.to = $('s-to').value || '';
-    if (s.from && s.to && s.from > s.to) { showAlert('শেষের মাস শুরুর মাসের আগে হতে পারে না'); s.to = ''; }
-    save(); renderAll();
-  };
 
   // ===== মোডাল =====
   var modalCb = null;
@@ -162,7 +157,6 @@
     data.seasons[id] = s; data.current = id;
     $('new-from').value = ''; $('new-to').value = ''; save(); renderAll();
   };
-  window.saveSeasonName = function () { season().name = $('s-name').value; save(); renderAll(); };
 
 
   // ===== মৌসুম খোঁজা, সংশোধন, মোছা =====
@@ -184,7 +178,14 @@
     if (!ids.length) { showAlert('কোনো মৌসুম পাওয়া যায়নি'); return; }
     data.current = ids[0]; save(); renderAll();
   };
-  window.toggleEdit = function () { var r = $('edit-row'); r.style.display = r.style.display === 'none' ? 'flex' : 'none'; };
+  window.openEdit = function () { $('edit-modal').style.display = 'flex'; };
+  window.closeEdit = function () { $('edit-modal').style.display = 'none'; renderAll(); };
+  window.saveSeasonEdit = function () {
+    var f = $('s-from').value, t = $('s-to').value;
+    if (f && t && f > t) { showAlert('শেষের মাস শুরুর মাসের আগে হতে পারে না'); return; }
+    var s = season(); s.name = $('s-name').value; s.from = f; s.to = t;
+    $('edit-modal').style.display = 'none'; save(); renderAll();
+  };
   window.clearSeason = function () {
     showConfirm('"' + sname(season()) + '" মৌসুমের সব এন্ট্রি ও ধানের হিসাব মুছে খালি হবে। এই মৌসুম থাকবে। নিশ্চিত?', function () {
       var s = season(); s.entries = {}; s.paddy = { katha: 0, kg: 0, mill: 0, labour: 0 }; save(); renderAll();
