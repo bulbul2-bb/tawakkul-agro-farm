@@ -155,14 +155,57 @@
   // ===== মৌসুম =====
   window.switchSeason = function () { data.current = $('season-select').value; save(); renderAll(); };
   window.createSeason = function () {
-    var n = $('new-season').value.trim();
-    if (!n) { showAlert('নতুন মৌসুমের নাম লিখুন'); return; }
-    var id = uid(); data.seasons[id] = newSeason(n); data.current = id;
-    $('new-season').value = ''; save(); renderAll();
+    var n = $('new-name').value, f = $('new-from').value, t = $('new-to').value;
+    if (!f || !t) { showAlert('শুরুর মাস ও শেষের মাস বেছে নিন'); return; }
+    if (f > t) { showAlert('শেষের মাস শুরুর মাসের আগে হতে পারে না'); return; }
+    var id = uid(); var s = newSeason(n); s.from = f; s.to = t;
+    data.seasons[id] = s; data.current = id;
+    $('new-from').value = ''; $('new-to').value = ''; save(); renderAll();
   };
-  window.renameSeason = function () {
-    showPrompt('মৌসুমের নতুন নাম লিখুন', season().name, function (v) {
-      v = v.trim(); if (!v) return; season().name = v; save(); renderAll();
+  window.saveSeasonName = function () { season().name = $('s-name').value; save(); renderAll(); };
+
+
+  // ===== মৌসুম খোঁজা, সংশোধন, মোছা =====
+  function matchIds(keepCurrent) {
+    var q = bn(($('season-search') ? $('season-search').value : '').trim()).toLowerCase();
+    var all = Object.keys(data.seasons).sort(function (a, b) { return data.seasons[b].created - data.seasons[a].created; });
+    if (!q) return all;
+    return all.filter(function (k) { return (keepCurrent && k === data.current) || sname(data.seasons[k]).toLowerCase().indexOf(q) >= 0; });
+  }
+  window.filterSeasons = function () {
+    var cur = $('season-select'), ids = matchIds(true);
+    cur.innerHTML = ids.map(function (k) { return '<option value="' + k + '">' + esc(sname(data.seasons[k])) + '</option>'; }).join('');
+    cur.value = data.current;
+  };
+  window.searchSeason = function () {
+    var q = bn($('season-search').value.trim()).toLowerCase();
+    if (!q) { showAlert('খুঁজতে মৌসুমের নাম, মাস বা সাল লিখুন'); return; }
+    var ids = matchIds(false);
+    if (!ids.length) { showAlert('কোনো মৌসুম পাওয়া যায়নি'); return; }
+    data.current = ids[0]; save(); renderAll();
+  };
+  window.toggleEdit = function () { var r = $('edit-row'); r.style.display = r.style.display === 'none' ? 'flex' : 'none'; };
+  window.clearSeason = function () {
+    showConfirm('"' + sname(season()) + '" মৌসুমের সব এন্ট্রি ও ধানের হিসাব মুছে খালি হবে। এই মৌসুম থাকবে। নিশ্চিত?', function () {
+      var s = season(); s.entries = {}; s.paddy = { katha: 0, kg: 0, mill: 0, labour: 0 }; save(); renderAll();
+    });
+  };
+  window.deleteSeason = function () {
+    showConfirm('"' + sname(season()) + '" মৌসুমটি এর সব হিসাবসহ পুরোপুরি মুছে যাবে। নিশ্চিত?', function () {
+      delete data.seasons[data.current];
+      var rest = Object.keys(data.seasons);
+      if (!rest.length) { var id = uid(); data.seasons[id] = newSeason('প্রথম মৌসুম'); rest = [id]; }
+      rest.sort(function (a, b) { return data.seasons[b].created - data.seasons[a].created; });
+      data.current = rest[0]; $('season-search').value = ''; save(); renderAll();
+    });
+  };
+  window.deleteAll = function () {
+    showConfirm('সতর্কতা: সব মৌসুমের সব ডেটা মুছে যাবে (পার্টনারের নাম ও স্ট্যাম্প থাকবে)। এটা ফেরত আনা যাবে না।', function () {
+      showPrompt('নিশ্চিত করতে এখানে লিখুন: মুছুন', '', function (v) {
+        if (v.trim() !== 'মুছুন') { showAlert('লেখা মেলেনি, কিছু মোছা হয়নি।'); return; }
+        var id = uid(); data.seasons = {}; data.seasons[id] = newSeason('প্রথম মৌসুম'); data.current = id;
+        $('season-search').value = ''; save(); renderAll();
+      });
     });
   };
 
@@ -262,10 +305,14 @@
   function renderAll() {
     if (!data) return;
     var sel = $('season-select');
-    var ids = Object.keys(data.seasons).sort(function (a, b) { return data.seasons[b].created - data.seasons[a].created; });
+    var ids = matchIds(true);
     sel.innerHTML = ids.map(function (k) { return '<option value="' + k + '">' + esc(sname(data.seasons[k])) + '</option>'; }).join('');
     sel.value = data.current;
     $('hero-season').textContent = sname(season());
+    var sn = $('s-name'), have = false;
+    for (var q = 0; q < sn.options.length; q++) if (sn.options[q].value === season().name) have = true;
+    if (!have) { var op = document.createElement('option'); op.value = op.textContent = season().name; sn.appendChild(op); }
+    sn.value = season().name;
     $('s-from').value = season().from || ''; $('s-to').value = season().to || '';
     $('paddy-season').textContent = '— ' + sname(season());
     $('f-partner').innerHTML = data.partners.map(function (n, i) { return '<option value="' + i + '">' + esc(n) + '</option>'; }).join('');
@@ -319,6 +366,13 @@
         '<td>' + kg(pShare) + '</td><td>' + kg(r.ppad[i]) + '</td><td class="' + (pbal < 0 ? 'neg' : 'pos') + '">' + kg(pbal) + '</td></tr>';
     });
     $('p-rows').innerHTML = html;
+    var tx = '', n = 0;
+    entries().forEach(function (e) {
+      var c = CATS[e.cat]; if (!c || c[1] !== 'p') return; n++;
+      tx += '<tr><td>' + fdate(e.date) + '</td><td>' + esc(data.partners[e.partner || 0] || '') + '</td><td>' + esc(c[0]) + '</td><td class="l">' + esc(e.note || '—') +
+        '</td><td>' + (e.cat === 'p_paddy' ? fmt(e.qty || 0) + ' কেজি' : '৳ ' + fmt(e.amount)) + '</td><td class="no-print"><button class="row-btn" onclick="_dmEdit(\'' + e._id + '\')">✏️</button><button class="row-btn" onclick="_dmDel(\'' + e._id + '\')">🗑</button></td></tr>';
+    });
+    $('p-tx').innerHTML = n ? tx : '<tr><td colspan="6" style="color:var(--mut)">এখনো কোনো লেনদেন নেই</td></tr>';
   }
   window._dmRename = function (i, v) {
     v = v.trim(); if (!v) { renderPartners(); return; }
