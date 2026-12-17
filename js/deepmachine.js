@@ -404,7 +404,8 @@
     $('k-expense').textContent = taka(r.exp);
     $('k-net').textContent = taka(r.net);
     $('k-net').style.color = r.net < 0 ? '#ff7088' : '#4fd283';
-    $('k-share').textContent = taka(r.net / 6);
+    $('k-stock').textContent = 'i. ' + monText(Math.max(r.netPaddy, 0)) + ' (বিক্রির পর ' + monText(Math.max(r.stock, 0)) + ')';
+    $('k-katha').textContent = 'ii. ' + fmt(season().paddy.katha || 0) + ' কাঠা';
   }
   function renderPaddy(fillInputs) {
     var p = season().paddy, r = calc();
@@ -499,8 +500,8 @@
     h += '<tr><td colspan="7" style="text-align:center;font-size:22px;font-weight:bold">Tawakkul Deep Machine Project</td></tr>';
     h += '<tr><td colspan="7" style="text-align:center;color:#b8860b">SINCE 1986 · PURE WATER · GREEN HARVEST</td></tr>';
     h += '<tr><td colspan="7" style="text-align:center;font-size:16px;font-weight:bold">' + esc(sname(s)) + '</td></tr><tr><td colspan="7"></td></tr>';
-    h += '<tr><td colspan="2" style="' + st + 'font-weight:bold">মোট আয়</td><td colspan="2" style="' + st + 'font-weight:bold">মোট ব্যয়</td><td colspan="2" style="' + st + 'font-weight:bold">নিট লাভ/ক্ষতি</td><td style="' + st + 'font-weight:bold">১/৬ ভাগ</td></tr>';
-    h += '<tr><td colspan="2" style="' + st + '">' + taka(r.inc) + '</td><td colspan="2" style="' + st + '">' + taka(r.exp) + '</td><td colspan="2" style="' + st + '">' + taka(r.net) + '</td><td style="' + st + '">' + taka(r.net / 6) + '</td></tr><tr><td colspan="7"></td></tr>';
+    h += '<tr><td colspan="2" style="' + st + 'font-weight:bold">মোট আয়</td><td colspan="2" style="' + st + 'font-weight:bold">মোট ব্যয়</td><td colspan="2" style="' + st + 'font-weight:bold">নিট লাভ/ক্ষতি</td><td style="' + st + 'font-weight:bold">মোট ধান</td></tr>';
+    h += '<tr><td colspan="2" style="' + st + '">' + taka(r.inc) + '</td><td colspan="2" style="' + st + '">' + taka(r.exp) + '</td><td colspan="2" style="' + st + '">' + taka(r.net) + '</td><td style="' + st + '">মজুত ' + monText(Math.max(r.stock, 0)) + ' | ' + fmt(s.paddy.katha || 0) + ' কাঠা</td></tr><tr><td colspan="7"></td></tr>';
     h += '<tr><td colspan="7" style="' + st + 'font-weight:bold">ধান: প্রাপ্ত ' + kg(r.recv) + ' | নিট ' + kg(r.netPaddy) + ' | বিক্রি ' + kg(r.sold) + ' | মজুত ' + kg(r.stock) + '</td></tr><tr><td colspan="7"></td></tr>';
     h += '<tr style="background:#143a2b;color:#fff">' + ['ক্রম', 'তারিখ', 'ধরন', 'বিবরণ', 'পরিমাণ', 'আয়/ব্যয়', 'টাকা'].map(function (x) { return '<th style="' + st + '">' + x + '</th>'; }).join('') + '</tr>';
     entries().forEach(function (e, i) {
