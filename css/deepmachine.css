@@ -79,6 +79,8 @@ td.l{text-align:left}
 .print-stamp{display:none}
 @media print{.print-stamp{display:block;text-align:right;margin-top:20px}.print-stamp img{height:110px}.neg,.pos{color:#000}}
 @media(max-width:700px){.stamp-grid{grid-template-columns:1fr}}
+
+.season-left input[type=month]{width:auto;min-width:150px}
 body.light .hero{background:linear-gradient(135deg,#ffffff,#e4f2ea);border-color:#cfe0d6}
 body.light .hero h1{color:#0f2a1f}
 body.light .hero-tag{color:#a67c00}
