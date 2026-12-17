@@ -43,6 +43,10 @@
       <label class="mini-label">মৌসুম</label>
       <select id="season-select" onchange="switchSeason()"></select>
       <button class="btn btn-ghost" onclick="renameSeason()" title="নাম বদলান">✏️</button>
+      <label class="mini-label" style="margin:0 0 0 8px">সময়কাল</label>
+      <input type="month" id="s-from" onchange="saveSeasonPeriod()" title="শুরুর মাস">
+      <span class="mini-label">–</span>
+      <input type="month" id="s-to" onchange="saveSeasonPeriod()" title="শেষের মাস">
     </div>
     <div class="season-right">
       <input type="text" id="new-season" placeholder="নতুন মৌসুমের নাম (যেমন: বোরো ২০২৭)">
