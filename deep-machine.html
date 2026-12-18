@@ -127,16 +127,16 @@
     <h3 class="sec-title">🌾 ধানের হিসাব <small id="paddy-season"></small></h3>
 
     <div class="pd-top">
-    <div class="contract">
-      <span class="ct-title">শ্রমিক ও মাড়াই মেশিনের ভাগ (চুক্তি):</span>
-      <span class="ct-item" id="ct-mill"></span>
-      <span class="ct-item" id="ct-lab"></span>
-      <button class="btn btn-ghost no-print" onclick="openContract()">✏️ Edit</button>
-    </div>
       <div class="pd-note" id="pd-note"></div>
+      <div class="contract">
+        <span class="ct-title">⚙️ শ্রমিক ও মাড়াই মেশিনের ভাগ (চুক্তি)</span>
+        <span class="ct-item" id="ct-mill"></span>
+        <span class="ct-item" id="ct-lab"></span>
+        <button class="btn btn-ghost no-print" onclick="openContract()">✏️ Edit</button>
+      </div>
     </div>
 
-    <div class="day-bar"><b>📅 দৈনিক হিসাব</b><input type="date" id="pd-day" onchange="renderAll()"><small>(প্রতিদিনের ধান এখানে দেখাবে, পরের দিন আবার ফাঁকা। মৌসুমের মোট ডানের বাক্সে)</small></div>
+    <div class="day-bar"><b>📅 দৈনিক হিসাব</b><input type="date" id="pd-day" onchange="renderAll()"><small>(প্রতিদিনের ধান এখানে দেখাবে, পরের দিন আবার ফাঁকা। মৌসুমের মোট বাঁয়ের বাক্সে)</small></div>
     <div class="cards mini">
       <div class="card"><h4>মোট প্রাপ্ত ধান</h4><p id="pd-recv">০ কাঠা</p></div>
       <div class="card"><h4>মাড়াই + শ্রমিক ভাগ</h4><p id="pd-cut">০ কাঠা</p><small id="pd-cut-sub"></small></div>
@@ -152,9 +152,9 @@
         <label>ধরন</label>
         <select id="pe-type" onchange="onPaddyType()">
           <option value="" disabled selected>নির্বাচন করুন...</option>
-          <option value="d_recv">ধান পেয়েছি</option>
-          <option value="p_paddy">ধান দিয়েছি (পার্টনারকে)</option>
-          <option value="d_straw">খড় দিয়েছি</option>
+          <option value="d_recv">ধান পেলাম</option>
+          <option value="p_paddy">পার্টনারকে ধান দিলাম</option>
+          <option value="d_straw">পার্টনারকে খড় দিলাম</option>
         </select>
       </div>
       <div id="pe-b-partner" style="display:none"><label>নাম</label><select id="pe-partner"></select></div>
@@ -168,7 +168,7 @@
     <div id="pd-body" style="display:none">
     <div class="table-wrap">
       <table>
-        <thead><tr><th>তারিখ</th><th>ধরন</th><th>নাম</th><th>পরিমাণ</th><th>বিবরণ</th><th class="no-print">অ্যাকশন</th></tr></thead>
+        <thead><tr><th>ক্রম</th><th>তারিখ</th><th>ধরন</th><th>নাম</th><th>পরিমাণ</th><th>বিবরণ</th><th class="no-print">অ্যাকশন</th></tr></thead>
         <tbody id="pd-rows"></tbody>
       </table>
     </div>
@@ -200,7 +200,7 @@
     <h4 class="sub-title">পার্টনারের জমার তালিকা</h4>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>তারিখ</th><th>নাম</th><th>বিবরণ</th><th>জমা (৳)</th><th class="no-print">অ্যাকশন</th></tr></thead>
+        <thead><tr><th>ক্রম</th><th>তারিখ</th><th>নাম</th><th>বিবরণ</th><th>জমা (৳)</th><th class="no-print">অ্যাকশন</th></tr></thead>
         <tbody id="p-tx"></tbody>
       </table>
     </div>
