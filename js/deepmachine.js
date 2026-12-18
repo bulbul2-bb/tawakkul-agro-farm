@@ -257,7 +257,23 @@
     cur.innerHTML = ids.map(function (k) { return '<option value="' + k + '">' + esc(slabel(k)) + '</option>'; }).join('');
     cur.value = data.current;
   };
+  var ssKey = null;
+  function renderSeasonList(filter) {
+    var q = toEn((filter || '').trim()).toLowerCase();
+    var items = seasonKeys().filter(function (k) { return !q || toEn(slabel(k) + ' ' + periodBn(data.seasons[k])).toLowerCase().indexOf(q) >= 0; });
+    $('ss-list').innerHTML = items.length
+      ? items.map(function (k) { return '<div class="ss-item' + (k === data.current ? ' cur' : '') + '" data-k="' + k + '">' + esc(slabel(k)) + '</div>'; }).join('')
+      : '<div class="ss-none">কোনো মৌসুম পাওয়া যায়নি</div>';
+  }
+  window.openSeasonList = function () { if (!data) return; renderSeasonList(''); $('ss-list').style.display = 'block'; };
+  window.onSeasonType = function () { if (!data) return; ssKey = null; renderSeasonList($('season-search').value); $('ss-list').style.display = 'block'; };
+  document.addEventListener('click', function (e) {
+    var it = e.target.closest ? e.target.closest('.ss-item') : null;
+    if (it) { ssKey = it.getAttribute('data-k'); $('season-search').value = slabel(ssKey); $('ss-list').style.display = 'none'; return; }
+    if (!e.target.closest || !e.target.closest('#ss-wrap')) { var l = $('ss-list'); if (l) l.style.display = 'none'; }
+  });
   window.searchSeason = function () {
+    if (ssKey && data.seasons[ssKey] && $('season-search').value === slabel(ssKey)) { data.current = ssKey; save(); renderAll(); return; }
     var q = toEn($('season-search').value.trim()).toLowerCase();
     if (!q) { showAlert('খুঁজতে মৌসুমের নাম, মাস বা সাল লিখুন'); return; }
     var ids = matchIds(false);
@@ -516,7 +532,6 @@
     var ids = matchIds(true);
     sel.innerHTML = ids.map(function (k) { return '<option value="' + k + '">' + esc(slabel(k)) + '</option>'; }).join('');
     sel.value = data.current;
-    $('season-list').innerHTML = seasonKeys().map(function (k) { return '<option value="' + esc(slabel(k)) + '"></option>'; }).join('');
     $('hero-season').textContent = sname(season());
     var sn = $('s-name'), have = false;
     for (var q = 0; q < sn.options.length; q++) if (sn.options[q].value === season().name) have = true;
