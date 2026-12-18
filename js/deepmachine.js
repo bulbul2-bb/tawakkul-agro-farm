@@ -40,15 +40,20 @@
 
 
   var MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
-  function mtxt(v) { var p = v.split('-'); return { y: p[0], m: MONTHS[parseInt(p[1], 10) - 1] }; }
-  function period(s) {
+  var MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function toEn(x) { return String(x).replace(/[০-৯]/g, function (d) { return BN.indexOf(d); }); }
+  function periodWith(s, names, yf, w) {
+    function mt(v) { var p = v.split('-'); return names[parseInt(p[1], 10) - 1] + ' ' + yf(p[0]); }
+    function mon(v) { return names[parseInt(v.split('-')[1], 10) - 1]; }
     if (!s.from && !s.to) return '';
-    if (s.from && !s.to) { var a = mtxt(s.from); return a.m + ' ' + bn(a.y) + ' থেকে'; }
-    if (!s.from && s.to) { var b = mtxt(s.to); return b.m + ' ' + bn(b.y) + ' পর্যন্ত'; }
-    var f = mtxt(s.from), t = mtxt(s.to);
-    if (f.y === t.y) return f.m + ' – ' + t.m + ' ' + bn(t.y);
-    return f.m + ' ' + bn(f.y) + ' – ' + t.m + ' ' + bn(t.y);
+    if (s.from && !s.to) return w[0] + mt(s.from) + w[1];
+    if (!s.from && s.to) return w[2] + mt(s.to) + w[3];
+    var fy = s.from.split('-')[0], ty = s.to.split('-')[0];
+    if (fy === ty) return mon(s.from) + ' – ' + mon(s.to) + ' ' + yf(ty);
+    return mt(s.from) + ' – ' + mt(s.to);
   }
+  function period(s) { return periodWith(s, MONTHS_EN, function (y) { return y; }, ['From ', '', 'Until ', '']); }
+  function periodBn(s) { return periodWith(s, MONTHS, bn, ['', ' থেকে', '', ' পর্যন্ত']); }
   function sname(s) { var p = period(s); return s.name + (p ? ' (' + p + ')' : ''); }
 
 
@@ -197,12 +202,45 @@
   };
 
 
+  // ===== নতুন মৌসুম: বছরে ২টা (প্রথম: জুলাই–ডিসেম্বর, দ্বিতীয়: জানুয়ারি–জুন) =====
+  var S1 = 'প্রথম মৌসুম', S2 = 'দ্বিতীয় মৌসুম';
+  function setSeasonForm(y, m) {
+    var first = m >= 7;
+    $('new-name').value = first ? S1 : S2;
+    mset('new-from', y + '-' + (first ? '07' : '01'));
+    mset('new-to', y + '-' + (first ? '12' : '06'));
+  }
+  function nextSeasonPlace() {
+    var last = '';
+    Object.keys(data.seasons).forEach(function (k) { var t = data.seasons[k].to; if (t && t > last) last = t; });
+    if (!last) { var d = new Date(); return { y: d.getFullYear(), m: d.getMonth() + 1 }; }
+    var p = last.split('-'), y = parseInt(p[0], 10), m = parseInt(p[1], 10) + 1;
+    if (m > 12) { m = 1; y++; }
+    return { y: y, m: m };
+  }
+  function prefillNewSeason() {
+    if (mget('new-from') || mget('new-to')) return;
+    var n = nextSeasonPlace(); setSeasonForm(n.y, n.m);
+  }
+  function bindSeasonForm() {
+    ['new-from', 'new-to'].forEach(function (id) {
+      $(id + '-s').addEventListener('change', function () {
+        if (!this.value) return;
+        var p = this.value.split('-'); setSeasonForm(parseInt(p[0], 10), parseInt(p[1], 10));
+      });
+    });
+    $('new-name').addEventListener('change', function () {
+      var v = mget('new-from') || mget('new-to');
+      setSeasonForm(v ? parseInt(v.split('-')[0], 10) : new Date().getFullYear(), this.value === S1 ? 7 : 1);
+    });
+  }
+
   // ===== মৌসুম খোঁজা, সংশোধন, মোছা =====
   function matchIds(keepCurrent) {
-    var q = bn(($('season-search') ? $('season-search').value : '').trim()).toLowerCase();
+    var q = toEn(($('season-search') ? $('season-search').value : '').trim()).toLowerCase();
     var all = Object.keys(data.seasons).sort(function (a, b) { return data.seasons[b].created - data.seasons[a].created; });
     if (!q) return all;
-    return all.filter(function (k) { return (keepCurrent && k === data.current) || sname(data.seasons[k]).toLowerCase().indexOf(q) >= 0; });
+    return all.filter(function (k) { return (keepCurrent && k === data.current) || toEn(sname(data.seasons[k]) + ' ' + periodBn(data.seasons[k])).toLowerCase().indexOf(q) >= 0; });
   }
   window.filterSeasons = function () {
     var cur = $('season-select'), ids = matchIds(true);
@@ -210,7 +248,7 @@
     cur.value = data.current;
   };
   window.searchSeason = function () {
-    var q = bn($('season-search').value.trim()).toLowerCase();
+    var q = toEn($('season-search').value.trim()).toLowerCase();
     if (!q) { showAlert('খুঁজতে মৌসুমের নাম, মাস বা সাল লিখুন'); return; }
     var ids = matchIds(false);
     if (!ids.length) { showAlert('কোনো মৌসুম পাওয়া যায়নি'); return; }
@@ -446,6 +484,8 @@
       else if (e.cat === 's_store') r.storeMon += e.mon || 0;
       else if (e.cat === 's_sale') { r.soldMon += e.mon || 0; r.soldTk += e.amount || 0; }
     });
+    r.inc += r.soldTk;
+    r.pinTotal = r.pin.reduce(function (a, b) { return a + b; }, 0);
     r.net = r.inc - r.exp;
     r.share = (r.exp - r.inc) / 6;
     var p = season().paddy;
@@ -476,16 +516,17 @@
     ['pe-partner', 'pp-partner'].forEach(function (id) { var el = $(id), keep = el.value; el.innerHTML = po; if (keep !== '') el.value = keep; });
     if (!$('f-date').value) $('f-date').value = today();
     if (!$('pp-date').value) $('pp-date').value = today();
-    renderCards(); renderPaddy(); renderTable(); renderPartners(); renderArchive();
+    renderCards(); renderPaddy(); renderTable(); renderPartners(); renderArchive(); prefillNewSeason();
   }
   function renderCards() {
     var r = calc();
     $('k-income').textContent = taka(r.inc);
     $('k-expense').textContent = taka(r.exp);
+    $('k-pin').textContent = r.pinTotal ? 'পার্টনার জমা: ' + taka(r.pinTotal) : '';
     $('k-net').textContent = taka(r.net);
     $('k-net').style.color = r.net < 0 ? '#ff7088' : '#4fd283';
-    $('k-stock').textContent = 'i. ' + fmt(r.netKatha) + ' কাঠা';
-    $('k-katha').textContent = 'ii. ' + fmt(r.storeMon) + ' মণ মজুত (বিক্রির পর ' + fmt(r.leftMon) + ' মণ)';
+    $('k-stock').textContent = 'মোট: ' + fmt(r.netKatha) + ' কাঠা';
+    $('k-katha').innerHTML = 'মজুত: ' + fmt(r.storeMon) + ' মণ<br>অবশিষ্ট: ' + fmt(r.leftMon) + ' মণ';
     $('k-sold-mon').textContent = 'i. ' + fmt(r.soldMon) + ' মণ';
     $('k-sold-tk').textContent = 'ii. ' + fmt(r.soldTk) + ' টাকা';
   }
@@ -763,5 +804,6 @@
 
   // ===== শুরু =====
   buildMP();
+  bindSeasonForm();
   if (initFirebase()) auth.onAuthStateChanged(onUser);
 })();
