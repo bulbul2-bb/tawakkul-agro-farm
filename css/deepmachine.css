@@ -232,3 +232,12 @@ body.light .pd-top .pd-note .pd-note-h,body.light .pd-top .pd-note .pd-mini.gold
 
 .back-link{font-size:22px}
 @media(max-width:700px){.back-link{font-size:18px}}
+
+/* চুক্তি: বাটন + ভাগের লেখা একই বাক্সে */
+.pd-top .contract{gap:12px;padding:5px 10px}
+/* প্রতি পার্টনার পাবেন: নাম এক সারিতে ৩টা করে */
+.card .pend{display:grid;grid-template-columns:repeat(3,auto);gap:3px 14px;justify-content:center;font-size:13.5px;line-height:1.45}
+.card .pend .all{grid-column:1/-1}
+@media(min-width:1000px){.cards.mini{grid-template-columns:1fr 1fr 1fr 1.75fr 1fr}}
+/* দৈনিক কার্ডের নিচের ছোট লেখা একটু বড় */
+.cards.mini .card small{font-size:15px;font-weight:600}
