@@ -119,7 +119,6 @@
       <div id="box-voucher"><label>ভাউচার / বিলের ছবি (চাইলে)</label><input type="file" id="f-voucher" accept="image/*"></div>
       <div class="btn-cell"><button class="btn btn-primary" id="save-btn" onclick="saveEntry()">Save</button></div>
     </div>
-    <p class="hint">শ্রমিক মজুরিতে জন ও মজুরি দিলে, আর ধান বিক্রিতে মণ ও দর দিলে মোট টাকা নিজে হিসাব হবে। বিলের ছবি দিলে পরে 📎 চেপে দেখা যাবে।</p>
   </section>
 
   <!-- ধানের হিসাব -->
@@ -134,7 +133,7 @@
       </div>
     </div>
 
-    <div class="day-bar"><b>📅 দৈনিক হিসাব</b><input type="date" id="pd-day" onchange="renderAll()"><small>(প্রতিদিনের ধান এখানে দেখাবে, পরের দিন আবার ফাঁকা। মৌসুমের মোট বাঁয়ের বাক্সে)</small></div>
+    <div class="day-bar"><b>📅 দৈনিক হিসাব</b><input type="date" id="pd-day" onchange="renderAll()"></div>
     <div class="cards mini">
       <div class="card"><h4>মোট প্রাপ্ত ধান</h4><p id="pd-recv">০ কাঠা</p></div>
       <div class="card"><h4>মাড়াই + শ্রমিক ভাগ</h4><p id="pd-cut">০ কাঠা</p><small id="pd-cut-sub"></small></div>
@@ -143,7 +142,7 @@
       <div class="card c-blue"><h4>বাকি আছে</h4><p id="pd-stock">০ কাঠা</p><small id="pd-stock-sub"></small></div>
     </div>
 
-    <h4 class="sub-title no-print">ধানের নতুন এন্ট্রি <small style="font-weight:400">(তারিখ ওপরের দৈনিক হিসাবের তারিখই হবে)</small></h4>
+    <h4 class="sub-title no-print">ধানের নতুন এন্ট্রি</h4>
     <div class="form-grid no-print">
       <div>
         <label>ধরন</label>
@@ -201,7 +200,6 @@
         <tbody id="p-tx"></tbody>
       </table>
     </div>
-    <p class="hint">মোট ব্যয় সমান ৬ ভাগে ভাগ হয়। এখনো দিতে হবে = ব্যয়ের ভাগ − জমা দেওয়া টাকা। ধান: মাড়াইয়ের পর মাড়াই ও চমিকের ভাগ বাদে বাকি কাঠা ৬ জনে সমান ভাগ হয়। (কেজি/মণ হিসাব আপনি নিজে বিক্রির সময় করবেন।) পার্টনারের নাম বদলাতে নামের ঘরে ক্লিক করে লিখুন।</p>
     </div>
   </section>
 
