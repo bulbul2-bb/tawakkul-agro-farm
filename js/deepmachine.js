@@ -566,7 +566,7 @@
     entries().forEach(function (e) { if (e.date === day && e.cat === 'p_paddy') given[e.partner || 0] = 1; });
     var pend = [];
     data.partners.forEach(function (nm, i) { if (!given[i]) pend.push(nm); });
-    $('pd-pend').innerHTML = !has ? '' : (pend.length ? pend.map(function (n, i) { return bn(i + 1) + '. ' + esc(n); }).join('<br>') : '✅ সবাইকে দেওয়া হয়েছে');
+    $('pd-pend').innerHTML = !has ? '' : (pend.length ? pend.map(function (n, i) { return '<span>' + bn(i + 1) + '. ' + esc(n) + '</span>'; }).join('') : '<span class="all">✅ সবাইকে দেওয়া হয়েছে</span>');
     $('pd-stock').textContent = kt(dn - dt);
     $('pd-stock-sub').textContent = has && dt ? 'পার্টনাররা নিয়েছেন ' + fmt(dt) + ' কাঠা' : '';
     var list = entries().filter(function (e) { return (CATS[e.cat] || [0, ''])[1] === 'd'; });
