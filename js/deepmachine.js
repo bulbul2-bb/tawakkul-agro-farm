@@ -691,21 +691,17 @@
     $('rows').innerHTML = gs.length ? html : '<tr><td colspan="7" style="color:var(--mut)">এই মৌসুমে এখনো কোনো হিসাব নেই</td></tr>';
   }
   function renderPartners() {
-    var r = calc(), html = '', kShare = r.netKatha / 6;
+    var r = calc(), html = '', kShare = r.netKatha / 6, straw = {};
+    entries().forEach(function (e) { if (e.cat === 'd_straw') { var k = e.partner || 0; (straw[k] = straw[k] || []).push(e.qtyText || ''); } });
     data.partners.forEach(function (n, i) {
       var due = r.share - r.pin[i], kBal = kShare - r.takenK[i];
       html += '<tr><td><input class="pname" value="' + esc(n) + '" onchange="_dmRename(' + i + ',this.value)"></td>' +
         '<td>' + taka(r.share) + '</td><td>' + taka(r.pin[i]) + '</td>' +
         '<td class="' + (due > 0.005 ? 'neg' : 'pos') + '">' + taka(due) + '</td>' +
         '<td>' + fmt(kShare) + '</td><td>' + fmt(r.takenK[i]) + '</td>' +
-        '<td class="' + (kBal < -0.005 ? 'neg' : 'pos') + '">' + fmt(kBal) + '</td></tr>';
+        '<td class="' + (kBal < -0.005 ? 'neg' : 'pos') + '">' + fmt(kBal) + '</td>' +
+        '<td>' + (straw[i] ? esc(straw[i].join(', ')) : '—') + '</td></tr>';
     });
-    var straw = {};
-    entries().forEach(function (e) { if (e.cat === 'd_straw') { var k = e.partner || 0; (straw[k] = straw[k] || []).push(e.qtyText || ''); } });
-    var sk = Object.keys(straw).sort(function (a, b) { return a - b; });
-    html += '<tr class="straw-row"><td><b>🌾 খড়</b></td><td colspan="6" class="l">' + (sk.length ? sk.map(function (k) {
-      return '<span class="straw-chip"><b>' + esc(data.partners[k] || '') + ':</b> ' + esc(straw[k].join(', ')) + '</span>';
-    }).join('') : '<span style="color:var(--mut)">এখনো কেউ খড় নেননি</span>') + '</td></tr>';
     $('p-rows').innerHTML = html;
     $('pt-exp').textContent = taka(r.exp); $('pt-in').textContent = taka(r.pinTotal);
     var list = entries().filter(function (e) { return e.cat === 'p_in'; });
