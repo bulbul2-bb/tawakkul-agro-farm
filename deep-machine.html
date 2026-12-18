@@ -168,13 +168,29 @@
 
   <!-- পার্টনার -->
   <section class="panel" id="partner-panel">
-    <h3 class="sec-title collapsible" onclick="togglePartners()">🤝 ৬ পার্টনারের হিসাব <small>(সমান ১/৬ ভাগ)</small> <span id="pt-arrow" class="no-print">▸</span></h3>
+    <div class="pt-head">
+      <h3 class="sec-title collapsible" onclick="togglePartners()">🤝 ৬ পার্টনারের হিসাব <small>(সমান ১/৬ ভাগ)</small> <span id="pt-arrow" class="no-print">▸</span></h3>
+      <div class="pt-boxes"><div class="pt-box"><span>মোট খরচ</span><b id="pt-exp">৳ ০</b></div><div class="pt-box g"><span>মোট জমা</span><b id="pt-in">৳ ০</b></div></div>
+    </div>
     <div id="partner-body" style="display:none">
     <h4 class="sub-title no-print" style="margin-top:4px">পার্টনারের নতুন জমা</h4>
     <div class="form-grid no-print">
       <div><label>তারিখ</label><input type="date" id="pp-date"></div>
       <div><label>নাম</label><select id="pp-partner"></select></div>
-      <div><label>জমা দিয়েছেন (৳)</label><input type="number" step="0.01" id="pp-amount" placeholder="0"></div>
+      <div><label>ধরন</label>
+        <select id="pp-cat">
+          <option value="" disabled selected>নির্বাচন করুন...</option>
+          <optgroup label="ব্যয়">
+            <option value="e_power">বিদ্যুৎ বিল</option>
+            <option value="e_caretaker">কেয়ারটেকার বেতন</option>
+            <option value="e_labour">শ্রমিক মজুরি</option>
+            <option value="e_elec">ইলেকট্রিক আইটেম মেরামত</option>
+            <option value="e_pump">পাম্প / মাটির নিচের যন্ত্রাংশ মেরামত</option>
+            <option value="e_house">ঘর মেরামত</option>
+            <option value="e_other">অন্যান্য ব্যয়</option>
+          </optgroup>
+        </select></div>
+      <div><label>টাকা (৳)</label><input type="number" step="0.01" id="pp-amount" placeholder="0"></div>
       <div><label>বিবরণ</label><input type="text" id="pp-note" placeholder="বিস্তারিত লিখুন..."></div>
       <div class="btn-cell"><button class="btn btn-primary" id="pp-save" onclick="savePartnerPay()">Save</button></div>
     </div>
@@ -188,7 +204,7 @@
     <h4 class="sub-title">পার্টনারের জমার তালিকা</h4>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>ক্রম</th><th>তারিখ</th><th>নাম</th><th>বিবরণ</th><th>জমা (৳)</th><th class="no-print">অ্যাকশন</th></tr></thead>
+        <thead><tr><th>ক্রম</th><th>তারিখ</th><th>নাম</th><th>ধরন</th><th>বিবরণ</th><th>জমা (৳)</th><th class="no-print">অ্যাকশন</th></tr></thead>
         <tbody id="p-tx"></tbody>
       </table>
     </div>
