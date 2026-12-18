@@ -181,3 +181,21 @@ body.light .hero-btn{color:#7a5b00;background:#fff8e1}
 td,th{text-align:center;vertical-align:middle}
 td.l{text-align:center}
 td .row-btn{display:inline-block;vertical-align:middle}
+
+/* মাস-সাল বাছাই */
+.mp{display:inline-flex;gap:6px;align-items:center}
+.mp select{width:auto;min-width:0;padding:5px 8px;font-size:14px;cursor:pointer}
+.season-bar .mp select{height:34px}
+.edit-box .mp{display:flex;width:100%}.edit-box .mp select{flex:1;width:auto;padding:9px 11px;font-size:16px}
+/* ধানের অংশের ডান পাশের নোট */
+.pd-top{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;margin-bottom:12px}
+.pd-top .contract{flex:1 1 420px;margin-bottom:0}
+.pd-note{flex:0 1 330px;background:var(--panel2);border:1px solid var(--gold);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:4px;font-size:15px}
+.pd-note div{display:flex;justify-content:space-between;gap:12px}.pd-note span{color:var(--mut)}.pd-note b{font-weight:700}
+.pd-note .pd-note-t{border-top:1px dashed var(--line);padding-top:4px;margin-top:2px;color:var(--gold)}.pd-note .pd-note-t span{color:var(--gold)}
+/* গ্রুপের শিরোনাম সারি */
+tr.grp td{background:var(--panel2);text-align:left;font-weight:700;color:var(--gold);padding:8px 12px;border-bottom:1px solid var(--line)}
+body.light tr.grp td{color:#7a5b00;background:#f3efe0}
+@media print{#pd-body{display:block!important}tr.grp td{background:#eee;color:#000}}
+.form-grid input[type=file]{height:42px}
+.cards{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
