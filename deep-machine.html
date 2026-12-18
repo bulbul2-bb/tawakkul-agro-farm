@@ -136,6 +136,7 @@
       <div class="pd-note" id="pd-note"></div>
     </div>
 
+    <div class="day-bar"><b>📅 দৈনিক হিসাব</b><input type="date" id="pd-day" onchange="renderAll()"><small>(প্রতিদিনের ধান এখানে দেখাবে, পরের দিন আবার ফাঁকা। মৌসুমের মোট ডানের বাক্সে)</small></div>
     <div class="cards mini">
       <div class="card"><h4>মোট প্রাপ্ত ধান</h4><p id="pd-recv">০ কাঠা</p></div>
       <div class="card"><h4>মাড়াই + শ্রমিক ভাগ</h4><p id="pd-cut">০ কাঠা</p><small id="pd-cut-sub"></small></div>
@@ -175,22 +176,7 @@
   </section>
 
   <!-- ধান মজুত ও বিক্রি -->
-  <section class="panel" id="store-panel">
-    <h3 class="sec-title">🌾 ধান মজুত ও বিক্রির হিসাব</h3>
-    <div class="cards mini">
-      <div class="card c-blue"><h4>মোট মজুত</h4><p id="ss-store">০ মণ</p></div>
-      <div class="card c-gold"><h4>মোট বিক্রি</h4><p id="ss-sold">০ মণ</p></div>
-      <div class="card c-green"><h4>বিক্রির মোট টাকা</h4><p id="ss-tk">৳ ০</p></div>
-      <div class="card"><h4>বাকি মজুত</h4><p id="ss-left">০ মণ</p></div>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>ক্রম</th><th>তারিখ</th><th>ধরন</th><th>মণ</th><th>দর (প্রতি মণ)</th><th>টাকা</th><th>বিবরণ</th><th class="no-print">অ্যাকশন</th></tr></thead>
-        <tbody id="ss-rows"></tbody>
-      </table>
-    </div>
-    <p class="hint no-print">মজুত ও বিক্রির এন্ট্রি ওপরের "নতুন হিসাব এন্ট্রি" থেকে দিন। এই টাকা মোট আয়/ব্যয়ের হিসাবে যোগ হয় না।</p>
-  </section>
+
 
   <!-- পার্টনার -->
   <section class="panel" id="partner-panel">
