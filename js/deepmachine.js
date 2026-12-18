@@ -495,10 +495,12 @@
     $('paddy-season').textContent = '— ' + sname(season());
     $('ct-mill').textContent = 'মাড়াই মেশিন: ' + (r.millRate ? 'প্রতি ১০০ কাঠায় ' + fmt(r.millRate) + ' কাঠা' : 'এখনো ঠিক হয়নি');
     $('ct-lab').textContent = 'শ্রমিক: ' + (r.labRate ? 'প্রতি ১০০ কাঠায় ' + fmt(r.labRate) + ' কাঠা' : 'এখনো ঠিক হয়নি');
-    $('pd-note').innerHTML = '<div class="pd-note-h">🌾 মৌসুমের মোট ধান</div><div><span>মোট ধান</span><b>' + fmt(r.katha) + ' কাঠা</b></div>' +
-      '<div><span>শ্রমিককে দিলাম</span><b>' + fmt(r.labKatha) + ' কাঠা</b></div>' +
-      '<div><span>মাড়াই মেশিনকে দিলাম</span><b>' + fmt(r.millKatha) + ' কাঠা</b></div>' +
-      '<div class="pd-note-t"><span>মোট বাদ</span><b>' + fmt(r.cutKatha) + ' কাঠা</b></div>';
+    var mini = function (l, v, gold) { return '<div class="pd-mini' + (gold ? ' gold' : '') + '"><span>' + l + '</span><b>' + v + '</b></div>'; };
+    $('pd-note').innerHTML = '<div class="pd-note-h">🌾 মৌসুমের মোট ধান</div>' +
+      mini('মোট ধান', fmt(r.katha) + ' কাঠা') +
+      mini('শ্রমিককে দিলাম', fmt(r.labKatha) + ' কাঠা') +
+      mini('মাড়াই মেশিনকে দিলাম', fmt(r.millKatha) + ' কাঠা') +
+      mini('মোট বাদ', fmt(r.cutKatha) + ' কাঠা', true);
     if (!$('pd-day').value) $('pd-day').value = today();
     var day = $('pd-day').value, dk = 0, dt = 0;
     entries().forEach(function (e) { if (e.date !== day) return; if (e.cat === 'd_recv') dk += e.katha || 0; else if (e.cat === 'p_paddy') dt += e.katha || 0; });
@@ -565,7 +567,7 @@
   window._dmEditP = function (id) {
     var e = season().entries[id]; if (!e) return;
     editPid = id;
-    $('pe-date').value = e.date; $('pe-type').value = e.cat; window.onPaddyType();
+    $('pe-date').value = e.date; $('pd-day').value = e.date; renderPaddy(); $('pe-type').value = e.cat; window.onPaddyType();
     $('pe-qty').value = e.katha || ''; $('pe-straw').value = e.qtyText || ''; $('pe-note').value = e.note || '';
     if (e.partner !== undefined) $('pe-partner').value = e.partner;
     $('pe-save').textContent = 'Update';
@@ -768,5 +770,7 @@
 
   // ===== শুরু =====
   buildMP();
+  $('pd-day').addEventListener('change', function () { if (this.value) $('pe-date').value = this.value; });
+  $('pe-date').addEventListener('change', function () { if (this.value) { $('pd-day').value = this.value; renderAll(); } });
   if (initFirebase()) auth.onAuthStateChanged(onUser);
 })();
