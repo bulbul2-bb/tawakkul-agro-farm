@@ -44,7 +44,7 @@
     <div class="sb-row">
       <div class="season-left">
         <select id="season-select" onchange="switchSeason()"></select>
-        <input type="text" id="season-search" placeholder="মৌসুম খুঁজুন (যেমন: 2027, August)" oninput="filterSeasons()" onkeydown="if(event.key==='Enter')searchSeason()">
+        <input type="text" id="season-search" placeholder="মৌসুম খুঁজুন" oninput="filterSeasons()" onkeydown="if(event.key==='Enter')searchSeason()">
         <button class="btn btn-green" onclick="searchSeason()">Search</button>
       </div>
       <div class="season-right">
@@ -74,7 +74,7 @@
     <div class="card c-red"><h4>মোট ব্যয়</h4><p id="k-expense">৳ ০</p><small id="k-pin"></small></div>
     <div class="card c-blue" id="k-net-card"><h4>নিট লাভ / ক্ষতি</h4><p id="k-net">৳ ০</p></div>
     <div class="card c-gold"><h4>মোট ধান</h4>
-      <div class="k-list"><div id="k-stock">মোট: ০ কাঠা</div><div id="k-katha">মজুত: ০ মণ<br>অবশিষ্ট: ০ মণ</div></div>
+      <div class="k-list"><div id="k-stock">i. মোট: ০ কাঠা</div><div id="k-katha">ii. মজুত: ০ মণ<br>iii. অবশিষ্ট: ০ মণ</div></div>
     </div>
     <div class="card c-gold"><h4>ধান বিক্রি</h4>
       <div class="k-list"><div id="k-sold-mon">i. ০ মণ</div><div id="k-sold-tk">ii. ৳ ০</div></div>
@@ -127,23 +127,14 @@
 
     <div class="pd-top">
       <div class="pd-note" id="pd-note"></div>
-      <div class="contract">
-        <button class="btn btn-ghost no-print" onclick="openContract()">⚙️ শ্রমিক ও মাড়াই মেশিনের ভাগ (চুক্তি)</button>
-        <div class="ct-rates"><span class="ct-item" id="ct-mill"></span><span class="ct-item" id="ct-lab"></span></div>
-      </div>
-    </div>
-
-    <div class="day-bar"><b>📅 দৈনিক হিসাব</b><input type="date" id="pd-day" onchange="renderAll()"></div>
-    <div class="cards mini">
-      <div class="card"><h4>মোট প্রাপ্ত ধান</h4><p id="pd-recv">০ কাঠা</p></div>
-      <div class="card"><h4>মাড়াই + শ্রমিক ভাগ</h4><p id="pd-cut">০ কাঠা</p><small id="pd-cut-sub"></small></div>
-      <div class="card c-green"><h4>পার্টনারদের ভাগ</h4><p id="pd-net">০ কাঠা</p></div>
-      <div class="card c-gold"><h4>প্রতি পার্টনার পাবেন</h4><p id="pd-each">০ কাঠা</p></div>
-      <div class="card c-blue"><h4>বাকি আছে</h4><p id="pd-stock">০ কাঠা</p><small id="pd-stock-sub"></small></div>
+      <div class="contract"><button class="btn btn-ghost no-print" onclick="openContract()">⚙️ ভাগের চুক্তি</button></div>
+      <div class="ct-rates"><span id="ct-mill"></span><span id="ct-lab"></span></div>
     </div>
 
     <h4 class="sub-title no-print">ধানের নতুন এন্ট্রি</h4>
+
     <div class="form-grid no-print">
+      <div><label>📅 তারিখ</label><input type="date" id="pd-day" onchange="renderAll()"></div>
       <div>
         <label>ধরন</label>
         <select id="pe-type" onchange="onPaddyType()">
@@ -158,6 +149,14 @@
       <div id="pe-b-straw" style="display:none"><label>খড়ের পরিমাণ</label><input type="text" id="pe-straw" placeholder="যেমন: ৫ আঁটি"></div>
       <div><label>বিবরণ</label><input type="text" id="pe-note" placeholder="বিস্তারিত লিখুন..."></div>
       <div class="btn-cell"><button class="btn btn-primary" id="pe-save" onclick="savePaddyEntry()">Save</button></div>
+    </div>
+
+    <div class="cards mini">
+      <div class="card"><h4>মোট প্রাপ্ত ধান</h4><p id="pd-recv">০ কাঠা</p></div>
+      <div class="card"><h4>মাড়াই + শ্রমিক ভাগ</h4><p id="pd-cut">০ কাঠা</p><small id="pd-cut-sub"></small></div>
+      <div class="card c-green"><h4>পার্টনারদের ভাগ</h4><p id="pd-net">০ কাঠা</p></div>
+      <div class="card c-gold"><h4>প্রতি পার্টনার পাবেন</h4><p id="pd-each">০ কাঠা</p><div class="pend" id="pd-pend"></div></div>
+      <div class="card c-blue"><h4>বাকি আছে</h4><p id="pd-stock">০ কাঠা</p><small id="pd-stock-sub"></small></div>
     </div>
 
     <h4 class="sub-title collapsible" onclick="togglePD()">ধানের লেনদেন <span id="pd-arrow" class="no-print">▸</span></h4>
