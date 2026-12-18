@@ -475,7 +475,6 @@
     var po = '<option value="" disabled selected>নির্বাচন করুন...</option>' + data.partners.map(function (n, i) { return '<option value="' + i + '">' + esc(n) + '</option>'; }).join('');
     ['pe-partner', 'pp-partner'].forEach(function (id) { var el = $(id), keep = el.value; el.innerHTML = po; if (keep !== '') el.value = keep; });
     if (!$('f-date').value) $('f-date').value = today();
-    if (!$('pe-date').value) $('pe-date').value = today();
     if (!$('pp-date').value) $('pp-date').value = today();
     renderCards(); renderPaddy(); renderTable(); renderPartners(); renderArchive();
   }
@@ -493,8 +492,8 @@
   function renderPaddy() {
     var r = calc();
     $('paddy-season').textContent = '— ' + sname(season());
-    $('ct-mill').textContent = 'মাড়াই মেশিন: ' + (r.millRate ? 'প্রতি ১০০ কাঠায় ' + fmt(r.millRate) + ' কাঠা' : 'এখনো ঠিক হয়নি');
-    $('ct-lab').textContent = 'শ্রমিক: ' + (r.labRate ? 'প্রতি ১০০ কাঠায় ' + fmt(r.labRate) + ' কাঠা' : 'এখনো ঠিক হয়নি');
+    $('ct-mill').textContent = 'মাড়াই মেশিন: ' + (r.millRate ? fmt(r.millRate) + '%' : 'এখনো ঠিক হয়নি');
+    $('ct-lab').textContent = 'শ্রমিক: ' + (r.labRate ? fmt(r.labRate) + '%' : 'এখনো ঠিক হয়নি');
     var mini = function (l, v, gold) { return '<div class="pd-mini' + (gold ? ' gold' : '') + '"><span>' + l + '</span><b>' + v + '</b></div>'; };
     $('pd-note').innerHTML = '<div class="pd-note-h">🌾 মৌসুমের মোট ধান</div>' +
       mini('মোট ধান', fmt(r.katha) + ' কাঠা') +
@@ -545,10 +544,10 @@
   };
   function clearPaddyForm(keepDate) {
     editPid = null; $('pe-qty').value = ''; $('pe-straw').value = ''; $('pe-note').value = '';
-    $('pe-type').value = ''; $('pe-partner').value = ''; $('pe-date').value = keepDate || today(); $('pe-save').textContent = 'Save'; window.onPaddyType();
+    $('pe-type').value = ''; $('pe-partner').value = ''; $('pe-save').textContent = 'Save'; window.onPaddyType();
   }
   window.savePaddyEntry = function () {
-    var c = $('pe-type').value, date = $('pe-date').value;
+    var c = $('pe-type').value, date = $('pd-day').value;
     if (!date) { showAlert('তারিখ দিন'); return; }
     if (!c) { showAlert('ধরন নির্বাচন করুন'); return; }
     var e = { date: date, cat: c, amount: 0, note: $('pe-note').value.trim() };
@@ -567,11 +566,11 @@
   window._dmEditP = function (id) {
     var e = season().entries[id]; if (!e) return;
     editPid = id;
-    $('pe-date').value = e.date; $('pd-day').value = e.date; renderPaddy(); $('pe-type').value = e.cat; window.onPaddyType();
+    $('pd-day').value = e.date; renderPaddy(); $('pe-type').value = e.cat; window.onPaddyType();
     $('pe-qty').value = e.katha || ''; $('pe-straw').value = e.qtyText || ''; $('pe-note').value = e.note || '';
     if (e.partner !== undefined) $('pe-partner').value = e.partner;
     $('pe-save').textContent = 'Update';
-    window.scrollTo({ top: $('pe-date').getBoundingClientRect().top + window.scrollY - 120, behavior: 'smooth' });
+    window.scrollTo({ top: $('pe-type').getBoundingClientRect().top + window.scrollY - 160, behavior: 'smooth' });
   };
   // ----- চুক্তি -----
   window.openContract = function () {
@@ -603,7 +602,6 @@
       if (g.k === 's_store') gt = fmt(sum(g.items, function (e) { return e.mon; })) + ' মণ';
       else if (g.k === 's_sale') gt = fmt(sum(g.items, function (e) { return e.mon; })) + ' মণ · ' + fmt(sum(g.items, function (e) { return e.amount; })) + ' টাকা';
       else gt = '৳ ' + fmt(sum(g.items, function (e) { return e.amount; }));
-      html += grpRow(7, esc(c[0]) + ' · মোট ' + gt);
       g.items.forEach(function (e) {
         n++;
         var amt, qty = '';
@@ -770,7 +768,5 @@
 
   // ===== শুরু =====
   buildMP();
-  $('pd-day').addEventListener('change', function () { if (this.value) $('pe-date').value = this.value; });
-  $('pe-date').addEventListener('change', function () { if (this.value) { $('pd-day').value = this.value; renderAll(); } });
   if (initFirebase()) auth.onAuthStateChanged(onUser);
 })();
