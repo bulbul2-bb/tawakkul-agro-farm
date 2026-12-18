@@ -44,26 +44,15 @@
     <div class="sb-row">
       <div class="season-left">
         <select id="season-select" onchange="switchSeason()"></select>
-        <input type="text" id="season-search" placeholder="মৌসুম খুঁজুন" oninput="filterSeasons()" onkeydown="if(event.key==='Enter')searchSeason()">
+        <input type="text" id="season-search" placeholder="মৌসুম খুঁজুন" list="season-list" autocomplete="off" oninput="filterSeasons()" onkeydown="if(event.key==='Enter')searchSeason()">
         <button class="btn btn-green" onclick="searchSeason()">Search</button>
+        <datalist id="season-list"></datalist>
       </div>
       <div class="season-right">
+        <button class="btn btn-green" onclick="openNewSeason()" title="নতুন মৌসুম যোগ করুন">➕ নতুন মৌসুম</button>
         <button class="btn btn-ghost" onclick="openEdit()" title="নাম বা সময় সংশোধন">✏️ Edit</button>
         <button class="btn btn-danger" onclick="openDelete()" title="কী কী মুছবেন বেছে নিন">🗑 Delete</button>
         <button class="btn btn-ghost" onclick="openArchive()" title="মুছে ফেলা অংশ ফিরিয়ে আনুন">🗂️ Archive <span id="arch-count" class="badge"></span></button>
-      </div>
-    </div>
-    <div class="sb-title sb-title-new">নতুন মৌসুম</div>
-    <div class="sb-row sb-new">
-      <div class="season-right" style="margin-left:0">
-        <select id="new-name">
-          <option value="প্রথম মৌসুম">প্রথম মৌসুম</option>
-          <option value="দ্বিতীয় মৌসুম">দ্বিতীয় মৌসুম</option>
-        </select>
-        <span class="mp" data-mp="new-from"></span>
-        <span class="mini-label">–</span>
-        <span class="mp" data-mp="new-to"></span>
-        <button class="btn btn-green" onclick="createSeason()">+ তৈরি করুন</button>
       </div>
     </div>
   </section>
@@ -265,6 +254,26 @@
     <div class="modal-actions">
       <button class="btn btn-ghost" onclick="closeEdit()">বাতিল</button>
       <button class="btn btn-primary" onclick="saveSeasonEdit()">সংরক্ষণ</button>
+    </div>
+  </div>
+</div>
+
+<!-- নতুন মৌসুম -->
+<div id="ns-modal" class="overlay" onclick="if(event.target===this)closeNewSeason()">
+  <div class="modal-box edit-box">
+    <h3 class="sec-title" style="text-align:center">➕ নতুন মৌসুম</h3>
+    <label>মৌসুম</label>
+    <select id="new-name">
+      <option value="প্রথম মৌসুম">প্রথম মৌসুম</option>
+      <option value="দ্বিতীয় মৌসুম">দ্বিতীয় মৌসুম</option>
+    </select>
+    <label>শুরুর মাস</label>
+    <span class="mp" data-mp="new-from"></span>
+    <label>শেষের মাস</label>
+    <span class="mp" data-mp="new-to"></span>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeNewSeason()">বাতিল</button>
+      <button class="btn btn-primary" onclick="createSeason()">Save</button>
     </div>
   </div>
 </div>
