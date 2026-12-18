@@ -199,3 +199,8 @@ body.light tr.grp td{color:#7a5b00;background:#f3efe0}
 @media print{#pd-body{display:block!important}tr.grp td{background:#eee;color:#000}}
 .form-grid input[type=file]{height:42px}
 .cards{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+
+.mp select{min-width:210px}
+.day-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 0 10px}
+.day-bar input{width:auto}.day-bar small{color:var(--mut)}
+.cards .card p{overflow-wrap:anywhere}
