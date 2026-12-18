@@ -128,7 +128,7 @@
       loginError('ইমেইল বা পাসওয়ার্ড ভুল');
     }).then(function () { $('login-btn').disabled = false; });
   };
-  window.doLogout = function () { if (ref) ref.off(); auth.signOut(); };
+  window.doLogout = function () { if (ref) ref.off(); if (stampsRef) stampsRef.off(); auth.signOut(); };
 
   function onUser(user) {
     if (!user) { data = null; showLogin(); return; }
@@ -139,11 +139,17 @@
     $('user-mail').textContent = user.email;
     hideLogin();
     ref = db.ref(DB_PATH);
+    initStamps();
     ref.on('value', function (snap) {
       var v = snap.val();
       var first = !v;
       data = normalize(v);
       if (first) save();
+      if (data.stamp && data.stamp.img) {
+        var oldS = data.stamp; delete data.stamp;
+        db.ref('deepmachine/stamps/' + uid()).set({ title: 'স্ট্যাম্প', year: oldS.year || 0, img: oldS.img, at: Date.now() });
+        save();
+      }
       renderAll();
     }, function (err) { showAlert('ডেটা পড়া যায়নি: ' + err.message); });
   }
@@ -306,7 +312,7 @@
   function clearForm() {
     editId = null;
     ['f-who', 'f-rate', 'f-amount', 'f-note', 'f-count', 'f-purpose'].forEach(function (i) { $(i).value = ''; });
-    $('f-cat').value = ''; $('f-date').value = today();
+    $('f-cat').value = ''; $('f-partner').value = ''; $('f-date').value = today();
     $('save-btn').textContent = 'Save';
     window.onCatChange();
   }
@@ -325,7 +331,7 @@
       e.purpose = $('f-purpose').value.trim();
       if (!e.purpose) { showAlert($('purpose-label').textContent + ' তা লিখুন'); return; }
     }
-    if (t === 'p') e.partner = parseInt($('f-partner').value, 10) || 0;
+    if (t === 'p') { if ($('f-partner').value === '') { showAlert('পার্টনার নির্বাচন করুন'); return; } e.partner = parseInt($('f-partner').value, 10); }
     var id = editId || uid();
     season().entries[id] = e;
     save(); clearForm(); renderAll();
@@ -390,11 +396,11 @@
     if (!have) { var op = document.createElement('option'); op.value = op.textContent = season().name; sn.appendChild(op); }
     sn.value = season().name;
     $('s-from').value = season().from || ''; $('s-to').value = season().to || '';
-    var po = data.partners.map(function (n, i) { return '<option value="' + i + '">' + esc(n) + '</option>'; }).join('');
-    $('f-partner').innerHTML = po; $('pe-partner').innerHTML = po;
+    var po = '<option value="" disabled selected>নির্বাচন করুন...</option>' + data.partners.map(function (n, i) { return '<option value="' + i + '">' + esc(n) + '</option>'; }).join('');
+    ['f-partner', 'pe-partner'].forEach(function (id) { var el = $(id), keep = el.value; el.innerHTML = po; if (keep !== '') el.value = keep; });
     if (!$('f-date').value) $('f-date').value = today();
     if (!$('pe-date').value) $('pe-date').value = today();
-    renderCards(); renderPaddy(); renderTable(); renderPartners(); renderStamp(); renderArchive();
+    renderCards(); renderPaddy(); renderTable(); renderPartners(); renderArchive();
   }
   function renderCards() {
     var r = calc();
@@ -436,7 +442,7 @@
   };
   function clearPaddyForm() {
     editPid = null; $('pe-qty').value = ''; $('pe-straw').value = ''; $('pe-note').value = '';
-    $('pe-type').value = ''; $('pe-date').value = today(); $('pe-save').textContent = 'Save'; window.onPaddyType();
+    $('pe-type').value = ''; $('pe-partner').value = ''; $('pe-date').value = today(); $('pe-save').textContent = 'Save'; window.onPaddyType();
   }
   window.savePaddyEntry = function () {
     var c = $('pe-type').value, date = $('pe-date').value;
@@ -450,7 +456,7 @@
       e.katha = num($('pe-qty').value);
       if (!e.katha) { showAlert('ধান কত কাঠা তা দিন'); return; }
     }
-    if (c !== 'd_recv') e.partner = parseInt($('pe-partner').value, 10) || 0;
+    if (c !== 'd_recv') { if ($('pe-partner').value === '') { showAlert('নাম নির্বাচন করুন'); return; } e.partner = parseInt($('pe-partner').value, 10); }
     season().entries[editPid || uid()] = e;
     save(); clearPaddyForm(); renderAll();
   };
@@ -516,44 +522,77 @@
     });
     $('p-tx').innerHTML = cn ? tx : '<tr><td colspan="6" style="color:var(--mut)">এখনো কোনো লেনদেন নেই</td></tr>';
   }
+  window.togglePartners = function () {
+    var b = $('partner-body'), open = b.style.display === 'none';
+    b.style.display = open ? 'block' : 'none'; $('pt-arrow').textContent = open ? '▾' : '▸';
+  };
   window._dmRename = function (i, v) {
     v = v.trim(); if (!v) { renderPartners(); return; }
     data.partners[i] = v; save(); renderAll();
   };
 
   // ===== স্ট্যাম্প (শুধু সুরক্ষিত ডাটাবেসে, GitHub-এ নয়) =====
-  function renderStamp() {
-    var st = data.stamp, box = $('stamp-box'), ps = $('print-stamp');
-    if (st && st.img) {
-      box.innerHTML = '<img src="' + st.img + '" alt="stamp">';
-      var yr = st.year ? parseInt(st.year, 10) : 0, nowY = new Date().getFullYear();
-      $('stamp-year').value = yr || '';
-      $('stamp-status').textContent = yr ? (yr >= nowY ? 'মেয়াদ আছে — ' + bn(yr) + ' সাল পর্যন্ত (আর ' + bn(yr - nowY) + ' বছর)' : '⚠️ মেয়াদ শেষ হয়েছে (' + bn(yr) + ')') : 'মেয়াদের সাল দিন';
-      ps.innerHTML = '<img src="' + st.img + '" alt="stamp">';
-    } else {
-      box.innerHTML = '<span>কোনো স্ট্যাম্প নেই</span>';
-      $('stamp-status').textContent = ''; ps.innerHTML = '';
-    }
+  var stampsRef = null, stamps = {}, editStampId = null;
+  function initStamps() {
+    if (stampsRef) stampsRef.off();
+    stampsRef = db.ref('deepmachine/stamps');
+    stampsRef.on('value', function (snap) { stamps = snap.val() || {}; renderStamps(); },
+      function (err) { showAlert('স্ট্যাম্প পড়া যায়নি: ' + err.message); });
   }
-  window.uploadStamp = function () {
-    var f = $('stamp-file').files[0]; if (!f) return;
+  function stampStatus(y) {
+    var yr = parseInt(y, 10) || 0, nowY = new Date().getFullYear();
+    if (!yr) return { t: 'মেয়াদের সাল দেওয়া নেই', c: '' };
+    return yr >= nowY ? { t: 'মেয়াদ আছে — ' + bn(yr) + ' সাল পর্যন্ত (আর ' + bn(yr - nowY) + ' বছর)', c: 'pos' } : { t: '⚠️ মেয়াদ শেষ (' + bn(yr) + ')', c: 'neg' };
+  }
+  function renderStamps() {
+    var ids = Object.keys(stamps).sort(function (a, b) { return (stamps[b].at || 0) - (stamps[a].at || 0); });
+    $('stamp-count').textContent = ids.length ? bn(ids.length) : '';
+    if (!ids.length) { $('st-list').innerHTML = '<p class="hint" style="text-align:center">এখনো কোনো স্ট্যাম্প নেই। ওপর থেকে যোগ করুন।</p>'; return; }
+    $('st-list').innerHTML = '<div class="st-grid">' + ids.map(function (k) {
+      var s = stamps[k], st = stampStatus(s.year);
+      return '<div class="st-card"><img src="' + s.img + '" alt="" onclick="_dmBig(\'' + k + '\')">' +
+        '<b>' + esc(s.title || 'স্ট্যাম্প') + '</b><div class="' + st.c + '">' + st.t + '</div>' +
+        '<div class="arch-btns" style="justify-content:center"><button class="row-btn" onclick="_dmStampEdit(\'' + k + '\')">✏️</button><button class="row-btn" onclick="_dmStampDel(\'' + k + '\')">🗑</button></div></div>';
+    }).join('') + '</div>';
+  }
+  function resetStampForm() { editStampId = null; $('st-title').value = ''; $('st-file').value = ''; $('st-year').value = ''; $('st-save').textContent = 'Add'; }
+  window.openStamps = function () { renderStamps(); $('stamp-modal').style.display = 'flex'; };
+  window.closeStamps = function () { $('stamp-modal').style.display = 'none'; resetStampForm(); };
+  function compress(file, cb) {
     var rd = new FileReader();
     rd.onload = function () {
       var img = new Image();
       img.onload = function () {
-        var m = 700, w = img.width, h = img.height, s = Math.min(1, m / Math.max(w, h));
-        var cv = document.createElement('canvas'); cv.width = Math.round(w * s); cv.height = Math.round(h * s);
+        var m = 900, s = Math.min(1, m / Math.max(img.width, img.height));
+        var cv = document.createElement('canvas'); cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
         cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-        data.stamp = data.stamp || {};
-        data.stamp.img = cv.toDataURL('image/jpeg', 0.72);
-        save(); renderStamp(); $('stamp-file').value = '';
+        cb(cv.toDataURL('image/jpeg', 0.72));
       };
       img.src = rd.result;
     };
-    rd.readAsDataURL(f);
+    rd.readAsDataURL(file);
+  }
+  window.saveStamp = function () {
+    var title = $('st-title').value.trim(), f = $('st-file').files[0], year = num($('st-year').value);
+    if (!title) { showAlert('নাম বা বিবরণ লিখুন'); return; }
+    if (!editStampId && !f) { showAlert('স্ট্যাম্পের ছবি বেছে নিন'); return; }
+    function done(img) {
+      var id = editStampId || uid(), old = stamps[id] || {};
+      var rec = { title: title, year: year || 0, img: img || old.img, at: old.at || Date.now() };
+      stampsRef.child(id).set(rec).then(function () { resetStampForm(); }).catch(function (e) { showAlert('সেভ হয়নি: ' + e.message); });
+    }
+    if (f) compress(f, done); else done(null);
   };
-  window.saveStampYear = function () { data.stamp = data.stamp || {}; data.stamp.year = num($('stamp-year').value); save(); renderStamp(); };
-  window.removeStamp = function () { showConfirm('স্ট্যাম্প মুছে ফেলবেন?', function () { delete data.stamp; save(); renderStamp(); }); };
+  window._dmStampEdit = function (id) {
+    var s = stamps[id]; if (!s) return;
+    editStampId = id; $('st-title').value = s.title || ''; $('st-year').value = s.year || ''; $('st-file').value = '';
+    $('st-save').textContent = 'Update';
+  };
+  window._dmStampDel = function (id) {
+    $('stamp-modal').style.display = 'none';
+    showConfirm('এই স্ট্যাম্প মুছে ফেলবেন?', function () { stampsRef.child(id).remove(); window.openStamps(); });
+  };
+  window._dmBig = function (id) { var s = stamps[id]; if (!s) return; $('img-big').src = s.img; $('img-modal').style.display = 'flex'; };
 
   // ===== Excel =====
   window.exportExcel = function () {
