@@ -241,3 +241,16 @@ body.light .pd-top .pd-note .pd-note-h,body.light .pd-top .pd-note .pd-mini.gold
 @media(min-width:1000px){.cards.mini{grid-template-columns:1fr 1fr 1fr 1.75fr 1fr}}
 /* দৈনিক কার্ডের নিচের ছোট লেখা একটু বড় */
 .cards.mini .card small{font-size:15px;font-weight:600}
+
+/* মৌসুম খোঁজার বক্স: ক্লিক করলে পুরো তালিকা */
+.ss-wrap{position:relative}
+.season-bar .season-left .ss-wrap input[type=text]{width:310px;padding-right:26px;cursor:pointer}
+.ss-arrow{position:absolute;right:9px;top:50%;transform:translateY(-50%);color:var(--mut);pointer-events:none;font-size:13px}
+.ss-list{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);max-height:260px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 22px rgba(0,0,0,.3);z-index:60;min-width:310px}
+.ss-item{padding:8px 12px;cursor:pointer;font-size:15px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ss-item:last-child{border-bottom:none}
+.ss-item:hover{background:var(--panel2)}
+.ss-item.cur{font-weight:700;color:var(--gold)}
+body.light .ss-item.cur{color:#7a5b00}
+.ss-none{padding:8px 12px;color:var(--mut)}
+@media(max-width:700px){.season-bar .season-left .ss-wrap input[type=text]{width:100%}.ss-wrap{flex:1 1 200px}}
