@@ -492,8 +492,8 @@
   function renderPaddy() {
     var r = calc();
     $('paddy-season').textContent = '— ' + sname(season());
-    $('ct-mill').textContent = 'মাড়াই মেশিন: ' + (r.millRate ? fmt(r.millRate) + '%' : 'এখনো ঠিক হয়নি');
-    $('ct-lab').textContent = 'শ্রমিক: ' + (r.labRate ? fmt(r.labRate) + '%' : 'এখনো ঠিক হয়নি');
+    $('ct-mill').textContent = 'মাড়াই মেশিন: ' + (r.millRate ? fmt(r.millRate) + '% (কাঠা)' : 'এখনো ঠিক হয়নি');
+    $('ct-lab').textContent = 'শ্রমিক: ' + (r.labRate ? fmt(r.labRate) + '% (কাঠা)' : 'এখনো ঠিক হয়নি');
     var mini = function (l, v, gold) { return '<div class="pd-mini' + (gold ? ' gold' : '') + '"><span>' + l + '</span><b>' + v + '</b></div>'; };
     $('pd-note').innerHTML = '<div class="pd-note-h">🌾 মৌসুমের মোট ধান</div>' +
       mini('মোট ধান', fmt(r.katha) + ' কাঠা') +
@@ -504,13 +504,14 @@
     var day = $('pd-day').value, dk = 0, dt = 0;
     entries().forEach(function (e) { if (e.date !== day) return; if (e.cat === 'd_recv') dk += e.katha || 0; else if (e.cat === 'p_paddy') dt += e.katha || 0; });
     var dm = dk * r.millRate / 100, dl = dk * r.labRate / 100, dn = dk - dm - dl;
-    $('pd-recv').textContent = fmt(dk) + ' কাঠা';
-    $('pd-cut').textContent = fmt(dm + dl) + ' কাঠা';
-    $('pd-cut-sub').textContent = 'মাড়াই ' + fmt(dm) + ' + শ্রমিক ' + fmt(dl);
-    $('pd-net').textContent = fmt(dn) + ' কাঠা';
-    $('pd-each').textContent = fmt(dn / 6) + ' কাঠা';
-    $('pd-stock').textContent = fmt(dn - dt) + ' কাঠা';
-    $('pd-stock-sub').textContent = dt ? 'পার্টনাররা নিয়েছেন ' + fmt(dt) + ' কাঠা' : '';
+    var has = dk > 0, kt = function (v) { return has ? fmt(v) + ' কাঠা' : ''; };
+    $('pd-recv').textContent = kt(dk);
+    $('pd-cut').textContent = kt(dm + dl);
+    $('pd-cut-sub').textContent = has ? 'মাড়াই ' + fmt(dm) + ' + শ্রমিক ' + fmt(dl) : '';
+    $('pd-net').textContent = kt(dn);
+    $('pd-each').textContent = kt(dn / 6);
+    $('pd-stock').textContent = kt(dn - dt);
+    $('pd-stock-sub').textContent = has && dt ? 'পার্টনাররা নিয়েছেন ' + fmt(dt) + ' কাঠা' : '';
     var list = entries().filter(function (e) { return (CATS[e.cat] || [0, ''])[1] === 'd'; });
     var TYPE = ['d_recv', 'p_paddy', 'd_straw'];
     list.sort(function (a, b) {
@@ -526,11 +527,6 @@
       var q = e.cat === 'd_straw' ? esc(e.qtyText || '') : fmt(e.katha || 0) + ' কাঠা';
       html += '<tr><td>' + bn(i + 1) + '</td><td>' + fdate(e.date) + '</td><td>' + esc(c[0]) + '</td><td>' + nm + '</td><td>' + q + '</td><td>' + esc(e.note || '—') + '</td>' + actBtns(e, '_dmEditP') + '</tr>';
     });
-    if (list.length) {
-      var gotK = sum(list, function (e) { return e.cat === 'd_recv' ? e.katha : 0; });
-      var gaveK = sum(list, function (e) { return e.cat === 'p_paddy' ? e.katha : 0; });
-      html += grpRow(7, 'মোট ধান পেলাম ' + fmt(gotK) + ' কাঠা · পার্টনারদের দিলাম ' + fmt(gaveK) + ' কাঠা');
-    }
     $('pd-rows').innerHTML = list.length ? html : '<tr><td colspan="7" style="color:var(--mut)">এখনো কোনো ধানের লেনদেন নেই</td></tr>';
   }
   window.togglePD = function () { var b = $('pd-body'), o = b.style.display === 'none'; b.style.display = o ? 'block' : 'none'; $('pd-arrow').textContent = o ? '▾' : '▸'; };
@@ -631,7 +627,6 @@
     list.forEach(function (e, i) {
       tx += '<tr><td>' + bn(i + 1) + '</td><td>' + fdate(e.date) + '</td><td>' + esc(data.partners[e.partner || 0] || '') + '</td><td>' + esc(e.note || '—') + '</td><td>৳ ' + fmt(e.amount) + '</td>' + actBtns(e, '_dmEditPP') + '</tr>';
     });
-    if (list.length) tx += grpRow(6, 'মোট জমা ৳ ' + fmt(sum(list, function (e) { return e.amount; })));
     $('p-tx').innerHTML = list.length ? tx : '<tr><td colspan="6" style="color:var(--mut)">এখনো কোনো জমা নেই</td></tr>';
   }
   window.togglePartners = function () {
