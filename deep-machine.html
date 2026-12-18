@@ -130,8 +130,7 @@
       <div class="pd-note" id="pd-note"></div>
       <div class="contract">
         <button class="btn btn-ghost no-print" onclick="openContract()">⚙️ শ্রমিক ও মাড়াই মেশিনের ভাগ (চুক্তি)</button>
-        <span class="ct-item" id="ct-mill"></span>
-        <span class="ct-item" id="ct-lab"></span>
+        <div class="ct-rates"><span class="ct-item" id="ct-mill"></span><span class="ct-item" id="ct-lab"></span></div>
       </div>
     </div>
 
@@ -144,9 +143,8 @@
       <div class="card c-blue"><h4>বাকি আছে</h4><p id="pd-stock">০ কাঠা</p><small id="pd-stock-sub"></small></div>
     </div>
 
-    <h4 class="sub-title no-print">ধানের নতুন এন্ট্রি</h4>
+    <h4 class="sub-title no-print">ধানের নতুন এন্ট্রি <small style="font-weight:400">(তারিখ ওপরের দৈনিক হিসাবের তারিখই হবে)</small></h4>
     <div class="form-grid no-print">
-      <div><label>তারিখ</label><input type="date" id="pe-date"></div>
       <div>
         <label>ধরন</label>
         <select id="pe-type" onchange="onPaddyType()">
