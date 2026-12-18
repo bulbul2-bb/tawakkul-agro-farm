@@ -34,6 +34,7 @@
       <div class="hero-tag">SINCE 1986 · PURE WATER · GREEN HARVEST</div>
       <div class="hero-season" id="hero-season"></div>
     </div>
+    <button class="hero-btn no-print" onclick="openStamps()">📜 চুক্তি <span id="stamp-count" class="badge"></span></button>
   </header>
   <div class="ornament"><span class="line"></span><span class="dots"><i></i><b></b><i></i></span><span class="line"></span></div>
 
@@ -147,7 +148,7 @@
           <option value="d_straw">খড় দিয়েছি</option>
         </select>
       </div>
-      <div id="pe-b-partner" style="display:none"><label>কাকে</label><select id="pe-partner"></select></div>
+      <div id="pe-b-partner" style="display:none"><label>নাম</label><select id="pe-partner"></select></div>
       <div id="pe-b-qty" style="display:none"><label>ধান (কাঠা)</label><input type="number" step="0.01" id="pe-qty" placeholder="0"></div>
       <div id="pe-b-straw" style="display:none"><label>খড়ের পরিমাণ</label><input type="text" id="pe-straw" placeholder="যেমন: ৫ আঁটি"></div>
       <div><label>বিবরণ</label><input type="text" id="pe-note" placeholder="বিস্তারিত লিখুন..."></div>
@@ -157,7 +158,7 @@
     <h4 class="sub-title">ধানের লেনদেন</h4>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>তারিখ</th><th>ধরন</th><th>কাকে</th><th>পরিমাণ</th><th>বিবরণ</th><th class="no-print">অ্যাকশন</th></tr></thead>
+        <thead><tr><th>তারিখ</th><th>ধরন</th><th>নাম</th><th>পরিমাণ</th><th>বিবরণ</th><th class="no-print">অ্যাকশন</th></tr></thead>
         <tbody id="pd-rows"></tbody>
       </table>
     </div>
@@ -165,7 +166,8 @@
 
   <!-- পার্টনার -->
   <section class="panel" id="partner-panel">
-    <h3 class="sec-title">🤝 ৬ পার্টনারের হিসাব <small>(সমান ১/৬ ভাগ)</small></h3>
+    <h3 class="sec-title collapsible" onclick="togglePartners()">🤝 ৬ পার্টনারের হিসাব <small>(সমান ১/৬ ভাগ)</small> <span id="pt-arrow" class="no-print">▸</span></h3>
+    <div id="partner-body" style="display:none">
     <div class="table-wrap">
       <table>
         <thead><tr><th>পার্টনার</th><th>ব্যয়ের ভাগ (৳)</th><th>জমা দিয়েছেন (৳)</th><th>এখনো দিতে হবে (৳)</th><th>ধানের ভাগ (কাঠা)</th><th>ধান নিয়েছেন (কাঠা)</th><th>ধান বাকি (কাঠা)</th></tr></thead>
@@ -180,23 +182,10 @@
       </table>
     </div>
     <p class="hint">মোট ব্যয় সমান ৬ ভাগে ভাগ হয়। এখনো দিতে হবে = ব্যয়ের ভাগ − জমা দেওয়া টাকা। ধান: মাড়াইয়ের পর মাড়াই ও চমিকের ভাগ বাদে বাকি কাঠা ৬ জনে সমান ভাগ হয়। (কেজি/মণ হিসাব আপনি নিজে বিক্রির সময় করবেন।) পার্টনারের নাম বদলাতে নামের ঘরে ক্লিক করে লিখুন।</p>
-  </section>
-
-  <!-- স্ট্যাম্প -->
-  <section class="panel no-print" id="stamp-panel">
-    <h3 class="sec-title">📜 চুক্তির স্ট্যাম্প <small>(শুধু আপনি দেখতে পাবেন)</small></h3>
-    <div class="stamp-grid">
-      <div class="stamp-box" id="stamp-box"><span>কোনো স্ট্যাম্প নেই</span></div>
-      <div class="stamp-ctl">
-        <label>স্ট্যাম্প ছবি নির্বাচন</label>
-        <input type="file" id="stamp-file" accept="image/*" onchange="uploadStamp()">
-        <label style="margin-top:10px">মেয়াদ (সাল পর্যন্ত)</label>
-        <input type="number" id="stamp-year" placeholder="যেমন: 2030" onchange="saveStampYear()">
-        <p id="stamp-status" class="hint"></p>
-        <button class="btn btn-ghost" onclick="removeStamp()">🗑 স্ট্যাম্প মুছুন</button>
-      </div>
     </div>
   </section>
+
+
 
   <!-- তালিকা -->
   <div class="table-head">
@@ -213,8 +202,6 @@
       <tbody id="rows"></tbody>
     </table>
   </div>
-
-  <div class="print-stamp" id="print-stamp"></div>
   <footer class="foot">Developed by <span>Mahbub Alam Bulbul</span></footer>
 </div>
 
@@ -264,6 +251,22 @@
     </div>
   </div>
 </div>
+
+<!-- স্ট্যাম্প বক্স -->
+<div id="stamp-modal" class="overlay" onclick="if(event.target===this)closeStamps()">
+  <div class="modal-box stamp-modal-box">
+    <h3 class="sec-title" style="text-align:center">📜 চুক্তির স্ট্যাম্প <small>(শুধু আপনি দেখতে পাবেন)</small></h3>
+    <div class="form-grid st-form">
+      <div><label>নাম / বিবরণ</label><input type="text" id="st-title" placeholder="যেমন: জমির মালিক রহিম"></div>
+      <div><label>স্ট্যাম্পের ছবি</label><input type="file" id="st-file" accept="image/*"></div>
+      <div><label>মেয়াদ (সাল পর্যন্ত)</label><input type="number" id="st-year" placeholder="2030"></div>
+      <div class="btn-cell"><button class="btn btn-primary" id="st-save" onclick="saveStamp()">Add</button></div>
+    </div>
+    <div id="st-list"></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeStamps()">বন্ধ করুন</button></div>
+  </div>
+</div>
+<div id="img-modal" class="overlay" onclick="this.style.display='none'"><img id="img-big" alt="" style="max-width:95%;max-height:92vh;border-radius:10px"></div>
 
 <!-- চুক্তি বক্স -->
 <div id="contract-modal" class="overlay" onclick="if(event.target===this)closeContract()">
