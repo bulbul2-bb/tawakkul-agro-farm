@@ -295,7 +295,18 @@
     var s = season(); s.name = $('s-name').value; s.from = f; s.to = t;
     $('edit-modal').style.display = 'none'; save(); renderAll();
   };
-  function cnt(fn) { var n = 0; entries().forEach(function (e) { var t = CATS[e.cat] && CATS[e.cat][1]; if (fn(t)) n++; }); return n; }
+  // শেয়ার্ড ব্যয় (৬ পার্টনারের ভাগ হয়): বুলবুলের নিজস্ব হিসাবেও যায়, পার্টনারের তালিকাতেও যায়
+  var SHARED = ['e_power', 'e_caretaker', 'e_labour', 'e_elec', 'e_pump', 'e_house'];
+  function isSh(e) { return e.sh !== undefined ? !!e.sh : SHARED.indexOf(e.cat) >= 0; }
+  function payer(e) { return e.partner || 0; }
+  // কোন গ্রুপের এন্ট্রি: অন্য পার্টনারের দেওয়া শেয়ার্ড ব্যয় = 'p' (শুধু পার্টনারের তালিকায়)
+  function etype(e) {
+    var t = CATS[e.cat] && CATS[e.cat][1];
+    if (t === 'e' && isSh(e) && payer(e) !== 0) return 'p';
+    return t;
+  }
+  function inPartnerList(e) { var t = CATS[e.cat] && CATS[e.cat][1]; return e.cat === 'p_in' || t === 'd' || (t === 'e' && isSh(e)); }
+  function cnt(fn) { var n = 0; entries().forEach(function (e) { if (fn(etype(e))) n++; }); return n; }
   window.openDelete = function () {
     $('del-season').textContent = sname(season());
     for (var i = 1; i <= 6; i++) $('dl-' + i).checked = false;
@@ -329,7 +340,7 @@
       } else {
         var all = sel.indexOf(5) >= 0, ie = sel.indexOf(1) >= 0, pt = sel.indexOf(4) >= 0, pd = sel.indexOf(2) >= 0, gone = {};
         Object.keys(s.entries).forEach(function (k) {
-          var t = CATS[s.entries[k].cat] && CATS[s.entries[k].cat][1];
+          var t = etype(s.entries[k]);
           if (all || (ie && (t === 'e' || t === 'i' || t === 's')) || (pt && t === 'p') || (pd && t === 'd')) { gone[k] = s.entries[k]; delete s.entries[k]; }
         });
         rec.payload.entries = JSON.parse(JSON.stringify(gone));
@@ -355,7 +366,7 @@
     if (!l.length) html = '<p class="hint" style="text-align:center">আর্কাইভ খালি। কিছু মুছলে এখানে জমা হবে।</p>';
     l.forEach(function (r) {
       var p = r.payload || {}, ents = p.entries || (p.season ? p.season.entries : {}) || {}, ie = 0, pt = 0, pd = 0;
-      Object.keys(ents).forEach(function (k) { var t = CATS[ents[k].cat] && CATS[ents[k].cat][1]; if (t === 'p') pt++; else if (t === 'd') pd++; else ie++; });
+      Object.keys(ents).forEach(function (k) { var t = etype(ents[k]); if (t === 'p') pt++; else if (t === 'd') pd++; else ie++; });
       html += '<div class="arch-item"><b class="arch-t">' + esc(r.sname) + '</b>' +
         '<div>🕒 মোছা হয়েছে: ' + fdt(r.at) + '</div>' +
         '<div>🗑 যা মোছা হয়েছে: ' + esc(r.what.join(', ')) + '</div>' +
@@ -438,6 +449,7 @@
       if (c === 's_sale') e.rate = num($('f-rate').value);
       if (!amount) { showAlert('টাকার পরিমাণ দিন'); return; }
     }
+    if (SHARED.indexOf(c) >= 0) { e.sh = true; e.partner = 0; } else if (c === 'e_other') e.sh = false;
     if (c === 'e_caretaker') e.who = $('f-who').value.trim();
     if (c === 'e_other' || c === 'i_other') {
       e.purpose = $('f-purpose').value.trim();
@@ -478,18 +490,23 @@
   };
   // ----- পার্টনারের জমা (পার্টনার অংশের ফর্ম) -----
   var editPPid = null;
-  function clearPP() { editPPid = null; $('pp-amount').value = ''; $('pp-note').value = ''; $('pp-partner').value = ''; $('pp-date').value = defDate(); $('pp-save').textContent = 'Save'; }
+  function clearPP() { editPPid = null; $('pp-amount').value = ''; $('pp-note').value = ''; $('pp-partner').value = ''; $('pp-cat').value = ''; $('pp-date').value = defDate(); $('pp-save').textContent = 'Save'; }
   window.savePartnerPay = function () {
-    var date = $('pp-date').value, p = $('pp-partner').value, amt = num($('pp-amount').value);
+    var date = $('pp-date').value, p = $('pp-partner').value, c = $('pp-cat').value, amt = num($('pp-amount').value);
+    var old = editPPid ? season().entries[editPPid] : null;
     if (!date) { showAlert('তারিখ দিন'); return; }
     if (p === '') { showAlert('নাম নির্বাচন করুন'); return; }
+    if (!c && !(old && old.cat === 'p_in')) { showAlert('ধরন নির্বাচন করুন'); return; }
     if (!amt) { showAlert('টাকার পরিমাণ দিন'); return; }
-    season().entries[editPPid || uid()] = { date: date, cat: 'p_in', amount: amt, partner: parseInt(p, 10), note: $('pp-note').value.trim() };
+    var e = { date: date, cat: c || 'p_in', amount: amt, partner: parseInt(p, 10), note: $('pp-note').value.trim() };
+    if (c) e.sh = true;
+    if (old && old.voucher) e.voucher = true;
+    season().entries[editPPid || uid()] = e;
     save(); clearPP(); renderAll();
   };
   window._dmEditPP = function (id) {
     var e = season().entries[id]; if (!e) return;
-    editPPid = id; $('pp-date').value = e.date; $('pp-partner').value = e.partner; $('pp-amount').value = e.amount || ''; $('pp-note').value = e.note || '';
+    editPPid = id; $('pp-date').value = e.date; $('pp-partner').value = e.partner || 0; $('pp-cat').value = e.cat === 'p_in' ? '' : e.cat; $('pp-amount').value = e.amount || ''; $('pp-note').value = e.note || '';
     $('pp-save').textContent = 'Update';
     window.scrollTo({ top: $('pp-date').getBoundingClientRect().top + window.scrollY - 120, behavior: 'smooth' });
   };
@@ -507,10 +524,14 @@
   function z6() { return [0, 0, 0, 0, 0, 0]; }
   function calc() {
     var r = { inc: 0, exp: 0, pin: z6(), takenK: z6(), katha: 0, storeMon: 0, soldMon: 0, soldTk: 0 };
+    var sharedExp = 0;
     entries().forEach(function (e) {
       var t = CATS[e.cat] && CATS[e.cat][1];
-      if (t === 'i') r.inc += e.amount;
-      else if (t === 'e') r.exp += e.amount;
+      if (t === 'e') {
+        if (isSh(e)) { sharedExp += e.amount; r.pin[payer(e)] += e.amount; }
+        if (etype(e) !== 'p') r.exp += e.amount;
+      }
+      else if (t === 'i') r.inc += e.amount;
       else if (e.cat === 'p_in') r.pin[e.partner || 0] += e.amount;
       else if (e.cat === 'p_paddy') r.takenK[e.partner || 0] += e.katha || 0;
       else if (e.cat === 'd_recv') r.katha += e.katha || 0;
@@ -518,9 +539,10 @@
       else if (e.cat === 's_sale') { r.soldMon += e.mon || 0; r.soldTk += e.amount || 0; }
     });
     r.inc += r.soldTk;
+    r.sharedExp = sharedExp;
     r.pinTotal = r.pin.reduce(function (a, b) { return a + b; }, 0);
     r.net = r.inc - r.exp;
-    r.share = (r.exp - r.inc) / 6;
+    r.share = sharedExp / 6;
     var p = season().paddy;
     r.millRate = p.mill || 0; r.labRate = p.labour || 0;
     r.millKatha = r.katha * r.millRate / 100; r.labKatha = r.katha * r.labRate / 100;
@@ -645,14 +667,14 @@
     if (e.who) d.push(e.who);
     if (e.cat === 'e_labour' && e.count) d.push(bn(e.count) + ' জন × ৳ ' + fmt(e.rate || 0));
     if (e.purpose) d.push(e.purpose);
-    if (e.partner !== undefined && data.partners) d.push(data.partners[e.partner] || '');
+    if (e.partner !== undefined && data.partners && CATS[e.cat][1] !== 'e') d.push(data.partners[e.partner] || '');
     if (e.note) d.push(e.note);
     return d;
   }
   function rawQty(e) { return ''; }
-  function moneyList() { return entries().filter(function (e) { var t = (CATS[e.cat] || [0, 'e'])[1]; return t === 'e' || t === 'i'; }); }
+  function moneyList() { return entries().filter(function (e) { var t = etype(e); return t === 'e' || t === 'i'; }); }
   function renderTable() {
-    var list = entries().filter(function (e) { var t = (CATS[e.cat] || [0, 'e'])[1]; return t === 'e' || t === 'i' || t === 's'; });
+    var list = entries().filter(function (e) { var t = etype(e); return t === 'e' || t === 'i' || t === 's'; });
     var gs = groups(list, function (e) { return e.cat; }, function (a, b) { return catIdx(a) - catIdx(b); });
     var html = '', n = 0;
     gs.forEach(function (g) {
@@ -683,21 +705,26 @@
         '<td class="' + (kBal < -0.005 ? 'neg' : 'pos') + '">' + fmt(kBal) + '</td></tr>';
     });
     $('p-rows').innerHTML = html;
-    $('pt-exp').textContent = taka(r.exp); $('pt-in').textContent = taka(r.pinTotal);
-    var TY = ['p_in', 'd_recv', 'p_paddy', 'd_straw'];
-    var list = entries().filter(function (e) { return TY.indexOf(e.cat) >= 0; });
+    $('pt-exp').textContent = taka(r.sharedExp); $('pt-in').textContent = taka(r.pinTotal);
+    var TY = ['e', 'p_in', 'd_recv', 'p_paddy', 'd_straw'];
+    function tk(e) { return (CATS[e.cat][1] === 'e') ? 'e' : e.cat; }
+    var list = entries().filter(inPartnerList);
     list.sort(function (a, b) {
-      var ta = TY.indexOf(a.cat), tb = TY.indexOf(b.cat);
+      var ta = TY.indexOf(tk(a)), tb = TY.indexOf(tk(b));
       if (ta !== tb) return ta - tb;
+      if (ta === 0 && catIdx(a.cat) !== catIdx(b.cat)) return catIdx(a.cat) - catIdx(b.cat);
       var pa = a.partner !== undefined ? a.partner : -1, pb = b.partner !== undefined ? b.partner : -1;
       return (pa - pb) || byDate(a, b);
     });
     var tx = '';
     list.forEach(function (e, i) {
+      var isE = CATS[e.cat][1] === 'e';
       var lab = e.cat === 'p_in' ? 'টাকা জমা' : CATS[e.cat][0];
       var nm = e.cat === 'd_recv' ? '—' : esc(data.partners[e.partner || 0] || '');
-      var q = e.cat === 'p_in' ? fmt(e.amount) + ' টাকা' : e.cat === 'd_straw' ? esc(e.qtyText || '') + ' খড়' : fmt(e.katha || 0) + ' কাঠা';
-      tx += '<tr><td>' + bn(i + 1) + '</td><td>' + fdate(e.date) + '</td><td>' + esc(lab) + '</td><td>' + nm + '</td><td>' + q + '</td><td>' + esc(e.note || '—') + '</td>' + actBtns(e, e.cat === 'p_in' ? '_dmEditPP' : '_dmEditP') + '</tr>';
+      var q = (isE || e.cat === 'p_in') ? fmt(e.amount) + ' টাকা' : e.cat === 'd_straw' ? esc(e.qtyText || '') + ' খড়' : fmt(e.katha || 0) + ' কাঠা';
+      var ds = isE ? [e.who, e.purpose, e.note].filter(Boolean).join(' · ') : (e.note || '');
+      var fn = (isE && payer(e) === 0) ? '_dmEdit' : (isE || e.cat === 'p_in') ? '_dmEditPP' : '_dmEditP';
+      tx += '<tr><td>' + bn(i + 1) + '</td><td>' + fdate(e.date) + '</td><td>' + esc(lab) + '</td><td>' + nm + '</td><td>' + q + '</td><td>' + esc(ds || '—') + '</td>' + actBtns(e, fn) + '</tr>';
     });
     $('p-tx').innerHTML = list.length ? tx : '<tr><td colspan="7" style="color:var(--mut)">এখনো কোনো লেনদেন নেই</td></tr>';
   }
@@ -802,7 +829,7 @@
       h += row(['', fdate(e.date), c[0], [who, e.note].filter(Boolean).join(' · '), e.cat === 'd_straw' ? (e.qtyText || '') : fmt(e.katha || 0) + ' কাঠা', '', '']);
     });
     h += '<tr><td colspan="7"></td></tr><tr><td colspan="7" style="' + bd + '">পার্টনারের জমা</td></tr>';
-    entries().filter(function (e) { return e.cat === 'p_in'; }).forEach(function (e) { h += row(['', fdate(e.date), data.partners[e.partner || 0] || '', e.note || '', '', '', fmt(e.amount)]); });
+    entries().filter(function (e) { return e.cat === 'p_in' || (CATS[e.cat][1] === 'e' && isSh(e)); }).forEach(function (e) { h += row(['', fdate(e.date), data.partners[e.partner || 0] || '', [e.cat === 'p_in' ? '' : CATS[e.cat][0], e.note].filter(Boolean).join(' · '), '', '', fmt(e.amount)]); });
     h += '</table></body></html>';
     download(new Blob(['\ufeff' + h], { type: 'application/vnd.ms-excel;charset=utf-8' }), 'DeepMachine-' + s.name + (s.from ? '-' + s.from : '') + '.xls');
   };
