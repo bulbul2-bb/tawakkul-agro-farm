@@ -525,8 +525,8 @@
     $('k-pin').textContent = r.pinTotal ? 'পার্টনার জমা: ' + taka(r.pinTotal) : '';
     $('k-net').textContent = taka(r.net);
     $('k-net').style.color = r.net < 0 ? '#ff7088' : '#4fd283';
-    $('k-stock').textContent = 'মোট: ' + fmt(r.netKatha) + ' কাঠা';
-    $('k-katha').innerHTML = 'মজুত: ' + fmt(r.storeMon) + ' মণ<br>অবশিষ্ট: ' + fmt(r.leftMon) + ' মণ';
+    $('k-stock').textContent = 'i. মোট: ' + fmt(r.netKatha) + ' কাঠা';
+    $('k-katha').innerHTML = 'ii. মজুত: ' + fmt(r.storeMon) + ' মণ<br>iii. অবশিষ্ট: ' + fmt(r.leftMon) + ' মণ';
     $('k-sold-mon').textContent = 'i. ' + fmt(r.soldMon) + ' মণ';
     $('k-sold-tk').textContent = 'ii. ' + fmt(r.soldTk) + ' টাকা';
   }
@@ -551,6 +551,11 @@
     $('pd-cut-sub').textContent = has ? 'মাড়াই ' + fmt(dm) + ' + শ্রমিক ' + fmt(dl) : '';
     $('pd-net').textContent = kt(dn);
     $('pd-each').textContent = kt(dn / 6);
+    var given = {};
+    entries().forEach(function (e) { if (e.date === day && e.cat === 'p_paddy') given[e.partner || 0] = 1; });
+    var pend = [];
+    data.partners.forEach(function (nm, i) { if (!given[i]) pend.push(nm); });
+    $('pd-pend').innerHTML = !has ? '' : (pend.length ? pend.map(function (n, i) { return bn(i + 1) + '. ' + esc(n); }).join('<br>') : '✅ সবাইকে দেওয়া হয়েছে');
     $('pd-stock').textContent = kt(dn - dt);
     $('pd-stock-sub').textContent = has && dt ? 'পার্টনাররা নিয়েছেন ' + fmt(dt) + ' কাঠা' : '';
     var list = entries().filter(function (e) { return (CATS[e.cat] || [0, ''])[1] === 'd'; });
