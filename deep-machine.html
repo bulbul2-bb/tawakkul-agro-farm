@@ -40,13 +40,15 @@
 
   <!-- মৌসুম বার -->
   <section class="panel season-bar no-print">
-    <div class="sb-title">মৌসুম</div>
     <div class="sb-row">
       <div class="season-left">
-        <select id="season-select" onchange="switchSeason()"></select>
-        <input type="text" id="season-search" placeholder="মৌসুম খুঁজুন" list="season-list" autocomplete="off" oninput="filterSeasons()" onkeydown="if(event.key==='Enter')searchSeason()">
+        <div class="ss-wrap" id="ss-wrap">
+          <input type="text" id="season-search" placeholder="মৌসুম খুঁজুন" autocomplete="off" onfocus="openSeasonList()" onclick="openSeasonList()" oninput="onSeasonType()" onkeydown="if(event.key==='Enter')searchSeason()">
+          <span class="ss-arrow">▾</span>
+          <div class="ss-list" id="ss-list"></div>
+        </div>
         <button class="btn btn-green" onclick="searchSeason()">Search</button>
-        <datalist id="season-list"></datalist>
+        <select id="season-select" style="display:none" onchange="switchSeason()"></select>
       </div>
       <div class="season-right">
         <button class="btn btn-green" onclick="openNewSeason()" title="নতুন মৌসুম যোগ করুন">➕ নতুন মৌসুম</button>
