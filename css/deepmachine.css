@@ -205,16 +205,17 @@ body.light tr.grp td{color:#7a5b00;background:#f3efe0}
 .day-bar input{width:auto}.day-bar small{color:var(--mut)}
 .cards .card p{overflow-wrap:anywhere}
 
-/* ধানের হিসাব: এক লাইনে ছোট ছোট বাক্স, শেষে চুক্তির বাটন */
-.pd-top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:flex-start;margin-bottom:12px}
-.pd-top .pd-note{flex:0 1 auto;display:flex;flex-direction:row;flex-wrap:wrap;align-items:stretch;gap:10px;padding:0;border:none;background:transparent}
-.pd-top .pd-note .pd-note-h{display:flex;align-items:center;font-weight:700;font-size:16px;color:var(--gold);padding-right:2px}
-.pd-top .pd-note .pd-mini{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 14px;background:var(--panel2);border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:10px;text-align:center}
-.pd-top .pd-note .pd-mini span{font-size:13px;color:var(--mut)}
-.pd-top .pd-note .pd-mini b{font-size:18px;font-weight:700;color:var(--text)}
+/* ধানের হিসাব: এক লাইনে মোট ধানের ছোট বাক্স + ছোট চুক্তি বাক্স */
+.pd-top{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:flex-start;margin-bottom:12px}
+.pd-top .pd-note{flex:0 1 auto;display:flex;flex-direction:row;flex-wrap:wrap;align-items:stretch;gap:8px;padding:0;border:none;background:transparent}
+.pd-top .pd-note .pd-note-h{display:flex;align-items:center;font-weight:700;font-size:15px;color:var(--gold)}
+.pd-top .pd-note .pd-mini{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 10px;background:var(--panel2);border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:10px;text-align:center}
+.pd-top .pd-note .pd-mini span{font-size:12.5px;color:var(--mut)}
+.pd-top .pd-note .pd-mini b{font-size:17px;font-weight:700;color:var(--text)}
 .pd-top .pd-note .pd-mini.gold{border-top-color:var(--gold)}
 .pd-top .pd-note .pd-mini.gold b{color:var(--gold)}
-.pd-top .contract{flex:0 1 auto;margin-bottom:0;flex-direction:row;align-items:center;gap:6px 14px;padding:7px 12px;border-radius:10px;border-top:3px solid var(--green)}
-.pd-top .contract .btn{padding:6px 12px;font-size:14px}
-.pd-top .contract .ct-item{font-size:14px}
+.pd-top .contract{flex:0 1 auto;margin-bottom:0;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px;padding:5px 10px;border-radius:10px;border-top:3px solid var(--green)}
+.pd-top .contract .btn{padding:5px 10px;font-size:13px}
+.pd-top .contract .ct-rates{display:flex;flex-direction:column;gap:1px}
+.pd-top .contract .ct-item{font-size:13px;white-space:nowrap}
 body.light .pd-top .pd-note .pd-note-h,body.light .pd-top .pd-note .pd-mini.gold b{color:#7a5b00}
