@@ -478,18 +478,19 @@
   };
   // ----- পার্টনারের জমা (পার্টনার অংশের ফর্ম) -----
   var editPPid = null;
-  function clearPP() { editPPid = null; $('pp-amount').value = ''; $('pp-note').value = ''; $('pp-partner').value = ''; $('pp-date').value = defDate(); $('pp-save').textContent = 'Save'; }
+  function clearPP() { editPPid = null; $('pp-amount').value = ''; $('pp-note').value = ''; $('pp-partner').value = ''; $('pp-cat').value = ''; $('pp-date').value = defDate(); $('pp-save').textContent = 'Save'; }
   window.savePartnerPay = function () {
     var date = $('pp-date').value, p = $('pp-partner').value, amt = num($('pp-amount').value);
     if (!date) { showAlert('তারিখ দিন'); return; }
     if (p === '') { showAlert('নাম নির্বাচন করুন'); return; }
-    if (!amt) { showAlert('জমার টাকা দিন'); return; }
-    season().entries[editPPid || uid()] = { date: date, cat: 'p_in', amount: amt, partner: parseInt(p, 10), note: $('pp-note').value.trim() };
+    if (!$('pp-cat').value) { showAlert('ধরন নির্বাচন করুন'); return; }
+    if (!amt) { showAlert('টাকার পরিমাণ দিন'); return; }
+    season().entries[editPPid || uid()] = { date: date, cat: 'p_in', pcat: $('pp-cat').value, amount: amt, partner: parseInt(p, 10), note: $('pp-note').value.trim() };
     save(); clearPP(); renderAll();
   };
   window._dmEditPP = function (id) {
     var e = season().entries[id]; if (!e) return;
-    editPPid = id; $('pp-date').value = e.date; $('pp-partner').value = e.partner; $('pp-amount').value = e.amount || ''; $('pp-note').value = e.note || '';
+    editPPid = id; $('pp-date').value = e.date; $('pp-partner').value = e.partner; $('pp-cat').value = e.pcat || ''; $('pp-amount').value = e.amount || ''; $('pp-note').value = e.note || '';
     $('pp-save').textContent = 'Update';
     window.scrollTo({ top: $('pp-date').getBoundingClientRect().top + window.scrollY - 120, behavior: 'smooth' });
   };
@@ -556,7 +557,6 @@
     var r = calc();
     $('k-income').textContent = taka(r.inc);
     $('k-expense').textContent = taka(r.exp);
-    $('k-pin').textContent = r.pinTotal ? 'পার্টনার জমা: ' + taka(r.pinTotal) : '';
     $('k-net').textContent = taka(r.net);
     $('k-net').style.color = r.net < 0 ? '#ff7088' : '#4fd283';
     $('k-stock').textContent = 'i. মোট: ' + fmt(r.netKatha) + ' কাঠা';
@@ -707,13 +707,14 @@
       return '<span class="straw-chip"><b>' + esc(data.partners[k] || '') + ':</b> ' + esc(straw[k].join(', ')) + '</span>';
     }).join('') : '<span style="color:var(--mut)">এখনো কেউ খড় নেননি</span>') + '</td></tr>';
     $('p-rows').innerHTML = html;
+    $('pt-exp').textContent = taka(r.exp); $('pt-in').textContent = taka(r.pinTotal);
     var list = entries().filter(function (e) { return e.cat === 'p_in'; });
     list.sort(function (a, b) { return ((a.partner || 0) - (b.partner || 0)) || byDate(a, b); });
     var tx = '';
     list.forEach(function (e, i) {
-      tx += '<tr><td>' + bn(i + 1) + '</td><td>' + fdate(e.date) + '</td><td>' + esc(data.partners[e.partner || 0] || '') + '</td><td>' + esc(e.note || '—') + '</td><td>৳ ' + fmt(e.amount) + '</td>' + actBtns(e, '_dmEditPP') + '</tr>';
+      tx += '<tr><td>' + bn(i + 1) + '</td><td>' + fdate(e.date) + '</td><td>' + esc(data.partners[e.partner || 0] || '') + '</td><td>' + esc(e.pcat && CATS[e.pcat] ? CATS[e.pcat][0] : '—') + '</td><td>' + esc(e.note || '—') + '</td><td>৳ ' + fmt(e.amount) + '</td>' + actBtns(e, '_dmEditPP') + '</tr>';
     });
-    $('p-tx').innerHTML = list.length ? tx : '<tr><td colspan="6" style="color:var(--mut)">এখনো কোনো জমা নেই</td></tr>';
+    $('p-tx').innerHTML = list.length ? tx : '<tr><td colspan="7" style="color:var(--mut)">এখনো কোনো জমা নেই</td></tr>';
   }
   window.togglePartners = function () {
     var b = $('partner-body'), open = b.style.display === 'none';
@@ -816,7 +817,7 @@
       h += row(['', fdate(e.date), c[0], [who, e.note].filter(Boolean).join(' · '), e.cat === 'd_straw' ? (e.qtyText || '') : fmt(e.katha || 0) + ' কাঠা', '', '']);
     });
     h += '<tr><td colspan="7"></td></tr><tr><td colspan="7" style="' + bd + '">পার্টনারের জমা</td></tr>';
-    entries().filter(function (e) { return e.cat === 'p_in'; }).forEach(function (e) { h += row(['', fdate(e.date), data.partners[e.partner || 0] || '', e.note || '', '', '', fmt(e.amount)]); });
+    entries().filter(function (e) { return e.cat === 'p_in'; }).forEach(function (e) { h += row(['', fdate(e.date), data.partners[e.partner || 0] || '', [e.pcat && CATS[e.pcat] ? CATS[e.pcat][0] : '', e.note].filter(Boolean).join(' · '), '', '', fmt(e.amount)]); });
     h += '</table></body></html>';
     download(new Blob(['\ufeff' + h], { type: 'application/vnd.ms-excel;charset=utf-8' }), 'DeepMachine-' + s.name + (s.from ? '-' + s.from : '') + '.xls');
   };
