@@ -255,24 +255,9 @@ body.light .ss-item.cur{color:#7a5b00}
 .ss-none{padding:8px 12px;color:var(--mut)}
 @media(max-width:700px){.season-bar .season-left .ss-wrap input[type=text]{width:100%}.ss-wrap{flex:1 1 200px}}
 
-/* লেখা বড় ও স্পষ্ট */
-label{font-size:17px;font-weight:700;color:var(--text);margin-bottom:6px}
-input,select{font-size:17px}
-.btn{font-size:16px}
-.sec-title{font-size:25px;font-weight:700}
-.sec-title small{font-size:16px}
-.sub-title{font-size:20px;font-weight:700;color:var(--text);margin:20px 0 10px}
-th{font-size:17px;padding:12px 10px}
-td{font-size:17px;padding:11px 12px}
-tr.grp td{font-size:17px}
-.card h4{font-size:20px}
-.cards.mini .card p{font-size:24px}
-.pd-top .pd-note .pd-note-h{font-size:19px}
-.pd-top .pd-note .pd-mini span{font-size:15px}
-.pd-top .pd-note .pd-mini b{font-size:20px}
-.pd-top .contract .btn{font-size:15px;padding:6px 12px}
-.pd-top .ct-rates{font-size:15px}
-.card .pend{font-size:15px}
-.cards.mini .card small{font-size:16px}
-.mini-label,.sb-title{font-size:16px}
-.hint{font-size:15px}
+/* প্রতি পার্টনার পাবেন: নাম ২ কলামে, ফাঁক ছাড়া */
+.card .pend{grid-template-columns:repeat(2,auto);gap:0 14px;justify-content:center;text-align:left;font-size:13.5px;line-height:1.5}
+@media(min-width:1000px){.cards.mini{grid-template-columns:1fr 1fr 1fr 1.25fr 1fr}}
+.straw-row td.l{text-align:left}
+.straw-chip{display:inline-block;margin:2px 14px 2px 0}
+.pd-top .contract{gap:12px}
