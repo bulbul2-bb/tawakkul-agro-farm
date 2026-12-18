@@ -158,3 +158,26 @@ input::placeholder{color:var(--mut);opacity:.38}
 .ct-title{font-weight:700;color:var(--mut)}.ct-item{font-weight:700}
 .contract .btn{padding:5px 12px;font-size:13px}
 .cards.mini small{min-height:1em}
+
+/* হেডারে চুক্তি বাটন */
+.hero-btn{margin-left:auto;align-self:flex-start;background:rgba(212,168,58,.12);color:var(--gold);border:1px solid var(--gold);border-radius:10px;padding:8px 14px;font-weight:700;font-size:15px;cursor:pointer}
+.hero-btn:hover{background:rgba(212,168,58,.25)}
+body.light .hero-btn{color:#7a5b00;background:#fff8e1}
+@media(max-width:700px){.hero-btn{margin:0 auto;align-self:center}}
+/* স্ট্যাম্প বক্স */
+.stamp-modal-box{max-width:760px;text-align:left;max-height:92vh;overflow:auto}
+.st-form{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin-bottom:14px}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:6px}
+.st-card{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:10px;text-align:center;font-size:14px}
+.st-card img{width:100%;height:130px;object-fit:contain;background:#fff;border-radius:6px;cursor:zoom-in;margin-bottom:6px}
+.st-card b{display:block;margin-bottom:2px;font-size:16px}
+/* ভাঁজ করা পার্টনার অংশ */
+.collapsible{cursor:pointer;user-select:none}.collapsible:hover{color:var(--gold)}
+@media print{#partner-body{display:block!important}}
+/* ফর্মের লেবেল মাঝখানে */
+.form-grid label{text-align:center}
+.form-grid input[type=file]{padding:7px}
+/* টেবিলের সব ঘর এক লাইনে, মাঝখানে */
+td,th{text-align:center;vertical-align:middle}
+td.l{text-align:center}
+td .row-btn{display:inline-block;vertical-align:middle}
