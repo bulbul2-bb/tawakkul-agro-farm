@@ -54,6 +54,14 @@
   }
   function period(s) { return periodWith(s, MONTHS_EN, function (y) { return y; }, ['From ', '', 'Until ', '']); }
   function periodBn(s) { return periodWith(s, MONTHS, bn, ['', ' থেকে', '', ' পর্যন্ত']); }
+  function seasonKeys() {
+    return Object.keys(data.seasons).sort(function (a, b) {
+      var x = data.seasons[a], y = data.seasons[b], fa = x.from || '9999-99', fb = y.from || '9999-99';
+      if (fa !== fb) return fa < fb ? -1 : 1;
+      return (x.created || 0) - (y.created || 0);
+    });
+  }
+  function slabel(k) { return bn(seasonKeys().indexOf(k) + 1) + '. ' + sname(data.seasons[k]); }
   function sname(s) { var p = period(s); return s.name + (p ? ' (' + p + ')' : ''); }
 
 
@@ -192,13 +200,15 @@
 
   // ===== মৌসুম =====
   window.switchSeason = function () { data.current = $('season-select').value; save(); renderAll(); };
-  window.createSeason = function () {
+  window.openNewSeason = function () { mset('new-from', ''); mset('new-to', ''); prefillNewSeason(); $('ns-modal').style.display = 'flex'; };
+    window.closeNewSeason = function () { $('ns-modal').style.display = 'none'; };
+    window.createSeason = function () {
     var n = $('new-name').value, f = mget('new-from'), t = mget('new-to');
     if (!f || !t) { showAlert('শুরুর মাস ও শেষের মাস বেছে নিন'); return; }
     if (f > t) { showAlert('শেষের মাস শুরুর মাসের আগে হতে পারে না'); return; }
     var id = uid(); var s = newSeason(n); s.from = f; s.to = t;
     data.seasons[id] = s; data.current = id;
-    mset('new-from', ''); mset('new-to', ''); save(); renderAll();
+    mset('new-from', ''); mset('new-to', ''); $('ns-modal').style.display = 'none'; $('season-search').value = ''; save(); renderAll();
   };
 
 
@@ -238,13 +248,13 @@
   // ===== মৌসুম খোঁজা, সংশোধন, মোছা =====
   function matchIds(keepCurrent) {
     var q = toEn(($('season-search') ? $('season-search').value : '').trim()).toLowerCase();
-    var all = Object.keys(data.seasons).sort(function (a, b) { return data.seasons[b].created - data.seasons[a].created; });
+    var all = seasonKeys();
     if (!q) return all;
-    return all.filter(function (k) { return (keepCurrent && k === data.current) || toEn(sname(data.seasons[k]) + ' ' + periodBn(data.seasons[k])).toLowerCase().indexOf(q) >= 0; });
+    return all.filter(function (k) { return (keepCurrent && k === data.current) || toEn(slabel(k) + ' ' + periodBn(data.seasons[k])).toLowerCase().indexOf(q) >= 0; });
   }
   window.filterSeasons = function () {
     var cur = $('season-select'), ids = matchIds(true);
-    cur.innerHTML = ids.map(function (k) { return '<option value="' + k + '">' + esc(sname(data.seasons[k])) + '</option>'; }).join('');
+    cur.innerHTML = ids.map(function (k) { return '<option value="' + k + '">' + esc(slabel(k)) + '</option>'; }).join('');
     cur.value = data.current;
   };
   window.searchSeason = function () {
@@ -504,8 +514,9 @@
     if (!data) return;
     var sel = $('season-select');
     var ids = matchIds(true);
-    sel.innerHTML = ids.map(function (k) { return '<option value="' + k + '">' + esc(sname(data.seasons[k])) + '</option>'; }).join('');
+    sel.innerHTML = ids.map(function (k) { return '<option value="' + k + '">' + esc(slabel(k)) + '</option>'; }).join('');
     sel.value = data.current;
+    $('season-list').innerHTML = seasonKeys().map(function (k) { return '<option value="' + esc(slabel(k)) + '"></option>'; }).join('');
     $('hero-season').textContent = sname(season());
     var sn = $('s-name'), have = false;
     for (var q = 0; q < sn.options.length; q++) if (sn.options[q].value === season().name) have = true;
