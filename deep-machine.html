@@ -44,7 +44,7 @@
     <div class="sb-row">
       <div class="season-left">
         <select id="season-select" onchange="switchSeason()"></select>
-        <input type="text" id="season-search" placeholder="মৌসুম খুঁজুন (যেমন: ২০২৭, আগস্ট)" oninput="filterSeasons()" onkeydown="if(event.key==='Enter')searchSeason()">
+        <input type="text" id="season-search" placeholder="মৌসুম খুঁজুন (যেমন: 2027, August)" oninput="filterSeasons()" onkeydown="if(event.key==='Enter')searchSeason()">
         <button class="btn btn-green" onclick="searchSeason()">Search</button>
       </div>
       <div class="season-right">
@@ -71,10 +71,10 @@
   <!-- ড্যাশবোর্ড -->
   <section class="cards">
     <div class="card c-green"><h4>মোট আয়</h4><p id="k-income">৳ ০</p></div>
-    <div class="card c-red"><h4>মোট ব্যয়</h4><p id="k-expense">৳ ০</p></div>
+    <div class="card c-red"><h4>মোট ব্যয়</h4><p id="k-expense">৳ ০</p><small id="k-pin"></small></div>
     <div class="card c-blue" id="k-net-card"><h4>নিট লাভ / ক্ষতি</h4><p id="k-net">৳ ০</p></div>
     <div class="card c-gold"><h4>মোট ধান</h4>
-      <div class="k-list"><div id="k-stock">i. ০ কাঠা</div><div id="k-katha">ii. ০ মণ</div></div>
+      <div class="k-list"><div id="k-stock">মোট: ০ কাঠা</div><div id="k-katha">মজুত: ০ মণ<br>অবশিষ্ট: ০ মণ</div></div>
     </div>
     <div class="card c-gold"><h4>ধান বিক্রি</h4>
       <div class="k-list"><div id="k-sold-mon">i. ০ মণ</div><div id="k-sold-tk">ii. ৳ ০</div></div>
