@@ -373,3 +373,10 @@ body.light .ss-item.cur{color:#7a5b00}
   #print-area table.pr-wrap>tbody>tr>td{padding:0 4px!important}
   #print-area .pr-tb tr.pr-g td{border-left:1.6px solid #000!important}
 }
+
+/* প্রিন্ট বাছাইয়ের বক্স (খামারের মতো টিক দিয়ে) */
+.scope-box{max-width:440px}
+.sc-opt{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;margin:0 0 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font-weight:700;font-size:16px;cursor:pointer}
+.sc-opt input{width:20px;height:20px;flex:none;padding:0}
+.sc-opt:has(input:checked){border-color:var(--green);background:rgba(47,168,90,.12)}
+.pd-top .pd-note .pd-note-h{line-height:1.2;text-align:left}
