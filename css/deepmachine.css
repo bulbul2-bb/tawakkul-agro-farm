@@ -308,7 +308,7 @@ body.light .ss-item.cur{color:#7a5b00}
 /* প্রিন্ট: A4, সাদা-কালো, শুধু print-area */
 #print-area{display:none}
 @media print{
-  @page{size:A4;margin:10mm}
+  @page{size:A4;margin:10mm 10mm 12mm}
   html,body{background:#fff!important;color:#000!important;padding:0!important}
   body>*:not(#print-area){display:none!important}
   #print-area{display:block!important;color:#000;font-size:12px}
@@ -334,4 +334,18 @@ body.light .ss-item.cur{color:#7a5b00}
   .pr-strip td span{display:block;font-size:10.5px}.pr-strip td b{font-size:13px}
   .pr-strip td.pr-ct{font-weight:700;font-size:12px}
   .pr-foot{text-align:right;margin-top:14px;font-size:11px}
+}
+
+.pt-box.b{border-top-color:var(--blue)}
+
+@media print{
+  .pr-box{border:1.6px solid #000!important}
+  .pr-tb th,.pr-tb td,.pr-strip td{border:1.4px solid #000!important}
+  #print-area table.pr-wrap{width:100%;border-collapse:collapse;border:0}
+  #print-area table.pr-wrap>tbody>tr>td,#print-area table.pr-wrap>tfoot>tr>td{border:0!important;padding:0}
+  #print-area table.pr-wrap>tfoot{display:table-footer-group}
+  #print-area .pr-sp{height:9mm}
+  #print-area .pr-foot{position:fixed;bottom:0;right:0;margin:0;font-size:11px}
+  .pr-box .pr-l{text-align:left;font-size:12px;font-weight:700;line-height:1.45;margin:0 auto}
+  .pr-box b{font-size:14px}
 }
