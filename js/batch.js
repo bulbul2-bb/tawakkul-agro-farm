@@ -215,14 +215,25 @@ document.addEventListener('click', function(e) {
     }
 });
 
-function createBatch() {
-    const input = document.getElementById('new-batch-name');
-    const customLabel = input.value.trim();
-    if (!customLabel) {
-        alert('অনুগ্রহ করে নতুন ব্যাচের নাম লিখুন!');
-        input.focus();
-        return;
-    }
+function openNewBatch() {
+    openCustomModal({
+        mode: 'prompt',
+        msg: '➕ নতুন ব্যাচের নাম লিখুন:',
+        defaultValue: '',
+        callback: function(v) {
+            if (!v || !v.trim()) {
+                alert('অনুগ্রহ করে নতুন ব্যাচের নাম লিখুন!');
+                setTimeout(openNewBatch, 50);
+                return;
+            }
+            createBatch(v);
+        }
+    });
+}
+
+function createBatch(label) {
+    const customLabel = String(label || '').trim();
+    if (!customLabel) return;
      cancelEditMode();
     const name = createBatchKey();
 
@@ -233,7 +244,6 @@ function createBatch() {
 
     farmData.batches[name] = [];
     farmData.currentBatch = name;
-    input.value = '';
     saveData();
     renderBatchSelector();
     updateBatchDisplay();

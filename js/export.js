@@ -1,6 +1,7 @@
 function exportToCSV(opts) {
-    opts = opts || { partner: true, hisab: true };
-    const wantPartner = !!opts.partner;
+    opts = opts || { partner: true, capital: true, hisab: true };
+    const wantPartner = !!opts.partner;   // জমা ও প্রদানের বিস্তারিত তালিকা
+    const wantCapital = !!opts.capital;   // মূলধন ও লাভ-ক্ষতি হিসাব
     const wantHisab = !!opts.hisab;
     const current = farmData.currentBatch;
     const records = farmData.batches[current] || [];
@@ -217,13 +218,13 @@ function exportToCSV(opts) {
     ${rowsHtml}
     ` : ''}
 
-    ${wantPartner ? `<tr><td colspan="7" class="gap"></td></tr>
+    ${(wantPartner || wantCapital) ? `${wantCapital ? `<tr><td colspan="7" class="gap"></td></tr>
     <tr>
         <td colspan="4" class="sec">পার্টনারের মূলধন ও লাভ-ক্ষতি হিসাব</td>
         <td colspan="3" class="badge">${escapeHtml(txt('cash-in-hand-badge'))}${BR}${escapeHtml(txt('total-deposit-badge'))}</td>
     </tr>
     <tr>${pHeads}</tr>
-    ${pRows}
+    ${pRows}` : ''}
 
     ${detailHtml}
     ` : ''}
@@ -237,7 +238,7 @@ function exportToCSV(opts) {
     link.href = url;
     const xNow = new Date();
     const xStamp = xNow.getFullYear() + '-' + String(xNow.getMonth() + 1).padStart(2, '0') + '-' + String(xNow.getDate()).padStart(2, '0');
-    const xKind = (wantHisab && wantPartner) ? 'Hisab-Partner' : (wantPartner ? 'Partner' : 'Hisab');
+    const xKind = [wantHisab ? 'Hisab' : '', wantCapital ? 'Capital' : '', wantPartner ? 'Deposits' : ''].filter(Boolean).join('-');
     link.download = ('Tawakkul_Agro_' + formatBatchTitle(current) + (cName ? '_' + cName : '') + '_' + xKind + '_' + xStamp)
         .replace(/[\\/:*?"<>|]+/g, '-')
         .replace(/\s+/g, '_') + '.xls';
@@ -253,6 +254,7 @@ let reportChoiceKind = 'print';
 function openReportChoice(kind) {
     reportChoiceKind = kind;
     document.getElementById('pc-partner').checked = false;
+    document.getElementById('pc-capital').checked = false;
     document.getElementById('pc-hisab').checked = false;
     document.getElementById('pc-title').textContent = kind === 'excel' ? '📊 কী Excel-এ নিতে চান?' : '🖨 কী প্রিন্ট করতে চান?';
     document.getElementById('pc-ok').textContent = kind === 'excel' ? '📊 Excel ডাউনলোড' : '🖨 প্রিন্ট করুন';
@@ -269,21 +271,23 @@ function closePrintChoice() {
 function confirmPrintChoice() {
     const wantPartner = document.getElementById('pc-partner').checked;
     const wantHisab = document.getElementById('pc-hisab').checked;
-    if (!wantPartner && !wantHisab) {
+    const wantCapital = document.getElementById('pc-capital').checked;
+    if (!wantPartner && !wantHisab && !wantCapital) {
         alert('অন্তত একটা বেছে নিন।');
         return;
     }
     closePrintChoice();
     if (reportChoiceKind === 'excel') {
-        exportToCSV({ partner: wantPartner, hisab: wantHisab });
+        exportToCSV({ partner: wantPartner, capital: wantCapital, hisab: wantHisab });
     } else {
-        securePrint({ partner: wantPartner, hisab: wantHisab });
+        securePrint({ partner: wantPartner, capital: wantCapital, hisab: wantHisab });
     }
 }
 
  function securePrint(opts) {
-        opts = opts || { partner: true, hisab: true };
-        const wantPartner = !!opts.partner;
+        opts = opts || { partner: true, capital: true, hisab: true };
+        const wantPartner = !!opts.partner;   // জমা ও প্রদানের বিস্তারিত তালিকা
+        const wantCapital = !!opts.capital;   // মূলধন ও লাভ-ক্ষতি হিসাব
         const wantHisab = !!opts.hisab;
         const container = document.querySelector('.container');
         const clone = container.cloneNode(true);
@@ -291,7 +295,7 @@ function confirmPrintChoice() {
         const pCName = getBatchCustomName(pBatchKey);
         const pNow = new Date();
         const pStamp = pNow.getFullYear() + '-' + String(pNow.getMonth() + 1).padStart(2, '0') + '-' + String(pNow.getDate()).padStart(2, '0');
-        const printKind = (wantHisab && wantPartner) ? 'Hisab-Partner' : (wantPartner ? 'Partner' : 'Hisab');
+        const printKind = [wantHisab ? 'Hisab' : '', wantCapital ? 'Capital' : '', wantPartner ? 'Deposits' : ''].filter(Boolean).join('-');
         const printFileName = ('Tawakkul_Agro_' + formatBatchTitle(pBatchKey) + (pCName ? '_' + pCName : '') + '_' + printKind + '_' + pStamp)
             .replace(/[\\/:*?"<>|]+/g, '-')
             .replace(/\s+/g, '_');
@@ -308,13 +312,13 @@ function confirmPrintChoice() {
             const hTable = clone.querySelector('#hisab-table');
             if (hTable && hTable.parentElement) hTable.parentElement.remove();
         }
-        if (!wantPartner) {
+        if (!wantPartner && !wantCapital) {
             const ps = clone.querySelector('#partner-section');
             if (ps) ps.remove();
         }
 
 
-                const includeDetailList = true;
+                const includeDetailList = wantPartner;
         const pSec = clone.querySelector('#partner-section');
         if (pSec) {
             pSec.setAttribute('open', 'true');
@@ -421,7 +425,13 @@ function confirmPrintChoice() {
         
             pBox.insertBefore(keepBlock, pBox.firstChild);
             if (pHead) keepBlock.appendChild(pHead);
-            if (sumTable) keepBlock.appendChild(sumTable.parentElement);
+            if (wantCapital) {
+                if (sumTable) keepBlock.appendChild(sumTable.parentElement);
+            } else {
+                // শুধু বিস্তারিত তালিকা চাইলে মূলধনের শিরোনাম ও টেবিল বাদ
+                if (pHead) pHead.remove();
+                if (sumTable && sumTable.parentElement) sumTable.parentElement.remove();
+            }
 
             // ২. বিস্তারিত তালিকার শিরোনাম তালিকার সাথে লেগে থাকবে,
             //    তালিকা লম্বা হলে পাতা ধরে গড়িয়ে যাবে (হেডার প্রতি পাতায় আসবে)
