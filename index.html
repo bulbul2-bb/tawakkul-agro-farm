@@ -9,7 +9,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@700&family=Montserrat:wght@500;600&display=swap">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=4">
+    <link rel="stylesheet" href="css/memories.css?v=4">
 
     <!-- Firebase Live Sync SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -31,6 +32,7 @@
 
     <div class="farm-header">
         <div class="brand-bar">
+            <span id="memories-btn" class="no-print"></span>
             <img src="img/emblem-login.png" alt="Tawakkul Agro Farm" class="brand-emblem emblem-light">
             <img src="img/emblem.png" alt="" class="brand-emblem emblem-dark">
             <div class="brand-text">
@@ -630,22 +632,28 @@
 </div>
 
 <script src="js/firebase-config.js"></script>
-<script src="js/utils.js"></script>
-<script src="js/modal.js"></script>
-<script src="js/data.js"></script>
-<script src="js/batch.js"></script>
-<script src="js/archive.js"></script>
-<script src="js/entries.js"></script>
-<script src="js/dashboard.js"></script>
-<script src="js/partner.js"></script>
-<script src="js/sync.js"></script>
-<script src="js/auth.js"></script>
-<script src="js/storage.js"></script>
-<script src="js/export.js"></script>
-<script src="js/voucher.js"></script>
-<script src="js/chukti.js"></script>
-<script src="js/calendar.js"></script>
-<script src="js/app.js"></script>
+<script src="js/utils.js?v=4"></script>
+<script src="js/modal.js?v=4"></script>
+<script src="js/data.js?v=4"></script>
+<script src="js/batch.js?v=4"></script>
+<script src="js/archive.js?v=4"></script>
+<script src="js/entries.js?v=4"></script>
+<script src="js/dashboard.js?v=4"></script>
+<script src="js/partner.js?v=4"></script>
+<script src="js/sync.js?v=4"></script>
+<script src="js/auth.js?v=4"></script>
+<script src="js/storage.js?v=4"></script>
+<script src="js/export.js?v=4"></script>
+<script src="js/voucher.js?v=4"></script>
+<script src="js/chukti.js?v=4"></script>
+<script src="js/calendar.js?v=4"></script>
+<script src="js/memories.js?v=4"></script>
+<script src="js/app.js?v=4"></script>
+<script>
+TMemories.init({ mount: 'memories-btn', mode: 'button', path: 'tawakkul_farm_memories', theme: 'farm',
+    db: function () { return firebase.database(); },
+    by: function () { var u = firebase.auth().currentUser; if (!u) return ''; var m = String(u.email || ''); return (typeof USER_FULL_NAMES !== 'undefined' && USER_FULL_NAMES[m.toLowerCase()]) || u.displayName || m; } });
+</script>
 <!-- Deep Machine বাটন (শুধু অ্যাডমিন) -->
 <a href="deep-machine.html" id="dm-link" class="no-print" style="display:none;position:absolute;top:40px;left:36px;z-index:50;background:#143a2b;color:#fff;text-decoration:none;padding:9px 14px;border-radius:10px;font-weight:700;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.3);border:1px solid #d4a83a">⚙️ Deep Machine</a>
 <script>
