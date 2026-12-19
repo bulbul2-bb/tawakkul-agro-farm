@@ -11,7 +11,7 @@
     e_power: ['বিদ্যুৎ বিল', 'e'], e_caretaker: ['কেয়ারটেকার বেতন', 'e'], e_labour: ['শ্রমিক মজুরি', 'e'],
     e_elec: ['ইলেকট্রিক আইটেম মেরামত', 'e'], e_pump: ['পাম্প / যন্ত্রাংশ মেরামত', 'e'], e_house: ['ঘর মেরামত', 'e'],
     e_other: ['অন্যান্য ব্যয়', 'e'],
-    p_in: ['পার্টনার জমা', 'p'], s_store: ['ধান মজুত', 's'], s_sale: ['ধান বিক্রি', 's'], p_out: ['পার্টনার টাকা নিয়েছেন', 'p'], p_paddy: ['পার্টনারকে ধান দিলাম', 'd'], d_recv: ['ধান পেলাম', 'd'], d_straw: ['পার্টনারকে খড় দিলাম', 'd'],
+    p_in: ['পার্টনার জমা', 'p'], s_store: ['ধান মজুত', 's'], s_sale: ['ধান বিক্রি', 's'], p_out: ['পার্টনার টাকা নিয়েছেন', 'p'], p_paddy: ['পার্টনারকে ধান দিলাম', 'd'], d_recv: ['ধান পেলাম', 'd'], d_straw: ['পার্টনারকে খড় দিলাম', 'd'], d_ssale: ['খড় বিক্রি', 'd'],
     i_paddy: ['ধান বিক্রি', 'i'], i_straw: ['খড় বিক্রি', 'i'], i_other: ['অন্যান্য আয়', 'i']
   };
 
@@ -97,7 +97,7 @@
   }
   function grpRow(cols, text) { return '<tr class="grp"><td colspan="' + cols + '">' + text + '</td></tr>'; }
   function sum(items, f) { return items.reduce(function (a, e) { return a + (f(e) || 0); }, 0); }
-  var CAT_ORDER = ['e_power', 'e_caretaker', 'e_labour', 'e_elec', 'e_pump', 'e_house', 'e_other', 'i_straw', 'i_other', 's_store', 's_sale', 'd_recv', 'p_paddy', 'd_straw', 'p_in'];
+  var CAT_ORDER = ['e_power', 'e_caretaker', 'e_labour', 'e_elec', 'e_pump', 'e_house', 'e_other', 'i_straw', 'i_other', 's_store', 's_sale', 'd_recv', 'p_paddy', 'd_straw', 'd_ssale', 'p_in'];
   function catIdx(c) { var i = CAT_ORDER.indexOf(c); return i < 0 ? 99 : i; }
   function vBtn(e) { return e.voucher ? '<button class="row-btn" title="ভাউচার দেখুন" onclick="_dmVoucher(\'' + e._id + '\')">📎</button>' : ''; }
   function actBtns(e, editFn) { return '<td class="no-print">' + vBtn(e) + '<button class="row-btn" onclick="' + editFn + '(\'' + e._id + '\')">✏️</button><button class="row-btn" onclick="_dmDel(\'' + e._id + '\')">🗑</button></td>'; }
@@ -524,7 +524,7 @@
   function z6() { return [0, 0, 0, 0, 0, 0]; }
   function calc() {
     var r = { inc: 0, exp: 0, pin: z6(), takenK: z6(), katha: 0, storeMon: 0, soldMon: 0, soldTk: 0 };
-    var sharedExp = 0;
+    var sharedExp = 0; r.strawSale = 0;
     entries().forEach(function (e) {
       var t = CATS[e.cat] && CATS[e.cat][1];
       if (t === 'e') {
@@ -533,6 +533,7 @@
       }
       else if (t === 'i') r.inc += e.amount;
       else if (e.cat === 'p_in') r.pin[e.partner || 0] += e.amount;
+      else if (e.cat === 'd_ssale') r.strawSale += e.amount || 0;
       else if (e.cat === 'p_paddy') r.takenK[e.partner || 0] += e.katha || 0;
       else if (e.cat === 'd_recv') r.katha += e.katha || 0;
       else if (e.cat === 's_store') r.storeMon += e.mon || 0;
@@ -540,7 +541,7 @@
     });
     r.inc += r.soldTk;
     r.sharedExp = sharedExp;
-    r.pinTotal = r.pin.reduce(function (a, b) { return a + b; }, 0);
+    r.pinTotal = r.pin.reduce(function (a, b) { return a + b; }, 0) + r.strawSale;
     r.net = r.inc - r.exp;
     r.share = sharedExp / 6;
     var p = season().paddy;
@@ -621,9 +622,10 @@
     show('pe-b-partner', c === 'p_paddy' || c === 'd_straw');
     show('pe-b-qty', c === 'd_recv' || c === 'p_paddy');
     show('pe-b-straw', c === 'd_straw');
+    show('pe-b-pala', c === 'd_ssale'); show('pe-b-tk', c === 'd_ssale');
   };
   function clearPaddyForm(keepDate) {
-    editPid = null; $('pe-qty').value = ''; $('pe-straw').value = ''; $('pe-note').value = '';
+    editPid = null; $('pe-qty').value = ''; $('pe-pala').value = ''; $('pe-tk').value = ''; $('pe-straw').value = ''; $('pe-note').value = '';
     $('pe-type').value = ''; $('pe-partner').value = ''; $('pe-save').textContent = 'Save'; window.onPaddyType();
   }
   window.savePaddyEntry = function () {
@@ -631,14 +633,18 @@
     if (!date) { showAlert('তারিখ দিন'); return; }
     if (!c) { showAlert('ধরন নির্বাচন করুন'); return; }
     var e = { date: date, cat: c, amount: 0, note: $('pe-note').value.trim() };
-    if (c === 'd_straw') {
+    if (c === 'd_ssale') {
+      e.pala = num($('pe-pala').value); e.amount = num($('pe-tk').value);
+      if (!e.pala) { showAlert('কত পালা খড় বিক্রি করেছেন তা দিন'); return; }
+      if (!e.amount) { showAlert('কত টাকায় বিক্রি করেছেন তা দিন'); return; }
+    } else if (c === 'd_straw') {
       e.qtyText = $('pe-straw').value.trim();
       if (!e.qtyText) { showAlert('খড়ের পরিমাণ লিখুন'); return; }
     } else {
       e.katha = num($('pe-qty').value);
       if (!e.katha) { showAlert('ধান কত কাঠা তা দিন'); return; }
     }
-    if (c !== 'd_recv') { if ($('pe-partner').value === '') { showAlert('নাম নির্বাচন করুন'); return; } e.partner = parseInt($('pe-partner').value, 10); }
+    if (c !== 'd_recv' && c !== 'd_ssale') { if ($('pe-partner').value === '') { showAlert('নাম নির্বাচন করুন'); return; } e.partner = parseInt($('pe-partner').value, 10); }
     season().entries[editPid || uid()] = e;
     $('pd-day').value = date;
     save(); clearPaddyForm(date); renderAll();
@@ -647,7 +653,7 @@
     var e = season().entries[id]; if (!e) return;
     editPid = id;
     $('pd-day').value = e.date; renderPaddy(); $('pe-type').value = e.cat; window.onPaddyType();
-    $('pe-qty').value = e.katha || ''; $('pe-straw').value = e.qtyText || ''; $('pe-note').value = e.note || '';
+    $('pe-qty').value = e.katha || ''; $('pe-pala').value = e.pala || ''; $('pe-tk').value = e.cat === 'd_ssale' ? (e.amount || '') : ''; $('pe-straw').value = e.qtyText || ''; $('pe-note').value = e.note || '';
     if (e.partner !== undefined) $('pe-partner').value = e.partner;
     $('pe-save').textContent = 'Update';
     window.scrollTo({ top: $('pe-type').getBoundingClientRect().top + window.scrollY - 160, behavior: 'smooth' });
@@ -697,16 +703,16 @@
   function renderPartners() {
     var r = calc(), html = '', kShare = r.netKatha / 6;
     data.partners.forEach(function (n, i) {
-      var due = r.share - r.pin[i], kBal = kShare - r.takenK[i];
+      var paid = r.pin[i] + r.strawSale / 6, due = r.share - paid, kBal = kShare - r.takenK[i];
       html += '<tr><td><input class="pname" value="' + esc(n) + '" onchange="_dmRename(' + i + ',this.value)"></td>' +
-        '<td>' + taka(r.share) + '</td><td>' + taka(r.pin[i]) + '</td>' +
+        '<td>' + taka(r.share) + '</td><td>' + taka(paid) + '</td>' +
         '<td class="' + (due > 0.005 ? 'neg' : 'pos') + '">' + taka(due) + '</td>' +
         '<td>' + fmt(kShare) + '</td><td>' + fmt(r.takenK[i]) + '</td>' +
         '<td class="' + (kBal < -0.005 ? 'neg' : 'pos') + '">' + fmt(kBal) + '</td></tr>';
     });
     $('p-rows').innerHTML = html;
     $('pt-exp').textContent = taka(r.sharedExp); $('pt-in').textContent = taka(r.pinTotal);
-    var TY = ['e', 'p_in', 'd_recv', 'p_paddy', 'd_straw'];
+    var TY = ['e', 'p_in', 'd_ssale', 'd_recv', 'p_paddy', 'd_straw'];
     function tk(e) { return (CATS[e.cat][1] === 'e') ? 'e' : e.cat; }
     var list = entries().filter(inPartnerList);
     list.sort(function (a, b) {
@@ -720,8 +726,8 @@
     list.forEach(function (e, i) {
       var isE = CATS[e.cat][1] === 'e';
       var lab = e.cat === 'p_in' ? 'টাকা জমা' : CATS[e.cat][0];
-      var nm = e.cat === 'd_recv' ? '—' : esc(data.partners[e.partner || 0] || '');
-      var q = (isE || e.cat === 'p_in') ? fmt(e.amount) + ' টাকা' : e.cat === 'd_straw' ? esc(e.qtyText || '') + ' খড়' : fmt(e.katha || 0) + ' কাঠা';
+      var nm = (e.cat === 'd_recv' || e.cat === 'd_ssale') ? '—' : esc(data.partners[e.partner || 0] || '');
+      var q = e.cat === 'd_ssale' ? fmt(e.pala || 0) + ' পালা — ' + fmt(e.amount) + ' টাকা' : (isE || e.cat === 'p_in') ? fmt(e.amount) + ' টাকা' : e.cat === 'd_straw' ? esc(e.qtyText || '') + ' খড়' : fmt(e.katha || 0) + ' কাঠা';
       var ds = isE ? [e.who, e.purpose, e.note].filter(Boolean).join(' · ') : (e.note || '');
       var fn = (isE && payer(e) === 0) ? '_dmEdit' : (isE || e.cat === 'p_in') ? '_dmEditPP' : '_dmEditP';
       tx += '<tr><td>' + bn(i + 1) + '</td><td>' + fdate(e.date) + '</td><td>' + esc(lab) + '</td><td>' + nm + '</td><td>' + q + '</td><td>' + esc(ds || '—') + '</td>' + actBtns(e, fn) + '</tr>';
@@ -825,8 +831,8 @@
     h += '<tr><td colspan="7"></td></tr><tr><td colspan="7" style="' + bd + '">ধানের লেনদেন</td></tr>';
     entries().forEach(function (e) {
       var c = CATS[e.cat]; if (!c || c[1] !== 'd') return;
-      var who = e.cat === 'd_recv' ? '' : (data.partners[e.partner || 0] || '');
-      h += row(['', fdate(e.date), c[0], [who, e.note].filter(Boolean).join(' · '), e.cat === 'd_straw' ? (e.qtyText || '') : fmt(e.katha || 0) + ' কাঠা', '', '']);
+      var who = (e.cat === 'd_recv' || e.cat === 'd_ssale') ? '' : (data.partners[e.partner || 0] || '');
+      h += row(['', fdate(e.date), c[0], [who, e.note].filter(Boolean).join(' · '), e.cat === 'd_ssale' ? fmt(e.pala || 0) + ' পালা' : e.cat === 'd_straw' ? (e.qtyText || '') : fmt(e.katha || 0) + ' কাঠা', '', e.cat === 'd_ssale' ? fmt(e.amount) : '']);
     });
     h += '<tr><td colspan="7"></td></tr><tr><td colspan="7" style="' + bd + '">পার্টনারের জমা</td></tr>';
     entries().filter(function (e) { return e.cat === 'p_in' || (CATS[e.cat][1] === 'e' && isSh(e)); }).forEach(function (e) { h += row(['', fdate(e.date), data.partners[e.partner || 0] || '', [e.cat === 'p_in' ? '' : CATS[e.cat][0], e.note].filter(Boolean).join(' · '), '', '', fmt(e.amount)]); });
