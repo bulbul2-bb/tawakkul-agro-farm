@@ -360,24 +360,16 @@ body.light .ss-item.cur{color:#7a5b00}
 }
 @media print{#print-area table{border-radius:0!important;overflow:visible!important}}
 
-/* প্রিন্ট: প্রতিটা ঘরের নিজের চারদিকের বর্ডার — পাতা ভাগ হলেও, হেডার আবার এলেও বর্ডার কাটে না */
+.sec-title small{color:var(--mut);font-size:14px;font-weight:400}
+#mine-panel .cards{margin-bottom:12px}
+#mine-panel .table-head{margin-top:14px}
 @media print{
-  #print-area table.pr-tb,#print-area table.pr-strip{border:0!important;border-collapse:separate!important;border-spacing:0!important;width:100%!important;margin:0 0 6px 0!important}
-  #print-area .pr-tb th,#print-area .pr-tb td,#print-area .pr-strip td{border:0!important;border-right:2px solid #000!important;border-bottom:2px solid #000!important;white-space:normal}
-  #print-area .pr-tb th{border-top:2px solid #000!important;white-space:nowrap}
-  #print-area .pr-strip tr:first-child td{border-top:2px solid #000!important}
-  #print-area .pr-tb th:first-child,#print-area .pr-tb td:first-child,#print-area .pr-strip td:first-child{border-left:2px solid #000!important}
-  #print-area .pr-box{border:2px solid #000!important}
-  #print-area .pr-tb tr,#print-area .pr-strip tr{break-inside:avoid;page-break-inside:avoid}
-  #print-area .pr-tb thead{display:table-header-group}
-}
-
-/* বাংলা সংখ্যা (১ আর ৬ যেন গুলিয়ে না যায়) ও ৳ চিহ্ন: পরিষ্কার ফন্ট থেকে; বাকি লেখা আগের ফন্টেই */
-*{font-family:'Noto Sans Bengali','Hind Siliguri','Nikosh',Arial,sans-serif}
-.user-chip{font-family:Arial}
-.hero h1,.hero-tag,.pr-t{font-family:Montserrat,Arial,sans-serif}
-
-/* প্রিন্ট: বাক্সের শিরোনামের নিচে সরু দাগ */
-@media print{
-  #print-area .pr-box>span:first-child{display:block;border-bottom:1.6px solid #000!important;padding-bottom:3px;margin-bottom:5px;font-weight:700}
+  /* প্রতিটি ঘরের নিজস্ব বর্ডার (টেবিলের নয়) — পাতা ভাঙলেও কোনো লাইন কাটা পড়বে না */
+  #print-area table.pr-tb,#print-area table.pr-strip{border:0!important;border-collapse:separate!important;border-spacing:0;width:100%;margin-left:0}
+  #print-area .pr-tb th,#print-area .pr-tb td,#print-area .pr-strip td{border:0!important;border-right:1.6px solid #000!important;border-bottom:1.6px solid #000!important}
+  #print-area .pr-tb th{border-top:1.6px solid #000!important}
+  #print-area .pr-tb th:first-child,#print-area .pr-tb td:first-child,#print-area .pr-strip td:first-child{border-left:1.6px solid #000!important}
+  #print-area .pr-strip td{border-top:1.6px solid #000!important}
+  #print-area table.pr-wrap>tbody>tr>td{padding:0 4px!important}
+  #print-area .pr-tb tr.pr-g td{border-left:1.6px solid #000!important}
 }
