@@ -1300,8 +1300,9 @@ body {
 .batch-icons-only .batch-actions { border-left: 0; padding-left: 0; }
 
 /* ===== চুক্তি বাটন (মেইন হেডারের পরে) ===== */
-.chukti-row { display: flex; justify-content: flex-end; margin: 10px 0 12px; }
+.brand-bar { position: relative; }
 .chukti-btn {
+    position: absolute; right: clamp(12px, 2vw, 22px); top: 50%; transform: translateY(-50%);
     background: #fff8e1; color: #7a5b00; border: 1px solid #d4a83a; border-radius: 10px;
     padding: 10px 20px; font-weight: 700; font-size: 17px; cursor: pointer;
     display: inline-flex; align-items: center; gap: 8px;
@@ -1311,7 +1312,10 @@ body {
 .chukti-badge {
     background: #d4a83a; color: #ffffff; border-radius: 999px; padding: 1px 9px; font-size: 14px; font-weight: 700;
 }
-@media (max-width: 700px) { .chukti-row { justify-content: center; } }
+@media (max-width: 700px) {
+    .chukti-btn { position: static; transform: none; padding: 8px 12px; font-size: 15px; flex: none; }
+    .brand-bar { flex-wrap: wrap; }
+}
 
 /* ===== চুক্তির স্ট্যাম্প বক্স ===== */
 .chukti-box { max-width: 760px; text-align: left; max-height: 92vh; overflow: auto; }
