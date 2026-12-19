@@ -70,20 +70,14 @@
 
             <button type="button" class="btn btn-success" onclick="searchBatch()">Search</button>
 
-            <div class="active-batch-pill batch-icons-only">
-                <div class="batch-actions">
-                    <button type="button" class="icon-btn icon-btn-edit" onclick="renameCurrentBatch()" title="ব্যাচের নাম পরিবর্তন করুন">✏️</button>
-                    <button type="button" id="batch-delete-btn" class="icon-btn icon-btn-delete" onclick="openBatchDeleteModal()" title="ব্যাচ বা ব্যাচের অংশ মুছুন" style="display:none;">🗑️</button>
-                    <button type="button" id="archive-btn" class="icon-btn icon-btn-edit" onclick="openArchive()" title="মুছে ফেলা অংশের আর্কাইভ" style="display:none;">🗂️</button>
-                </div>
-            </div>
-
             <select id="batch-selector" onchange="switchBatch()" hidden></select>
         </div>
 
-        <div class="batch-group">
-            <input type="text" id="new-batch-name" placeholder="নতুন ব্যাচের নাম">
-            <button type="button" class="btn btn-success" onclick="createBatch()">+ ব্যাচ তৈরি করুন</button>
+        <div class="batch-group batch-right">
+            <button type="button" class="btn btn-success batch-big" onclick="openNewBatch()" title="নতুন ব্যাচ যোগ করুন">➕ নতুন ব্যাচ তৈরি করুন</button>
+            <button type="button" class="btn batch-big batch-ic" onclick="renameCurrentBatch()" title="ব্যাচের নাম পরিবর্তন করুন">✏️</button>
+            <button type="button" id="batch-delete-btn" class="btn batch-big batch-ic" onclick="openBatchDeleteModal()" title="ব্যাচ বা ব্যাচের অংশ মুছুন" style="display:none;">🗑️</button>
+            <button type="button" id="archive-btn" class="btn batch-big batch-ic" onclick="openArchive()" title="মুছে ফেলা অংশের আর্কাইভ" style="display:none;">🗂️</button>
         </div>
     </div>
 
@@ -238,7 +232,7 @@
                 <input type="text" id="description" placeholder="বিস্তারিত লিখুন...">
             </div>
             <div id="voucher-box">
-                <label>🧾 ভাউচার (ঐচ্ছিক)</label>
+                <label class="voucher-lbl">🧾 ভাউচার (ঐচ্ছিক)</label>
                 <input type="file" id="voucher-file" accept="image/*">
                 <small id="voucher-note" class="voucher-note"></small>
             </div>
@@ -575,9 +569,10 @@
 <div id="print-choice-overlay" class="custom-modal-overlay" style="z-index:9990;" onclick="if(event.target === this) closePrintChoice()">
     <div class="custom-modal-box" style="max-width:440px;">
         <p id="pc-title" class="custom-modal-msg" style="margin-bottom:14px;">🖨 কী প্রিন্ট করতে চান?</p>
-        <label class="bd-opt"><input type="checkbox" id="pc-partner"> <span>পার্টনারদের টাকা জমা ও প্রদানের বিস্তারিত</span></label>
         <label class="bd-opt"><input type="checkbox" id="pc-hisab"> <span>ব্যাচের সকল হিসাব ও স্টক তালিকা</span></label>
-        <p class="bd-note">যেটা লাগবে সেটায় টিক দিন। দুটোয় টিক দিলে দুটোই একসাথে হবে।</p>
+        <label class="bd-opt"><input type="checkbox" id="pc-capital"> <span>পার্টনারের মূলধন ও লাভ-ক্ষতি হিসাব</span></label>
+        <label class="bd-opt"><input type="checkbox" id="pc-partner"> <span>পার্টনারদের টাকা জমা ও প্রদানের বিস্তারিত তালিকা</span></label>
+        <p class="bd-note">যেটা লাগবে সেটায় টিক দিন। একাধিকে টিক দিলে সবগুলো একসাথে হবে।</p>
         <div class="custom-modal-actions">
             <button type="button" class="custom-modal-cancel" onclick="closePrintChoice()">বাতিল</button>
             <button type="button" id="pc-ok" class="custom-modal-btn" onclick="confirmPrintChoice()">🖨 প্রিন্ট করুন</button>
