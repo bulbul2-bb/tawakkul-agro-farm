@@ -31,8 +31,6 @@
     return bn(s);
   }
   function taka(n) { return (n < 0 ? '−' : '') + '৳ ' + fmt(Math.abs(n)); }
-  // পার্টনারের হিসাব: জমার চেয়ে ভাগ বেশি হলে "দিতে হবে", জমা বেশি থাকলে "ফান্ডে আছে"
-  function dueText(d) { return d > 0.005 ? 'দিতে হবে ' + taka(d) : (d < -0.005 ? 'ফান্ডে আছে ' + taka(-d) : '৳ ০'); }
   function kg(n) { return fmt(n) + ' কেজি'; }
   function monText(k) { var m = Math.floor(k / MON + 1e-9), r = Math.round((k - m * MON) * 100) / 100; return fmt(m) + ' মণ' + (r > 0 ? ' ' + fmt(r) + ' কেজি' : ''); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -576,6 +574,7 @@
     sel.innerHTML = ids.map(function (k) { return '<option value="' + k + '">' + esc(slabel(k)) + '</option>'; }).join('');
     sel.value = data.current;
     $('hero-season').textContent = sname(season());
+    $('mine-season').textContent = '— ' + sname(season());
     var sn = $('s-name'), have = false;
     for (var q = 0; q < sn.options.length; q++) if (sn.options[q].value === season().name) have = true;
     if (!have) { var op = document.createElement('option'); op.value = op.textContent = season().name; sn.appendChild(op); }
@@ -719,12 +718,12 @@
       var paid = r.pin[i] + r.strawSale / 6, due = r.share - paid, kBal = kShare - r.takenK[i];
       html += '<tr><td><input class="pname" value="' + esc(n) + '" onchange="_dmRename(' + i + ',this.value)"></td>' +
         '<td>' + taka(r.share) + '</td><td>' + taka(paid) + '</td>' +
-        '<td class="' + (due > 0.005 ? 'neg' : 'pos') + '">' + dueText(due) + '</td>' +
+        '<td class="' + (due > 0.005 ? 'neg' : 'pos') + '">' + taka(due) + '</td>' +
         '<td>' + fmt(kShare) + '</td><td>' + fmt(r.takenK[i]) + '</td>' +
         '<td class="' + (kBal < -0.005 ? 'neg' : 'pos') + '">' + fmt(kBal) + '</td></tr>';
     });
     $('p-rows').innerHTML = html;
-    $('pt-exp').textContent = taka(r.sharedExp); $('pt-in').textContent = taka(r.pinTotal); $('pt-left').textContent = taka(r.pinTotal - r.sharedExp); $('pt-left').style.color = r.pinTotal - r.sharedExp < 0 ? '#ff7088' : '';
+    $('pt-exp').textContent = taka(r.sharedExp); $('pt-in').textContent = taka(r.pinTotal); var lb = leftBox(r); $('pt-left-l').textContent = lb[0]; $('pt-left').textContent = lb[1]; $('pt-left').style.color = lb[2] ? '#ff7088' : '';
     var TY = ['e', 'p_in', 'd_ssale', 'd_recv', 'p_paddy', 'd_straw'];
     function tk(e) { return (CATS[e.cat][1] === 'e') ? 'e' : e.cat; }
     var list = entries().filter(inPartnerList);
@@ -857,7 +856,7 @@
     var kShare = r.netKatha / 6;
     return data.partners.map(function (n, i) {
       var paid = r.pin[i] + r.strawSale / 6, due = r.share - paid, kBal = kShare - r.takenK[i];
-      return [n, taka(r.share), taka(paid), dueText(due), fmt(kShare), fmt(r.takenK[i]), fmt(kBal)];
+      return [n, taka(r.share), taka(paid), taka(due), fmt(kShare), fmt(r.takenK[i]), fmt(kBal)];
     });
   }
   function partnerTxRows() {
@@ -880,6 +879,11 @@
       return [bn(i + 1), fdate(e.date), lab, nm, q, ds || '—'];
     });
   }
+  // জমা − খরচ: ধনাত্মক হলে "হাতে আছে", ঋণাত্মক হলে "এখনো তুলতে হবে (বাকি)" — বিল বাড়লে বাকি বাড়ে
+  function leftBox(r) {
+    var v = r.pinTotal - r.sharedExp;
+    return v >= 0 ? ['হাতে আছে (জমা − খরচ)', taka(v), false] : ['এখনো তুলতে হবে (বাকি)', taka(-v), true];
+  }
   function paddyStrip(r) {
     return [['মোট ধান', fmt(r.katha) + ' কাঠা'], ['শ্রমিককে দিলাম', fmt(r.labKatha) + ' কাঠা'], ['মাড়াই মেশিনকে দিলাম', fmt(r.millKatha) + ' কাঠা'], ['মোট বাদ', fmt(r.cutKatha) + ' কাঠা']];
   }
@@ -901,6 +905,7 @@
     if (!rows.length) h += '<tr><td colspan="' + ncols + '">কোনো হিসাব নেই</td></tr>';
     return h + '</tbody></table>';
   }
+  var printTitleOld = null;
   function doPrint(sc) {
     var r = calc(), html = '';
     if (sc === 'mine' || sc === 'both') {
@@ -908,22 +913,25 @@
         ['মোট আয়', taka(r.inc)], ['মোট ব্যয়', taka(r.exp)], ['নিট লাভ / ক্ষতি', taka(r.net)],
         ['মোট ধান', '<div class="pr-l">i. মোট: ' + fmt(r.netKatha) + ' কাঠা<br>ii. মজুত: ' + fmt(r.storeMon) + ' মণ<br>iii. অবশিষ্ট: ' + fmt(r.leftMon) + ' মণ</div>'],
         ['ধান বিক্রি', '<div class="pr-l">i. ' + fmt(r.soldMon) + ' মণ<br>ii. ' + fmt(r.soldTk) + ' টাকা</div>']]) +
-        pTable(['ক্রমিক নং', 'তারিখ', 'ধরন', 'বিবরণ', 'পরিমাণ', 'টাকা (৳)'], mineRows().filter(function (x) { return x.g === undefined; }), 6) + '</div>';
+        pTable(['ক্রম', 'তারিখ', 'ধরন', 'বিবরণ', 'পরিমাণ', 'টাকা (৳)'], mineRows().filter(function (x) { return x.g === undefined; }), 6) + '</div>';
     }
     if (sc === 'partner' || sc === 'both') {
       var strip = paddyStrip(r).map(function (x) { return '<td><span>' + x[0] + '</span><b>' + x[1] + '</b></td>'; }).join('');
-      html += '<div class="pr-page' + (sc === 'both' ? ' pr-break' : '') + '">' + pHead('৬ পার্টনারের হিসাব') + pBoxes([['মোট খরচ', taka(r.sharedExp)], ['মোট জমা', taka(r.pinTotal)], ['হাতে আছে (জমা − খরচ)', taka(r.pinTotal - r.sharedExp)]]) +
+      html += '<div class="pr-page' + (sc === 'both' ? ' pr-break' : '') + '">' + pHead('৬ পার্টনারের হিসাব') + pBoxes([['মোট খরচ', taka(r.sharedExp)], ['মোট জমা', taka(r.pinTotal)], leftBox(r).slice(0, 2)]) +
         '<div class="pr-sub">🌾 মৌসুমের মোট ধান</div><table class="pr-strip"><tr>' + strip + '<td class="pr-ct">' + esc(contractText(r)) + '</td></tr></table>' +
-        '<div class="pr-sub">পার্টনারের হিসাব</div>' + pTable(['পার্টনার', 'ব্যয়ের ভাগ (৳)', 'জমা দিয়েছেন (৳)', 'দিতে হবে / ফান্ডে আছে', 'ধানের ভাগ (কাঠা)', 'ধান নিয়েছেন (কাঠা)', 'ধান বাকি (কাঠা)'], partnerSummaryRows(r), 7) +
-        '<div class="pr-sub">পার্টনার ও ধানের লেনদেনের তালিকা</div>' + pTable(['ক্রমিক নং', 'তারিখ', 'লেনদেন', 'নাম', 'পরিমাণ', 'বিবরণ'], partnerTxRows(), 6) + '</div>';
+        '<div class="pr-sub">পার্টনারের হিসাব</div>' + pTable(['পার্টনার', 'ব্যয়ের ভাগ (৳)', 'জমা দিয়েছেন (৳)', 'এখনো দিতে হবে (৳)', 'ধানের ভাগ (কাঠা)', 'ধান নিয়েছেন (কাঠা)', 'ধান বাকি (কাঠা)'], partnerSummaryRows(r), 7) +
+        '<div class="pr-sub">পার্টনার ও ধানের লেনদেনের তালিকা</div>' + pTable(['ক্রম', 'তারিখ', 'লেনদেন', 'নাম', 'পরিমাণ', 'বিবরণ'], partnerTxRows(), 6) + '</div>';
     }
     html = '<table class="pr-wrap"><tbody><tr><td>' + html + '</td></tr></tbody><tfoot><tr><td class="pr-sp"></td></tr></tfoot></table><div class="pr-foot">Developed by <b>Mahbub Alam Bulbul</b></div>';
     $('print-area').innerHTML = html;
+    printTitleOld = document.title;
+    var dn = new Date(), pad = function (n) { return ('0' + n).slice(-2); };
+    document.title = ('DeepMachine_' + (sc === 'mine' ? 'আমার-হিসাব' : sc === 'partner' ? 'পার্টনারের-হিসাব' : 'সব-হিসাব') + '_' + sname(season()).replace(/[^\u0980-\u09FFA-Za-z0-9]+/g, '-') + '_' + dn.getFullYear() + pad(dn.getMonth() + 1) + pad(dn.getDate()) + '-' + pad(dn.getHours()) + pad(dn.getMinutes()) + pad(dn.getSeconds())).replace(/-+_/g, '_');
     var imgs = $('print-area').getElementsByTagName('img'), left = imgs.length, go = function () { if (--left <= 0) window.print(); };
     if (!left) { window.print(); return; }
     [].forEach.call(imgs, function (im) { if (im.complete) go(); else { im.onload = go; im.onerror = go; } });
   }
-  window.addEventListener('afterprint', function () { var p = $('print-area'); if (p) p.innerHTML = ''; });
+  window.addEventListener('afterprint', function () { var p = $('print-area'); if (p) p.innerHTML = ''; if (printTitleOld) { document.title = printTitleOld; printTitleOld = null; } });
 
   // ---- Excel / শেয়ার ----
   function buildXls(sc) {
@@ -944,14 +952,14 @@
       h += title('মৌসুমের সকল হিসাব');
       h += row(['মোট আয়', 'মোট ব্যয়', 'নিট লাভ / ক্ষতি', 'মোট ধান: মোট (কাঠা)', 'মোট ধান: মজুত (মণ)', 'মোট ধান: অবশিষ্ট (মণ)', 'ধান বিক্রি (মণ ও টাকা)'], true);
       h += row([taka(r.inc), taka(r.exp), taka(r.net), fmt(r.netKatha), fmt(r.storeMon), fmt(r.leftMon), fmt(r.soldMon) + ' মণ · ' + fmt(r.soldTk) + ' টাকা']) + blank();
-      h += tbl(['ক্রমিক নং', 'তারিখ', 'ধরন', 'বিবরণ', 'পরিমাণ', 'টাকা (৳)'], mineRows().filter(function (x) { return x.g === undefined; })) + blank();
+      h += tbl(['ক্রম', 'তারিখ', 'ধরন', 'বিবরণ', 'পরিমাণ', 'টাকা (৳)'], mineRows().filter(function (x) { return x.g === undefined; })) + blank();
     }
     if (sc === 'partner' || sc === 'both') {
       h += title('৬ পার্টনারের হিসাব');
-      h += row(['মোট খরচ', taka(r.sharedExp), 'মোট জমা', taka(r.pinTotal), 'হাতে আছে (জমা − খরচ)', taka(r.pinTotal - r.sharedExp)]) + blank();
+      h += row(['মোট খরচ', taka(r.sharedExp), 'মোট জমা', taka(r.pinTotal), leftBox(r)[0], leftBox(r)[1]]) + blank();
       h += row(['মৌসুমের মোট ধান', 'মোট ধান ' + fmt(r.katha) + ' কাঠা', 'শ্রমিককে ' + fmt(r.labKatha), 'মাড়াই মেশিনকে ' + fmt(r.millKatha), 'মোট বাদ ' + fmt(r.cutKatha), contractText(r)]) + blank();
-      h += tbl(['পার্টনার', 'ব্যয়ের ভাগ (৳)', 'জমা দিয়েছেন (৳)', 'দিতে হবে / ফান্ডে আছে', 'ধানের ভাগ (কাঠা)', 'ধান নিয়েছেন (কাঠা)', 'ধান বাকি (কাঠা)'], partnerSummaryRows(r)) + blank();
-      h += title('পার্টনার ও ধানের লেনদেনের তালিকা') + tbl(['ক্রমিক নং', 'তারিখ', 'লেনদেন', 'নাম', 'পরিমাণ', 'বিবরণ'], partnerTxRows());
+      h += tbl(['পার্টনার', 'ব্যয়ের ভাগ (৳)', 'জমা দিয়েছেন (৳)', 'এখনো দিতে হবে (৳)', 'ধানের ভাগ (কাঠা)', 'ধান নিয়েছেন (কাঠা)', 'ধান বাকি (কাঠা)'], partnerSummaryRows(r)) + blank();
+      h += title('পার্টনার ও ধানের লেনদেনের তালিকা') + tbl(['ক্রম', 'তারিখ', 'লেনদেন', 'নাম', 'পরিমাণ', 'বিবরণ'], partnerTxRows());
     }
     return h + '</table></body></html>';
   }
