@@ -672,8 +672,7 @@ function confirmPrintChoice() {
                         width: 100% !important;
                         max-width: 100% !important;
                         table-layout: auto !important;
-                        border-collapse: separate !important;
-                        border-spacing: 0 !important;
+                        border-collapse: collapse !important;
                         font-family: 'Nikosh', 'SolaimanLipi', 'Kalpurush', 'Arial', sans-serif !important;
                         font-size: 11.5pt !important;
                         color: #000000 !important;
@@ -689,10 +688,7 @@ function confirmPrintChoice() {
                     th {
                         background-color: #f0f0f0 !important;
                         color: #000000 !important;
-                        border-top: 1pt solid #000000 !important;
-                        border-left: 0 !important;
-                        border-right: 1pt solid #000000 !important;
-                        border-bottom: 1pt solid #000000 !important;
+                        border: 1pt solid #000000 !important;
                         padding: 4px 3px !important;
                         font-family: 'Nikosh', 'SolaimanLipi', 'Kalpurush', 'Arial', sans-serif !important;
                         font-size: 11.5pt !important;
@@ -702,10 +698,7 @@ function confirmPrintChoice() {
                     }
                     td {
                         color: #000000 !important;
-                        border-top: 0 !important;
-                        border-left: 0 !important;
-                        border-right: 1pt solid #000000 !important;
-                        border-bottom: 1pt solid #000000 !important;
+                        border: 1pt solid #000000 !important;
                         padding: 3.5px 4px !important;
                         font-family: 'Nikosh', 'SolaimanLipi', 'Kalpurush', 'Arial', sans-serif !important;
                         font-size: 11.5pt !important;
@@ -716,7 +709,6 @@ function confirmPrintChoice() {
                     }
 
                     td:first-child, th:first-child {
-                        border-left: 1pt solid #000000 !important;
                         text-align: center !important;
                         width: 48px !important;
                         white-space: nowrap !important;
