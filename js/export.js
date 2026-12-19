@@ -1,7 +1,10 @@
-function exportToCSV() {
+function exportToCSV(opts) {
+    opts = opts || { partner: true, hisab: true };
+    const wantPartner = !!opts.partner;
+    const wantHisab = !!opts.hisab;
     const current = farmData.currentBatch;
     const records = farmData.batches[current] || [];
-    if (records.length === 0) {
+    if (wantHisab && records.length === 0) {
         alert('ডাউনলোড করার মতো কোনো তথ্য নেই!');
         return;
     }
@@ -71,8 +74,7 @@ function exportToCSV() {
 
     // ===== বিস্তারিত তালিকা (শুধু "বিস্তারিত তালিকাসহ প্রিন্ট" টিক দেওয়া থাকলে) =====
         let detailHtml = '';
-    const inc = document.getElementById('include-partner-print');
-    if (inc && inc.checked) {
+    if (wantPartner) {
         const txList = (farmData.partnerTx[current] || []).slice().sort(function(a, b) {
             const order = { p1: 1, p2: 2, p3: 3 };
             return (order[a.member] || 9) - (order[b.member] || 9) ||
@@ -187,7 +189,7 @@ function exportToCSV() {
     <tr><td colspan="2" class="sub"></td><td colspan="5" class="sub">${escapeHtml(batchTitle)}</td></tr>
     <tr><td colspan="7" class="deco">━━━━━━━━ ● ◆ ● ━━━━━━━━</td></tr>
 
-    <tr>
+    ${wantHisab ? `<tr>
         <td colspan="2" class="card-h">মোট আয়</td>
         <td class="card-h">মোট ব্যয়</td>
         <td class="card-h">নিট লাভ / ক্ষতি</td>
@@ -213,8 +215,9 @@ function exportToCSV() {
 		<th>মন্তব্য</th>
     </tr>
     ${rowsHtml}
+    ` : ''}
 
-    <tr><td colspan="7" class="gap"></td></tr>
+    ${wantPartner ? `<tr><td colspan="7" class="gap"></td></tr>
     <tr>
         <td colspan="4" class="sec">পার্টনারের মূলধন ও লাভ-ক্ষতি হিসাব</td>
         <td colspan="3" class="badge">${escapeHtml(txt('cash-in-hand-badge'))}${BR}${escapeHtml(txt('total-deposit-badge'))}</td>
@@ -223,6 +226,7 @@ function exportToCSV() {
     ${pRows}
 
     ${detailHtml}
+    ` : ''}
 </table>
 </body>
 </html>`;
@@ -233,7 +237,8 @@ function exportToCSV() {
     link.href = url;
     const xNow = new Date();
     const xStamp = xNow.getFullYear() + '-' + String(xNow.getMonth() + 1).padStart(2, '0') + '-' + String(xNow.getDate()).padStart(2, '0');
-    link.download = ('Tawakkul_Agro_' + formatBatchTitle(current) + (cName ? '_' + cName : '') + '_' + xStamp)
+    const xKind = (wantHisab && wantPartner) ? 'Hisab-Partner' : (wantPartner ? 'Partner' : 'Hisab');
+    link.download = ('Tawakkul_Agro_' + formatBatchTitle(current) + (cName ? '_' + cName : '') + '_' + xKind + '_' + xStamp)
         .replace(/[\\/:*?"<>|]+/g, '-')
         .replace(/\s+/g, '_') + '.xls';
     document.body.appendChild(link);
@@ -242,12 +247,20 @@ function exportToCSV() {
     URL.revokeObjectURL(url);
 }
 
-// প্রিন্টে কী কী ছাপবে — বেছে নেওয়ার বক্স
-function openPrintChoice() {
-    document.getElementById('pc-partner').checked = true;
-    document.getElementById('pc-hisab').checked = true;
+// প্রিন্ট ও Excel — কী কী নেবেন, বেছে নেওয়ার বক্স (শুরুতে কিছুই টিক দেওয়া থাকে না)
+let reportChoiceKind = 'print';
+
+function openReportChoice(kind) {
+    reportChoiceKind = kind;
+    document.getElementById('pc-partner').checked = false;
+    document.getElementById('pc-hisab').checked = false;
+    document.getElementById('pc-title').textContent = kind === 'excel' ? '📊 কী Excel-এ নিতে চান?' : '🖨 কী প্রিন্ট করতে চান?';
+    document.getElementById('pc-ok').textContent = kind === 'excel' ? '📊 Excel ডাউনলোড' : '🖨 প্রিন্ট করুন';
     document.getElementById('print-choice-overlay').style.display = 'flex';
 }
+
+function openPrintChoice() { openReportChoice('print'); }
+function openExcelChoice() { openReportChoice('excel'); }
 
 function closePrintChoice() {
     document.getElementById('print-choice-overlay').style.display = 'none';
@@ -257,11 +270,15 @@ function confirmPrintChoice() {
     const wantPartner = document.getElementById('pc-partner').checked;
     const wantHisab = document.getElementById('pc-hisab').checked;
     if (!wantPartner && !wantHisab) {
-        alert('প্রিন্টের জন্য অন্তত একটা বেছে নিন।');
+        alert('অন্তত একটা বেছে নিন।');
         return;
     }
     closePrintChoice();
-    securePrint({ partner: wantPartner, hisab: wantHisab });
+    if (reportChoiceKind === 'excel') {
+        exportToCSV({ partner: wantPartner, hisab: wantHisab });
+    } else {
+        securePrint({ partner: wantPartner, hisab: wantHisab });
+    }
 }
 
  function securePrint(opts) {
@@ -509,7 +526,7 @@ function confirmPrintChoice() {
                         width: 100% !important;
                         max-width: 100% !important;
                         margin: 0 !important;
-                        padding: 0 !important;
+                        padding: 0 3px 0 0 !important;
                         background: #ffffff !important;
                         border: none !important;
                         box-shadow: none !important;

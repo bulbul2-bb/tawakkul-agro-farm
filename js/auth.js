@@ -11,7 +11,7 @@ function isMainPartner() {
 
 function applyRoleUI() {
     const show = isMainPartner();
-    ['batch-delete-btn', 'archive-btn', 'chukti-row'].forEach(function(id) {
+    ['batch-delete-btn', 'archive-btn', 'chukti-btn'].forEach(function(id) {
         const el = document.getElementById(id);
         if (el) el.style.display = show ? '' : 'none';
     });
