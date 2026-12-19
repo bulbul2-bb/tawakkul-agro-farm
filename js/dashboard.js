@@ -80,6 +80,7 @@ function renderDashboardAndTable() {
                '<td>' + escapeHtml(item.description || '-') + '</td>' +
                 '<td class="no-print" style="white-space:nowrap;">' +
                     '<button type="button" class="btn btn-edit" onclick="editEntry(' + item.id + ')">Edit</button>' +
+                    (item.voucher ? '<button type="button" class="btn btn-edit" style="margin-left:0;" onclick="viewVoucher(' + item.id + ')" title="ভাউচার দেখুন">🧾</button>' : '') +
                     '<button type="button" class="btn btn-delete" onclick="deleteEntry(' + item.id + ')">Delete</button>' +
                 '</td>';
 

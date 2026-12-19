@@ -242,22 +242,62 @@ function exportToCSV() {
     URL.revokeObjectURL(url);
 }
 
- function securePrint() {
+// প্রিন্টে কী কী ছাপবে — বেছে নেওয়ার বক্স
+function openPrintChoice() {
+    document.getElementById('pc-partner').checked = true;
+    document.getElementById('pc-hisab').checked = true;
+    document.getElementById('print-choice-overlay').style.display = 'flex';
+}
+
+function closePrintChoice() {
+    document.getElementById('print-choice-overlay').style.display = 'none';
+}
+
+function confirmPrintChoice() {
+    const wantPartner = document.getElementById('pc-partner').checked;
+    const wantHisab = document.getElementById('pc-hisab').checked;
+    if (!wantPartner && !wantHisab) {
+        alert('প্রিন্টের জন্য অন্তত একটা বেছে নিন।');
+        return;
+    }
+    closePrintChoice();
+    securePrint({ partner: wantPartner, hisab: wantHisab });
+}
+
+ function securePrint(opts) {
+        opts = opts || { partner: true, hisab: true };
+        const wantPartner = !!opts.partner;
+        const wantHisab = !!opts.hisab;
         const container = document.querySelector('.container');
         const clone = container.cloneNode(true);
 		const pBatchKey = farmData.currentBatch;
         const pCName = getBatchCustomName(pBatchKey);
         const pNow = new Date();
         const pStamp = pNow.getFullYear() + '-' + String(pNow.getMonth() + 1).padStart(2, '0') + '-' + String(pNow.getDate()).padStart(2, '0');
-        const printFileName = ('Tawakkul_Agro_' + formatBatchTitle(pBatchKey) + (pCName ? '_' + pCName : '') + '_' + pStamp)
+        const printKind = (wantHisab && wantPartner) ? 'Hisab-Partner' : (wantPartner ? 'Partner' : 'Hisab');
+        const printFileName = ('Tawakkul_Agro_' + formatBatchTitle(pBatchKey) + (pCName ? '_' + pCName : '') + '_' + printKind + '_' + pStamp)
             .replace(/[\\/:*?"<>|]+/g, '-')
             .replace(/\s+/g, '_');
 
         // প্রিন্টে অপ্রয়োজনীয় বাটন ও স্ট্যাটাস বার বাদ দেওয়া
         clone.querySelectorAll('.no-print, .dev-footer, #storage-status-bar').forEach(el => el.remove());
 
+        // বেছে না নেওয়া অংশ প্রিন্ট থেকে বাদ
+        if (!wantHisab) {
+            ['.dashboard-grid', '.table-header'].forEach(function(sel) {
+                const el = clone.querySelector(sel);
+                if (el) el.remove();
+            });
+            const hTable = clone.querySelector('#hisab-table');
+            if (hTable && hTable.parentElement) hTable.parentElement.remove();
+        }
+        if (!wantPartner) {
+            const ps = clone.querySelector('#partner-section');
+            if (ps) ps.remove();
+        }
 
-                const includeDetailList = document.getElementById('include-partner-print')?.checked;
+
+                const includeDetailList = true;
         const pSec = clone.querySelector('#partner-section');
         if (pSec) {
             pSec.setAttribute('open', 'true');
@@ -353,6 +393,9 @@ function exportToCSV() {
                 return div;
             };
             const pBox = toDiv(pSec);
+            pBox.style.setProperty('box-decoration-break', 'clone');
+            pBox.style.setProperty('-webkit-box-decoration-break', 'clone');
+            pBox.style.setProperty('padding-bottom', '26px', 'important');
 
             // ১. শিরোনাম + সামারি টেবিল একসাথে থাকবে, না ধরলে পুরোটা পরের পাতায় যাবে
             const keepBlock = document.createElement('div');
@@ -375,7 +418,12 @@ function exportToCSV() {
                 }
             }
 
-            clone.appendChild(pBox);
+            // প্রতি পাতার নিচে ফুটারের জন্য ফাঁকা জায়গা রাখতে একটা মোড়ক টেবিলে বসানো
+            const pWrap = document.createElement('table');
+            pWrap.className = 'print-wrap';
+            pWrap.innerHTML = '<tbody><tr><td></td></tr></tbody><tfoot><tr><td class="print-wrap-gap"></td></tr></tfoot>';
+            pWrap.querySelector('tbody td').appendChild(pBox);
+            clone.appendChild(pWrap);
         }
 
 
@@ -465,7 +513,6 @@ function exportToCSV() {
                         background: #ffffff !important;
                         border: none !important;
                         box-shadow: none !important;
-						    filter: grayscale(100%) !important;
                     }
                     .farm-header {
                         text-align: center;
@@ -495,6 +542,7 @@ function exportToCSV() {
                         display: block;
                         height: 62px;
                         width: auto;
+                        filter: grayscale(100%);
                     }
                     .emblem-dark {
                         display: none !important;
@@ -607,7 +655,8 @@ function exportToCSV() {
                         width: 100% !important;
                         max-width: 100% !important;
                         table-layout: auto !important;
-                        border-collapse: collapse !important;
+                        border-collapse: separate !important;
+                        border-spacing: 0 !important;
                         font-family: 'Nikosh', 'SolaimanLipi', 'Kalpurush', 'Arial', sans-serif !important;
                         font-size: 11.5pt !important;
                         color: #000000 !important;
@@ -623,7 +672,10 @@ function exportToCSV() {
                     th {
                         background-color: #f0f0f0 !important;
                         color: #000000 !important;
-                        border: 1pt solid #000000 !important;
+                        border-top: 1pt solid #000000 !important;
+                        border-left: 0 !important;
+                        border-right: 1pt solid #000000 !important;
+                        border-bottom: 1pt solid #000000 !important;
                         padding: 4px 3px !important;
                         font-family: 'Nikosh', 'SolaimanLipi', 'Kalpurush', 'Arial', sans-serif !important;
                         font-size: 11.5pt !important;
@@ -633,7 +685,10 @@ function exportToCSV() {
                     }
                     td {
                         color: #000000 !important;
-                        border: 1pt solid #000000 !important;
+                        border-top: 0 !important;
+                        border-left: 0 !important;
+                        border-right: 1pt solid #000000 !important;
+                        border-bottom: 1pt solid #000000 !important;
                         padding: 3.5px 4px !important;
                         font-family: 'Nikosh', 'SolaimanLipi', 'Kalpurush', 'Arial', sans-serif !important;
                         font-size: 11.5pt !important;
@@ -644,6 +699,7 @@ function exportToCSV() {
                     }
 
                     td:first-child, th:first-child {
+                        border-left: 1pt solid #000000 !important;
                         text-align: center !important;
                         width: 48px !important;
                         white-space: nowrap !important;
@@ -659,6 +715,28 @@ function exportToCSV() {
                     .badge-in, .badge-out, .badge-stock {
                         color: #000000 !important;
                         font-weight: bold !important;
+                    }
+                    table.print-wrap {
+                        border: 0 !important;
+                    }
+                    table.print-wrap > tbody > tr,
+                    table.print-wrap > tfoot > tr {
+                        break-inside: auto !important;
+                        page-break-inside: auto !important;
+                    }
+                    table.print-wrap > tbody > tr > td,
+                    table.print-wrap > tfoot > tr > td {
+                        border: 0 !important;
+                        padding: 0 !important;
+                        width: auto !important;
+                        text-align: left !important;
+                        white-space: normal !important;
+                    }
+                    table.print-wrap > tfoot > tr > td.print-wrap-gap {
+                        height: 20px !important;
+                    }
+                    table.print-wrap > tfoot {
+                        display: table-footer-group !important;
                     }
                     .print-only-tfoot {
                         display: table-footer-group !important;

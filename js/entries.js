@@ -92,6 +92,10 @@ let editingId = null;
 // এডিট মোড বাতিল করে ফর্ম আগের অবস্থায় ফেরানো
 function cancelEditMode() {
     editingId = null;
+    const vNoteC = document.getElementById('voucher-note');
+    if (vNoteC) vNoteC.textContent = '';
+    const vFileC = document.getElementById('voucher-file');
+    if (vFileC) vFileC.value = '';
     const saveBtn = document.getElementById('save-btn');
     if (saveBtn) {
         saveBtn.textContent = 'Save';
@@ -137,6 +141,11 @@ function editEntry(id) {
     document.getElementById('amount').value = item.amount;
     document.getElementById('description').value = item.description;
 
+    const vFile = document.getElementById('voucher-file');
+    if (vFile) vFile.value = '';
+    const vNote = document.getElementById('voucher-note');
+    if (vNote) vNote.textContent = item.voucher ? '✅ আগের ভাউচার আছে। নতুন ছবি বাছলে সেটা বদলে যাবে।' : '';
+
     editingId = id;
     const saveBtn = document.getElementById('save-btn');
     saveBtn.textContent = 'আপডেট করুন';
@@ -170,6 +179,9 @@ function addEntry() {
         document.getElementById('feed-bag-size').focus();
         return;
     }
+
+    const voucherInput = document.getElementById('voucher-file');
+    const voucherFile = (voucherInput && voucherInput.files && voucherInput.files[0]) ? voucherInput.files[0] : null;
 
     const rateVal = parseFloat(document.getElementById('rate').value) || 0;
     const amtVal = parseFloat(document.getElementById('amount').value) || 0;
@@ -217,11 +229,14 @@ function addEntry() {
         }
     }
 
+    let savedId = null;
     if (editingId !== null) {
+        savedId = editingId;
         const index = farmData.batches[current].findIndex(function(item) {
             return item.id === editingId;
         });
         if (index !== -1) {
+            const hadVoucher = !!farmData.batches[current][index].voucher;
             farmData.batches[current][index] = {
                 id: editingId,
                 date: dateVal,
@@ -236,6 +251,7 @@ function addEntry() {
                 amount: amtVal,
                 description: descVal,
                 customCategory: customCatVal,
+                voucher: !!voucherFile || hadVoucher,
                 updatedAt: Date.now()
             };
         }
@@ -244,8 +260,9 @@ function addEntry() {
         saveBtn.textContent = 'Save';
         saveBtn.style.background = '#1e3799';
     } else {
+        savedId = Date.now() + Math.floor(Math.random() * 10000);
         farmData.batches[current].push({
-            id: Date.now() + Math.floor(Math.random() * 10000),
+            id: savedId,
             date: dateVal,
             category: catVal,
             quantity: qtyVal,
@@ -258,12 +275,31 @@ function addEntry() {
             amount: amtVal,
             description: descVal,
             customCategory: customCatVal,
+            voucher: !!voucherFile,
             updatedAt: Date.now()
         });
     }
 
     saveData();
     renderDashboardAndTable();
+
+    // ভাউচারের ছবি আলাদা জায়গায় আপলোড (না গেলে এন্ট্রির 🧾 চিহ্ন তুলে নেওয়া হবে)
+    if (voucherFile && typeof uploadVoucher === 'function') {
+        uploadVoucher(savedId, voucherFile, function(msg) {
+            const list = farmData.batches[current] || [];
+            const rec = list.find(function(r) { return r.id === savedId; });
+            if (rec) {
+                rec.voucher = false;
+                rec.updatedAt = Date.now();
+                saveData();
+                renderDashboardAndTable();
+            }
+            alert('⚠️ ভাউচারের ছবি সেভ হয়নি (' + msg + ')। এন্ট্রি সেভ আছে, ছবিটা পরে Edit করে আবার দিন।');
+        });
+    }
+    if (voucherInput) voucherInput.value = '';
+    const voucherNote = document.getElementById('voucher-note');
+    if (voucherNote) voucherNote.textContent = '';
 
     document.getElementById('category').value = '';
     document.getElementById('category').style.color = '#94a3b8';
@@ -296,6 +332,8 @@ function deleteEntry(id) {
         callback: function() {
             markDeleted(id);
             const current = farmData.currentBatch;
+            const gone = (farmData.batches[current] || []).find(function(item) { return item.id === id; });
+            if (gone && gone.voucher && typeof removeVoucher === 'function') removeVoucher(id);
             farmData.batches[current] = farmData.batches[current].filter(function(item) {
                 return item.id !== id;
             });
