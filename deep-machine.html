@@ -160,6 +160,8 @@
           <option value="" disabled selected>নির্বাচন করুন...</option>
           <option value="d_recv">কৃষকের থেকে ধান পেলাম</option>
           <option value="p_paddy">পার্টনারকে ধান দিলাম</option>
+          <option value="d_lab">শ্রমিককে ধান দিলাম</option>
+          <option value="d_mill">মাড়াই মেশিনকে ধান দিলাম</option>
           <option value="d_straw">পার্টনারকে খড় দিলাম</option>
           <option value="d_ssale">খড় বিক্রি</option>
         </select>
@@ -244,14 +246,16 @@
 
 <!-- কোন অংশ বেছে নেওয়ার বক্স -->
 <div id="scope-modal" class="overlay" onclick="if(event.target===this)closeScope()">
-  <div class="modal-box">
-    <h3 class="sec-title" id="scope-title" style="text-align:center">কোন অংশ?</h3>
-    <div class="scope-btns">
-      <button class="btn btn-primary" onclick="doScope('mine')">📒 আমার হিসাব <small>(মৌসুমের সকল হিসাব)</small></button>
-      <button class="btn btn-primary" onclick="doScope('partner')">🤝 পার্টনারের হিসাব</button>
-      <button class="btn btn-primary" onclick="doScope('both')">📚 দুটোই <small>(আলাদা পাতায়)</small></button>
+  <div class="modal-box scope-box">
+    <h3 class="sec-title" id="scope-title" style="text-align:center">কী প্রিন্ট করতে চান?</h3>
+    <label class="sc-opt"><input type="checkbox" id="sc-m"> <span>মৌসুমের সকল হিসাব ও ধান বিক্রির তালিকা</span></label>
+    <label class="sc-opt"><input type="checkbox" id="sc-p"> <span>পার্টনারদের খরচের ভাগ ও ধানের হিসাব</span></label>
+    <label class="sc-opt"><input type="checkbox" id="sc-t"> <span>পার্টনারদের জমা ও ধানের লেনদেনের বিস্তারিত তালিকা</span></label>
+    <p class="hint" style="text-align:center">যেটা লাগবে সেটায় টিক দিন। একাধিকে টিক দিলে সবগুলো একসাথে হবে।</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeScope()">বাতিল</button>
+      <button class="btn btn-primary" id="scope-ok" onclick="doScope()">🖨 প্রিন্ট করুন</button>
     </div>
-    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeScope()">বাতিল</button></div>
   </div>
 </div>
 
