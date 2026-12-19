@@ -78,26 +78,18 @@
         var cacheOrder = [];
         var cur = -1, slideTimer = null;
 
-        var btnMode = cfg.mode === 'button';
         mount.classList.add('mem', 'mem-' + (cfg.theme || 'farm'));
-        var panelHtml =
-            '<div class="mem-head" ' + (btnMode ? '' : 'data-act="toggle" role="button" tabindex="0"') + '>' +
-                '<h3 class="mem-title">📸 স্মৃতির ছবি <span class="mem-count" data-r="count"></span>' + (btnMode ? '' : ' <span class="mem-arrow" data-r="arrow">▸</span>') + '</h3>' +
-                '<div class="mem-actions" data-stop="1"><button type="button" class="mem-btn mem-primary" data-act="add">➕ ছবি যোগ করুন</button>' +
-                (btnMode ? ' <button type="button" class="mem-btn" data-act="galclose">✕ বন্ধ করুন</button>' : '') + '</div>' +
+        mount.innerHTML =
+            '<div class="mem-head" data-act="toggle" role="button" tabindex="0">' +
+                '<h3 class="mem-title">📸 স্মৃতির ছবি <span class="mem-count" data-r="count"></span> <span class="mem-arrow" data-r="arrow">▸</span></h3>' +
+                '<div class="mem-actions" data-stop="1"><button type="button" class="mem-btn mem-primary" data-act="add">➕ ছবি যোগ করুন</button></div>' +
             '</div>' +
-            '<div class="mem-body" data-r="body"' + (btnMode ? '' : ' hidden') + '>' +
+            '<div class="mem-body" data-r="body" hidden>' +
                 '<div class="mem-status" data-r="status"></div>' +
                 '<div class="mem-grid" data-r="grid"></div>' +
             '</div>' +
             '<input type="file" accept="image/*" multiple hidden data-r="file">' +
             '<div class="mem-drop" data-r="drop"><div>📥 ছবি এখানে ছেড়ে দিন</div></div>';
-        var panel = mount, gal = null;
-        if (btnMode) {
-            mount.innerHTML = '<button type="button" class="mem-topbtn" data-act="galopen" title="স্মৃতির ছবি">📸 <span>স্মৃতি</span> <span class="mem-count" data-r="count"></span></button>';
-        } else {
-            mount.innerHTML = panelHtml;
-        }
 
         // আলাদা স্তর (ওভারলে) — body-র সরাসরি ভেতরে, যাতে পেজের স্টাইলে আটকে না যায়
         var layer = document.createElement('div');
@@ -146,16 +138,9 @@
               '</div>' +
             '</div>';
         document.body.appendChild(layer);
-        if (btnMode) {
-            gal = document.createElement('div');
-            gal.className = 'mem-gal';
-            gal.innerHTML = '<div class="mem-gal-in">' + panelHtml + '</div>';
-            layer.appendChild(gal);
-            panel = gal.querySelector('.mem-gal-in');
-        }
 
-        function r(name) { return (panel.querySelector('[data-r="' + name + '"]') || mount.querySelector('[data-r="' + name + '"]') || layer.querySelector('[data-r="' + name + '"]')); }
-        var elBody = r('body'), elGrid = r('grid'), elStatus = r('status'), elCount = mount.querySelector('[data-r="count"]') || r('count'), elCount2 = panel.querySelector('[data-r="count"]'), elArrow = r('arrow');
+        function r(name) { return (mount.querySelector('[data-r="' + name + '"]') || layer.querySelector('[data-r="' + name + '"]')); }
+        var elBody = r('body'), elGrid = r('grid'), elStatus = r('status'), elCount = r('count'), elArrow = r('arrow');
         var elFile = r('file'), elDrop = r('drop');
         var elLb = r('lb'), elBig = r('big'), elSpin = r('spin'), elLbCap = r('lbcap'), elLbN = r('lbn'), elPlay = r('playbtn');
 
@@ -192,8 +177,7 @@
         }
 
         function render() {
-            var ct = items.length ? '(' + bn(items.length) + 'টি)' : '';
-            elCount.textContent = ct; if (elCount2) elCount2.textContent = ct;
+            elCount.textContent = items.length ? '(' + bn(items.length) + 'টি)' : '';
             if (!items.length) {
                 elGrid.innerHTML =
                     '<div class="mem-empty" data-act="add">' +
@@ -221,13 +205,8 @@
 
         function setOpen(v) {
             open = v;
-            if (btnMode) {
-                gal.classList.toggle('on', v);
-                document.documentElement.classList.toggle('mem-noscroll', v);
-            } else {
-                elBody.hidden = !v;
-                elArrow.textContent = v ? '▾' : '▸';
-            }
+            elBody.hidden = !v;
+            elArrow.textContent = v ? '▾' : '▸';
             if (v) start();
         }
 
@@ -414,9 +393,6 @@
         elFile.addEventListener('change', function () { addFiles(elFile.files); elFile.value = ''; });
 
         mount.addEventListener('click', function (ev) {
-            if (btnMode && ev.target.closest('[data-act="galopen"]')) setOpen(true);
-        });
-        panel.addEventListener('click', function (ev) {
             var t = ev.target;
             var del = t.closest('[data-del]');
             var act = t.closest('[data-act]');
@@ -425,9 +401,8 @@
             if (fig) { showLb(parseInt(fig.getAttribute('data-i'), 10)); return; }
             if (t.closest('[data-stop]')) return;
             if (act && act.getAttribute('data-act') === 'toggle') setOpen(!open);
-            if (act && act.getAttribute('data-act') === 'galclose') setOpen(false);
         });
-        panel.addEventListener('keydown', function (ev) {
+        mount.addEventListener('keydown', function (ev) {
             if (ev.key !== 'Enter' && ev.key !== ' ') return;
             var fig = ev.target.closest && ev.target.closest('.mem-item');
             if (fig) { ev.preventDefault(); showLb(parseInt(fig.getAttribute('data-i'), 10)); return; }
@@ -471,7 +446,6 @@
             if (ev.key === 'Enter' && ev.target.hasAttribute && ev.target.hasAttribute('data-capedit')) { ev.preventDefault(); saveCap(); }
         });
         document.addEventListener('keydown', function (ev) {
-            if (btnMode && ev.key === 'Escape' && open && !elLb.classList.contains('on') && !upov.classList.contains('on') && !cfov.classList.contains('on')) { setOpen(false); return; }
             if (!elLb.classList.contains('on') || cfov.classList.contains('on')) return;
             var typing = ev.target && ev.target.tagName === 'INPUT';
             if (ev.key === 'Escape') { if (typing) renderCap(false); else closeLb(); }
@@ -492,10 +466,10 @@
         // টেনে এনে ছাড়া
         var dragN = 0;
         function hasFiles(e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0; }
-        panel.addEventListener('dragenter', function (e) { if (hasFiles(e)) { dragN++; elDrop.classList.add('on'); } });
-        panel.addEventListener('dragleave', function () { dragN = Math.max(0, dragN - 1); if (!dragN) elDrop.classList.remove('on'); });
-        panel.addEventListener('dragover', function (e) { if (hasFiles(e)) e.preventDefault(); });
-        panel.addEventListener('drop', function (e) {
+        mount.addEventListener('dragenter', function (e) { if (hasFiles(e)) { dragN++; elDrop.classList.add('on'); } });
+        mount.addEventListener('dragleave', function () { dragN = Math.max(0, dragN - 1); if (!dragN) elDrop.classList.remove('on'); });
+        mount.addEventListener('dragover', function (e) { if (hasFiles(e)) e.preventDefault(); });
+        mount.addEventListener('drop', function (e) {
             if (!hasFiles(e)) return;
             e.preventDefault(); dragN = 0; elDrop.classList.remove('on');
             if (!uploading) addFiles(e.dataTransfer.files);
