@@ -291,3 +291,47 @@ body.light .ss-item.cur{color:#7a5b00}
 /* চুক্তির টেবিল নিচের আলাদা লাইনে */
 .pd-top::before{content:'';flex-basis:100%;order:1;height:0}
 .pd-top .contract{order:2}
+
+/* ধানের ৫ বাক্স এক লাইনে, ছোট সাইজে */
+.pd-top::before{display:none}
+.pd-top{flex-wrap:nowrap;gap:8px}
+.pd-top .pd-note .pd-note-h{font-size:15px;line-height:1.25;max-width:84px;white-space:normal}
+.pd-top .pd-note .pd-mini{padding:5px 8px}
+.pd-top .pd-note .pd-mini span{font-size:13.5px}
+.pd-top .pd-note .pd-mini b{font-size:18px}
+.pd-top .contract{order:0;flex:0 0 auto;grid-template-columns:auto auto}
+.pd-top .ct-rates{font-size:14.5px;padding:5px 14px;gap:1px}
+.pd-top .contract .btn{font-size:14px;padding:0 12px}
+@media(max-width:1000px){.pd-top{flex-wrap:wrap}}
+.scope-btns{display:flex;flex-direction:column;gap:9px;margin-top:6px}
+.scope-btns .btn small{font-weight:400;opacity:.85}
+/* প্রিন্ট: A4, সাদা-কালো, শুধু print-area */
+#print-area{display:none}
+@media print{
+  @page{size:A4;margin:10mm}
+  html,body{background:#fff!important;color:#000!important;padding:0!important}
+  body>*:not(#print-area){display:none!important}
+  #print-area{display:block!important;color:#000;font-size:12px}
+  #print-area *{color:#000!important;background:transparent!important;border-color:#000!important;box-shadow:none!important}
+  .pr-page{page-break-after:auto}
+  .pr-break{page-break-before:always;break-before:page}
+  .pr-head{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:4px}
+  #print-area .pr-logo{height:64px;background:#143a2b!important;border-radius:8px;padding:4px}
+  .pr-t{font-size:24px;font-weight:800;font-family:Montserrat,Arial,sans-serif}
+  .pr-tag{font-size:11px;letter-spacing:2px;font-weight:600}
+  .pr-s{font-size:16px;font-weight:700;margin-top:2px}
+  .pr-h2{text-align:center;font-size:16px;margin:6px 0 8px;border-top:1px solid #000;border-bottom:1px solid #000;padding:3px 0}
+  .pr-boxes{display:flex;gap:6px;margin-bottom:10px}
+  .pr-box{flex:1;border:1px solid #000;border-radius:6px;padding:4px 6px;text-align:center;display:flex;flex-direction:column}
+  .pr-box span{font-size:11px}.pr-box b{font-size:14px}
+  .pr-sub{font-weight:800;font-size:13px;margin:10px 0 4px}
+  table.pr-tb,table.pr-strip{width:100%;border-collapse:collapse;margin-bottom:6px}
+  .pr-tb th,.pr-tb td,.pr-strip td{border:1px solid #000!important;padding:4px 5px;text-align:center;font-size:12px;vertical-align:middle}
+  #print-area .pr-tb th{background:#eee!important;font-weight:800;border-radius:0}
+  .pr-tb thead{display:table-header-group}
+  .pr-tb tr,.pr-strip tr{page-break-inside:avoid;break-inside:avoid}
+  #print-area .pr-tb tr.pr-g td{text-align:left;font-weight:800;background:#f4f4f4!important}
+  .pr-strip td span{display:block;font-size:10.5px}.pr-strip td b{font-size:13px}
+  .pr-strip td.pr-ct{font-weight:700;font-size:12px}
+  .pr-foot{text-align:right;margin-top:14px;font-size:11px}
+}
