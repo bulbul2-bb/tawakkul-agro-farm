@@ -7,7 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Montserrat:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="css/deepmachine.css">
+<link rel="stylesheet" href="css/deepmachine.css?v=36">
+<link rel="stylesheet" href="css/memories.css?v=36">
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
@@ -18,6 +19,10 @@
 .pt-box{display:flex;flex-direction:column;align-items:center;min-width:120px;padding:4px 14px;background:var(--panel2);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:10px;line-height:1.3}
 .pt-box.g{border-top-color:var(--green)}
 .pt-box span{font-size:12.5px;color:var(--mut)}.pt-box b{font-size:17px}
+.sc-opt{display:flex!important;flex-direction:row!important;align-items:center;gap:12px;text-align:left!important;padding:11px 14px;margin:0 0 9px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font-weight:800;font-size:17px;cursor:pointer}
+.sc-opt input{width:20px!important;height:20px!important;min-width:20px;flex:none;padding:0!important;margin:0!important;order:-1}
+.sc-opt span{font-weight:800;text-align:left}
+.pd-note-h{white-space:normal}
 </style>
 </head>
 <body class="locked">
@@ -42,7 +47,10 @@
       <div class="hero-tag">SINCE 1986 · PURE WATER · GREEN HARVEST</div>
       <div class="hero-season" id="hero-season"></div>
     </div>
-    <button class="hero-btn no-print" onclick="openStamps()">📜 চুক্তি <span id="stamp-count" class="badge"></span></button>
+    <div class="hero-side no-print">
+      <button class="hero-btn no-print" onclick="openStamps()">📜 চুক্তি <span id="stamp-count" class="badge"></span></button>
+      <span id="mem-btn"></span>
+    </div>
   </header>
   <div class="ornament"><span class="line"></span><span class="dots"><i></i><b></b><i></i></span><span class="line"></span></div>
 
@@ -388,6 +396,12 @@
 <div id="print-area"></div>
 
 <script src="js/firebase-config.js"></script>
-<script src="js/deepmachine.js"></script>
+<script src="js/deepmachine.js?v=36"></script>
+<script src="js/memories.js?v=36"></script>
+<script>
+TMemories.init({ mount: 'mem-btn', mode: 'button', path: 'deepmachine/memories', theme: 'dm',
+    db: function () { return firebase.database(); },
+    by: function () { var u = firebase.auth().currentUser; return u ? (u.email || '') : ''; } });
+</script>
 </body>
 </html>
