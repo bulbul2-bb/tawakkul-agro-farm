@@ -7,7 +7,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Montserrat:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&text=%E0%A7%A6%E0%A7%A7%E0%A7%A8%E0%A7%A9%E0%A7%AA%E0%A7%AB%E0%A7%AC%E0%A7%AD%E0%A7%AE%E0%A7%AF%E0%A7%B3&display=swap">
 <link rel="stylesheet" href="css/deepmachine.css">
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -68,8 +67,12 @@
     </div>
   </section>
 
-  <!-- ড্যাশবোর্ড -->
-  <section class="cards">
+
+
+  <!-- আমার হিসাব: কার্ড + ফর্ম + তালিকা এক বাক্সে -->
+  <section class="panel" id="mine-panel">
+    <h3 class="sec-title">📒 আমার হিসাব <small id="mine-season"></small></h3>
+    <div class="cards">
     <div class="card c-green"><h4>মোট আয়</h4><p id="k-income">৳ ০</p></div>
     <div class="card c-red"><h4>মোট ব্যয়</h4><p id="k-expense">৳ ০</p><small id="k-pin"></small></div>
     <div class="card c-blue" id="k-net-card"><h4>নিট লাভ / ক্ষতি</h4><p id="k-net">৳ ০</p></div>
@@ -79,11 +82,9 @@
     <div class="card c-gold"><h4>ধান বিক্রি</h4>
       <div class="k-list"><div id="k-sold-mon">i. ০ মণ</div><div id="k-sold-tk">ii. ৳ ০</div></div>
     </div>
-  </section>
-
-  <!-- এন্ট্রি ফর্ম -->
-  <section class="panel no-print">
-    <h3 class="sec-title">নতুন হিসাব এন্ট্রি</h3>
+    </div>
+    <div class="no-print">
+    <h4 class="sub-title" style="margin-top:6px">নতুন হিসাব এন্ট্রি</h4>
     <div class="form-grid">
       <div><label>তারিখ</label><input type="date" id="f-date"></div>
       <div>
@@ -119,6 +120,22 @@
       <div id="box-voucher"><label>ভাউচার / বিলের ছবি (চাইলে)</label><input type="file" id="f-voucher" accept="image/*"></div>
       <div class="btn-cell"><button class="btn btn-primary" id="save-btn" onclick="saveEntry()">Save</button></div>
     </div>
+    </div>
+  <div class="table-head">
+    <h4 class="sub-title" style="margin:6px 0">মৌসুমের সকল হিসাব</h4>
+    <div class="actions no-print">
+      <button class="btn btn-ghost" onclick="askScope('print')">🖨 প্রিন্ট</button>
+      <button class="btn btn-ghost" onclick="askScope('excel')">📊 Excel</button>
+      <button class="btn btn-ghost" onclick="askScope('share')">☁️ শেয়ার</button>
+      <button class="btn btn-ghost" onclick="shareBackup()" title="পুরো ডেটার ব্যাকআপ ফাইল">💾 ব্যাকআপ</button>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ক্রম</th><th>তারিখ</th><th>ধরন</th><th>বিবরণ</th><th>পরিমাণ</th><th>টাকা (৳)</th><th class="no-print">অ্যাকশন</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
   </section>
 
   <!-- ধানের হিসাব -->
@@ -173,7 +190,7 @@
   <section class="panel" id="partner-panel">
     <div class="pt-head">
       <h3 class="sec-title collapsible" onclick="togglePartners()">🤝 ৬ পার্টনারের হিসাব <small>(সমান ১/৬ ভাগ)</small> <span id="pt-arrow" class="no-print">▸</span></h3>
-      <div class="pt-boxes"><div class="pt-box"><span>মোট খরচ</span><b id="pt-exp">৳ ০</b></div><div class="pt-box g"><span>মোট জমা</span><b id="pt-in">৳ ০</b></div><div class="pt-box b"><span>হাতে আছে (জমা − খরচ)</span><b id="pt-left">৳ ০</b></div></div>
+      <div class="pt-boxes"><div class="pt-box"><span>মোট খরচ</span><b id="pt-exp">৳ ০</b></div><div class="pt-box g"><span>মোট জমা</span><b id="pt-in">৳ ০</b></div><div class="pt-box b"><span id="pt-left-l">হাতে আছে (জমা − খরচ)</span><b id="pt-left">৳ ০</b></div></div>
     </div>
     <div id="partner-body" style="display:none">
     <h4 class="sub-title no-print" style="margin-top:4px">পার্টনারের নতুন জমা</h4>
@@ -206,14 +223,14 @@
     <h4 class="sub-title" style="margin-top:16px">পার্টনারের হিসাব</h4>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>পার্টনার</th><th>ব্যয়ের ভাগ (৳)</th><th>জমা দিয়েছেন (৳)</th><th>দিতে হবে / ফান্ডে আছে</th><th>ধানের ভাগ (কাঠা)</th><th>ধান নিয়েছেন (কাঠা)</th><th>ধান বাকি (কাঠা)</th></tr></thead>
+        <thead><tr><th>পার্টনার</th><th>ব্যয়ের ভাগ (৳)</th><th>জমা দিয়েছেন (৳)</th><th>এখনো দিতে হবে (৳)</th><th>ধানের ভাগ (কাঠা)</th><th>ধান নিয়েছেন (কাঠা)</th><th>ধান বাকি (কাঠা)</th></tr></thead>
         <tbody id="p-rows"></tbody>
       </table>
     </div>
     <h4 class="sub-title">পার্টনার ও ধানের লেনদেনের তালিকা</h4>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>ক্রমিক নং</th><th>তারিখ</th><th>লেনদেন</th><th>নাম</th><th>পরিমাণ</th><th>বিবরণ</th><th class="no-print">অ্যাকশন</th></tr></thead>
+        <thead><tr><th>ক্রম</th><th>তারিখ</th><th>লেনদেন</th><th>নাম</th><th>পরিমাণ</th><th>বিবরণ</th><th class="no-print">অ্যাকশন</th></tr></thead>
         <tbody id="p-tx"></tbody>
       </table>
     </div>
@@ -222,22 +239,6 @@
 
 
 
-  <!-- তালিকা -->
-  <div class="table-head">
-    <h3 class="sec-title">মৌসুমের সকল হিসাব</h3>
-    <div class="actions no-print">
-      <button class="btn btn-ghost" onclick="askScope('print')">🖨 প্রিন্ট</button>
-      <button class="btn btn-ghost" onclick="askScope('excel')">📊 Excel</button>
-      <button class="btn btn-ghost" onclick="askScope('share')">☁️ শেয়ার</button>
-      <button class="btn btn-ghost" onclick="shareBackup()" title="পুরো ডেটার ব্যাকআপ ফাইল">💾 ব্যাকআপ</button>
-    </div>
-  </div>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>ক্রমিক নং</th><th>তারিখ</th><th>ধরন</th><th>বিবরণ</th><th>পরিমাণ</th><th>টাকা (৳)</th><th class="no-print">অ্যাকশন</th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
-  </div>
   <footer class="foot">Developed by <span>Mahbub Alam Bulbul</span></footer>
 </div>
 
