@@ -1,0 +1,148 @@
+/* ===== 📸 স্মৃতির ছবি (খামার ও Deep Machine — একই ফাইল) ===== */
+.mem {
+  --m-bg: #ffffff; --m-bg2: #f1f5f9; --m-line: #cbd5e1; --m-text: #0f172a; --m-mut: #64748b;
+  --m-accent: #1f7a4d; --m-accent-h: #17623e; --m-danger: #b42339;
+}
+html.dark .mem-farm { --m-bg: #111c33; --m-bg2: #1a2742; --m-line: #2b3b5c; --m-text: #e2e8f0; --m-mut: #94a3b8; }
+.mem-dm { --m-bg: #121b2e; --m-bg2: #18233b; --m-line: #26344f; --m-text: #e8eef9; --m-mut: #93a3bd; --m-accent: #1f7a4d; }
+body.light .mem-dm { --m-bg: #ffffff; --m-bg2: #f3f7f5; --m-line: #d3ddd8; --m-text: #0f1f1a; --m-mut: #53665e; }
+
+/* ---------- বাক্স ---------- */
+#memories-section.mem, #mem-panel.mem {
+  background: var(--m-bg); color: var(--m-text); border: 1px solid var(--m-line);
+  border-radius: 12px; padding: 12px 16px; margin: 18px 0 14px; position: relative;
+}
+.mem * { box-sizing: border-box; }
+.mem-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; cursor: pointer; user-select: none; }
+.mem-title { margin: 0; font-size: 20px; color: var(--m-text); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mem-count { font-size: 14px; font-weight: 600; color: var(--m-mut); }
+.mem-arrow { color: var(--m-mut); font-size: 16px; }
+.mem-btn {
+  font: inherit; font-size: 15px; font-weight: 700; padding: 8px 16px; border-radius: 8px; cursor: pointer;
+  background: var(--m-bg2); color: var(--m-text); border: 1px solid var(--m-line); transition: transform .12s, background .15s;
+}
+.mem-btn:hover { transform: translateY(-1px); }
+.mem-btn:disabled { opacity: .55; cursor: default; transform: none; }
+.mem-primary { background: var(--m-accent); border-color: var(--m-accent); color: #fff; }
+.mem-primary:hover { background: var(--m-accent-h, #17623e); }
+.mem-danger { background: var(--m-danger); border-color: var(--m-danger); color: #fff; }
+.mem-body { margin-top: 12px; }
+.mem-body[hidden], .mem [hidden] { display: none !important; }
+.mem-status { display: none; padding: 8px 12px; border-radius: 8px; margin-bottom: 10px; background: var(--m-bg2); color: var(--m-text); font-weight: 600; font-size: 14.5px; }
+.mem-status.mem-err { background: rgba(225, 29, 72, .12); color: #e11d48; }
+.mem-status.mem-ok { background: rgba(22, 163, 74, .14); color: #16a34a; }
+
+/* ---------- গ্যালারি ---------- */
+.mem-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.mem-month { grid-column: 1 / -1; margin: 10px 0 0; padding-bottom: 5px; font-weight: 800; font-size: 16px; color: var(--m-text); border-bottom: 2px solid var(--m-line); }
+.mem-month:first-child { margin-top: 0; }
+.mem-item { margin: 0; position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; cursor: zoom-in; background: var(--m-bg2); border: 1px solid var(--m-line); outline: none; }
+.mem-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s ease; }
+.mem-item:hover img, .mem-item:focus-visible img { transform: scale(1.06); }
+.mem-item:focus-visible { box-shadow: 0 0 0 3px var(--m-accent); }
+.mem-item figcaption {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 10px 8px; color: #fff; display: flex; flex-direction: column; gap: 1px;
+  background: linear-gradient(to top, rgba(0, 0, 0, .78), rgba(0, 0, 0, 0)); font-size: 12.5px; line-height: 1.3;
+}
+.mem-item figcaption b { font-size: 14.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mem-item figcaption b:empty { display: none; }
+.mem-empty {
+  grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 34px 14px; text-align: center; cursor: pointer;
+  border: 2px dashed var(--m-line); border-radius: 14px; color: var(--m-mut); background: var(--m-bg2);
+}
+.mem-empty:hover { border-color: var(--m-accent); }
+.mem-empty b { color: var(--m-text); font-size: 17px; }
+.mem-empty-ic { font-size: 42px; line-height: 1; }
+.mem-drop { display: none; position: absolute; inset: 0; z-index: 5; border-radius: 12px; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; color: var(--m-accent); background: rgba(31, 122, 77, .14); border: 3px dashed var(--m-accent); backdrop-filter: blur(2px); }
+.mem-drop.on { display: flex; }
+
+/* ---------- ওভারলে (ডায়ালগ) ---------- */
+.mem-layer { position: static; }
+.mem-ov { display: none; position: fixed; inset: 0; z-index: 100000; background: rgba(2, 8, 20, .68); align-items: center; justify-content: center; padding: 14px; }
+.mem-ov.on { display: flex; }
+.mem-dlg { width: 100%; max-width: 640px; max-height: 92vh; overflow: auto; background: var(--m-bg); color: var(--m-text); border: 1px solid var(--m-line); border-top: 4px solid var(--m-accent); border-radius: 14px; padding: 18px; text-align: left; box-shadow: 0 20px 60px rgba(0, 0, 0, .45); }
+.mem-dlg h3 { margin: 0 0 12px; font-size: 19px; text-align: center; color: var(--m-text); }
+.mem-dlg p { margin: 0 0 6px; color: var(--m-text); line-height: 1.6; }
+.mem-dlg-sm { max-width: 400px; }
+.mem-up-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.mem-up-row label { font-weight: 700; color: var(--m-mut); margin: 0; }
+.mem-dlg input[type=date], .mem-dlg input[type=text], .mem-capedit input {
+  font: inherit; font-size: 15px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--m-line); background: var(--m-bg2); color: var(--m-text); min-width: 0;
+}
+.mem-up-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.mem-up-card { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 6px; border: 1px solid var(--m-line); border-radius: 10px; background: var(--m-bg2); }
+.mem-up-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 7px; display: block; }
+.mem-up-card input { width: 100%; font-size: 14px; padding: 6px 8px; }
+.mem-x { position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border-radius: 50%; border: 0; cursor: pointer; background: rgba(0, 0, 0, .65); color: #fff; font-size: 13px; line-height: 1; }
+.mem-x:hover { background: var(--m-danger); }
+.mem-dlg-act { display: flex; align-items: center; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+.mem-sp { flex: 1; }
+.mem-prog { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--m-mut); font-weight: 600; }
+.mem-bar { height: 8px; border-radius: 99px; background: var(--m-bg2); overflow: hidden; border: 1px solid var(--m-line); }
+.mem-bar i { display: block; height: 100%; width: 0; background: var(--m-accent); transition: width .25s; }
+
+/* ---------- বড় করে দেখা ---------- */
+.mem-lb { display: none; position: fixed; inset: 0; z-index: 100001; background: rgba(3, 7, 15, .99); color: #fff; flex-direction: column; }
+.mem-lb.on { display: flex; }
+.mem-lb-top { display: flex; align-items: center; gap: 6px; padding: 10px 12px; position: relative; z-index: 2; }
+.mem-lb-n { font-weight: 700; font-size: 15px; opacity: .85; }
+.mem-ib { width: 42px; height: 42px; border-radius: 50%; border: 0; cursor: pointer; background: rgba(255, 255, 255, .12); color: #fff; font-size: 18px; line-height: 1; transition: background .15s, transform .12s; }
+.mem-ib:hover { background: rgba(255, 255, 255, .26); transform: scale(1.06); }
+.mem-ib-del:hover { background: var(--m-danger); }
+.mem-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; position: relative; padding: 0 56px; }
+.mem-big { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; box-shadow: 0 10px 40px rgba(0, 0, 0, .6); transition: filter .25s, opacity .25s; user-select: none; -webkit-user-drag: none; }
+.mem-big.loading { filter: blur(6px) brightness(.8); }
+.mem-spin { position: absolute; width: 38px; height: 38px; border: 4px solid rgba(255, 255, 255, .25); border-top-color: #fff; border-radius: 50%; animation: memspin .8s linear infinite; display: none; }
+@keyframes memspin { to { transform: rotate(360deg); } }
+.mem-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 48px; height: 64px; border: 0; cursor: pointer; background: rgba(255, 255, 255, .1); color: #fff; font-size: 38px; line-height: 1; border-radius: 10px; }
+.mem-nav:hover { background: rgba(255, 255, 255, .24); }
+.mem-prev { left: 6px; } .mem-next { right: 6px; }
+.mem-single .mem-nav, .mem-single #x { display: none; }
+.mem-lb-cap { padding: 10px 16px 16px; text-align: center; min-height: 64px; }
+.mem-cap-t { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+.mem-cap-s { font-size: 14px; opacity: .75; }
+.mem-err { color: #fda4af; }
+.mem-capedit { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.mem-capedit input { width: min(420px, 90vw); background: rgba(255, 255, 255, .12); color: #fff; border-color: rgba(255, 255, 255, .3); }
+html.mem-noscroll, html.mem-noscroll body { overflow: hidden !important; }
+
+@media (max-width: 640px) {
+  .mem-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+  .mem-stage { padding: 0 6px; }
+  .mem-nav { width: 38px; height: 54px; font-size: 30px; background: rgba(0, 0, 0, .35); }
+  .mem-title { font-size: 18px; }
+}
+@media print { #memories-section, #mem-panel, .mem-layer { display: none !important; } }
+.mem-ov[data-r="cfov"] { z-index: 100003; }
+
+/* ---------- বাটন মোড: উপরের বারে ছোট বাটন, চাপলে পুরো স্ক্রিনের গ্যালারি ---------- */
+.mem-topbtn {
+  font: inherit; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  padding: 7px 14px; border-radius: 10px; background: var(--m-bg); color: var(--m-text); border: 1px solid var(--m-line);
+  box-shadow: 0 1px 3px rgba(0,0,0,.08); transition: transform .12s, border-color .15s;
+}
+.mem-topbtn:hover { transform: translateY(-1px); border-color: var(--m-accent); }
+.mem-topbtn .mem-count { font-size: 12.5px; }
+.mem-gal { display: none; position: fixed; inset: 0; z-index: 99990; background: var(--m-bg2); color: var(--m-text); overflow: auto; }
+.mem-gal.on { display: block; }
+.mem-gal-in { position: relative; max-width: 1300px; min-height: 100%; margin: 0 auto; padding: 16px 18px 40px; background: var(--m-bg); }
+.mem-gal .mem-head { cursor: default; position: sticky; top: 0; z-index: 3; background: var(--m-bg); padding: 8px 0 12px; border-bottom: 1px solid var(--m-line); }
+.mem-gal .mem-drop { position: fixed; }
+@media (max-width: 640px) { .mem-gal-in { padding: 10px 10px 30px; } .mem-topbtn span:not(.mem-count) { display: none; } }
+
+/* ---------- খামার: লোগোর বাঁ পাশে (চুক্তি বাটনের সাথে একই লাইনে) ---------- */
+.brand-bar #memories-btn { position: absolute; left: clamp(12px, 2vw, 22px); top: 50%; transform: translateY(-50%); z-index: 2; }
+.brand-bar .mem-topbtn { background: #fff8e1; color: #7a5b00; border: 1px solid #d4a83a; border-radius: 10px; padding: 10px 20px; font-size: 17px; box-shadow: none; }
+.brand-bar .mem-topbtn:hover { background: #ffefb3; border-color: #d4a83a; }
+html.dark .brand-bar .mem-topbtn { background: rgba(212, 168, 58, .12); color: #d4a83a; }
+html.dark .brand-bar .mem-topbtn:hover { background: rgba(212, 168, 58, .25); }
+@media (max-width: 700px) { .brand-bar #memories-btn { position: static; transform: none; } .brand-bar .mem-topbtn { padding: 8px 12px; font-size: 15px; } .brand-bar .mem-topbtn span:not(.mem-count) { display: inline; } }
+
+/* ---------- Deep Machine: চুক্তি বাটনের নিচে ---------- */
+.hero-side { margin-left: auto; align-self: flex-start; display: flex; flex-direction: column; gap: 10px; }
+.hero-side .hero-btn { margin-left: 0; align-self: stretch; text-align: center; }
+.hero-side #mem-btn { display: block; }
+.hero-side .mem-topbtn { width: 100%; justify-content: center; font-size: 18px; padding: 11px 20px; background: rgba(212,168,58,.12); color: var(--gold, #d4a83a); border: 1px solid var(--gold, #d4a83a); border-radius: 10px; box-shadow: none; }
+.hero-side .mem-topbtn:hover { background: rgba(212,168,58,.25); }
+body.light .hero-side .mem-topbtn { color: #7a5b00; background: #fff8e1; }
+@media (max-width: 700px) { .hero-side { margin: 0 auto; align-self: center; } .hero-side .mem-topbtn span:not(.mem-count) { display: inline; } }
