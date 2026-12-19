@@ -31,6 +31,8 @@
     return bn(s);
   }
   function taka(n) { return (n < 0 ? '−' : '') + '৳ ' + fmt(Math.abs(n)); }
+  // পার্টনারের হিসাব: জমার চেয়ে ভাগ বেশি হলে "দিতে হবে", জমা বেশি থাকলে "ফান্ডে আছে"
+  function dueText(d) { return d > 0.005 ? 'দিতে হবে ' + taka(d) : (d < -0.005 ? 'ফান্ডে আছে ' + taka(-d) : '৳ ০'); }
   function kg(n) { return fmt(n) + ' কেজি'; }
   function monText(k) { var m = Math.floor(k / MON + 1e-9), r = Math.round((k - m * MON) * 100) / 100; return fmt(m) + ' মণ' + (r > 0 ? ' ' + fmt(r) + ' কেজি' : ''); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -717,7 +719,7 @@
       var paid = r.pin[i] + r.strawSale / 6, due = r.share - paid, kBal = kShare - r.takenK[i];
       html += '<tr><td><input class="pname" value="' + esc(n) + '" onchange="_dmRename(' + i + ',this.value)"></td>' +
         '<td>' + taka(r.share) + '</td><td>' + taka(paid) + '</td>' +
-        '<td class="' + (due > 0.005 ? 'neg' : 'pos') + '">' + taka(due) + '</td>' +
+        '<td class="' + (due > 0.005 ? 'neg' : 'pos') + '">' + dueText(due) + '</td>' +
         '<td>' + fmt(kShare) + '</td><td>' + fmt(r.takenK[i]) + '</td>' +
         '<td class="' + (kBal < -0.005 ? 'neg' : 'pos') + '">' + fmt(kBal) + '</td></tr>';
     });
@@ -855,7 +857,7 @@
     var kShare = r.netKatha / 6;
     return data.partners.map(function (n, i) {
       var paid = r.pin[i] + r.strawSale / 6, due = r.share - paid, kBal = kShare - r.takenK[i];
-      return [n, taka(r.share), taka(paid), taka(due), fmt(kShare), fmt(r.takenK[i]), fmt(kBal)];
+      return [n, taka(r.share), taka(paid), dueText(due), fmt(kShare), fmt(r.takenK[i]), fmt(kBal)];
     });
   }
   function partnerTxRows() {
@@ -912,7 +914,7 @@
       var strip = paddyStrip(r).map(function (x) { return '<td><span>' + x[0] + '</span><b>' + x[1] + '</b></td>'; }).join('');
       html += '<div class="pr-page' + (sc === 'both' ? ' pr-break' : '') + '">' + pHead('৬ পার্টনারের হিসাব') + pBoxes([['মোট খরচ', taka(r.sharedExp)], ['মোট জমা', taka(r.pinTotal)], ['হাতে আছে (জমা − খরচ)', taka(r.pinTotal - r.sharedExp)]]) +
         '<div class="pr-sub">🌾 মৌসুমের মোট ধান</div><table class="pr-strip"><tr>' + strip + '<td class="pr-ct">' + esc(contractText(r)) + '</td></tr></table>' +
-        '<div class="pr-sub">পার্টনারের হিসাব</div>' + pTable(['পার্টনার', 'ব্যয়ের ভাগ (৳)', 'জমা দিয়েছেন (৳)', 'এখনো দিতে হবে (৳)', 'ধানের ভাগ (কাঠা)', 'ধান নিয়েছেন (কাঠা)', 'ধান বাকি (কাঠা)'], partnerSummaryRows(r), 7) +
+        '<div class="pr-sub">পার্টনারের হিসাব</div>' + pTable(['পার্টনার', 'ব্যয়ের ভাগ (৳)', 'জমা দিয়েছেন (৳)', 'দিতে হবে / ফান্ডে আছে', 'ধানের ভাগ (কাঠা)', 'ধান নিয়েছেন (কাঠা)', 'ধান বাকি (কাঠা)'], partnerSummaryRows(r), 7) +
         '<div class="pr-sub">পার্টনার ও ধানের লেনদেনের তালিকা</div>' + pTable(['ক্রম', 'তারিখ', 'লেনদেন', 'নাম', 'পরিমাণ', 'বিবরণ'], partnerTxRows(), 6) + '</div>';
     }
     html = '<table class="pr-wrap"><tbody><tr><td>' + html + '</td></tr></tbody><tfoot><tr><td class="pr-sp"></td></tr></tfoot></table><div class="pr-foot">Developed by <b>Mahbub Alam Bulbul</b></div>';
@@ -948,7 +950,7 @@
       h += title('৬ পার্টনারের হিসাব');
       h += row(['মোট খরচ', taka(r.sharedExp), 'মোট জমা', taka(r.pinTotal), 'হাতে আছে (জমা − খরচ)', taka(r.pinTotal - r.sharedExp)]) + blank();
       h += row(['মৌসুমের মোট ধান', 'মোট ধান ' + fmt(r.katha) + ' কাঠা', 'শ্রমিককে ' + fmt(r.labKatha), 'মাড়াই মেশিনকে ' + fmt(r.millKatha), 'মোট বাদ ' + fmt(r.cutKatha), contractText(r)]) + blank();
-      h += tbl(['পার্টনার', 'ব্যয়ের ভাগ (৳)', 'জমা দিয়েছেন (৳)', 'এখনো দিতে হবে (৳)', 'ধানের ভাগ (কাঠা)', 'ধান নিয়েছেন (কাঠা)', 'ধান বাকি (কাঠা)'], partnerSummaryRows(r)) + blank();
+      h += tbl(['পার্টনার', 'ব্যয়ের ভাগ (৳)', 'জমা দিয়েছেন (৳)', 'দিতে হবে / ফান্ডে আছে', 'ধানের ভাগ (কাঠা)', 'ধান নিয়েছেন (কাঠা)', 'ধান বাকি (কাঠা)'], partnerSummaryRows(r)) + blank();
       h += title('পার্টনার ও ধানের লেনদেনের তালিকা') + tbl(['ক্রম', 'তারিখ', 'লেনদেন', 'নাম', 'পরিমাণ', 'বিবরণ'], partnerTxRows());
     }
     return h + '</table></body></html>';
