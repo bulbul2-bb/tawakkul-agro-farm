@@ -51,20 +51,12 @@
         </div>
     </div>
 
+    <div id="chukti-row" class="chukti-row no-print" style="display:none;">
+        <button type="button" id="chukti-btn" class="chukti-btn" onclick="openChukti()">📜 চুক্তি <span id="chukti-count" class="chukti-badge"></span></button>
+    </div>
+
     <div class="batch-bar no-print">
         <div class="batch-group">
-
-            <div class="active-batch-pill">
-                <div style="line-height:1.25;">
-                    <strong id="current-batch-display" style="display:block; font-size:16px; color:#1e3799;"></strong>
-                    <small id="current-batch-subtitle" style="display:block; font-size:11.5px; color:#475569; font-weight:600;"></small>
-                </div>
-                <div class="batch-actions">
-                    <button type="button" class="icon-btn icon-btn-edit" onclick="renameCurrentBatch()" title="ব্যাচের নাম পরিবর্তন করুন">✏️</button>
-                    <button type="button" id="batch-delete-btn" class="icon-btn icon-btn-delete" onclick="openBatchDeleteModal()" title="ব্যাচ বা ব্যাচের অংশ মুছুন" style="display:none;">🗑️</button>
-                    <button type="button" id="archive-btn" class="icon-btn icon-btn-edit" onclick="openArchive()" title="মুছে ফেলা অংশের আর্কাইভ" style="display:none;">🗂️</button>
-                </div>
-            </div>
 
             <div id="batch-search-wrap" style="position:relative; display:inline-block;">
                 <input type="search" id="batch-search"
@@ -80,6 +72,14 @@
             </div>
 
             <button type="button" class="btn btn-success" onclick="searchBatch()">Search</button>
+
+            <div class="active-batch-pill batch-icons-only">
+                <div class="batch-actions">
+                    <button type="button" class="icon-btn icon-btn-edit" onclick="renameCurrentBatch()" title="ব্যাচের নাম পরিবর্তন করুন">✏️</button>
+                    <button type="button" id="batch-delete-btn" class="icon-btn icon-btn-delete" onclick="openBatchDeleteModal()" title="ব্যাচ বা ব্যাচের অংশ মুছুন" style="display:none;">🗑️</button>
+                    <button type="button" id="archive-btn" class="icon-btn icon-btn-edit" onclick="openArchive()" title="মুছে ফেলা অংশের আর্কাইভ" style="display:none;">🗂️</button>
+                </div>
+            </div>
 
             <select id="batch-selector" onchange="switchBatch()" hidden></select>
         </div>
@@ -240,6 +240,11 @@
                 <label>বিবরণ / নোট</label>
                 <input type="text" id="description" placeholder="বিস্তারিত লিখুন...">
             </div>
+            <div id="voucher-box">
+                <label>🧾 ভাউচার (ঐচ্ছিক)</label>
+                <input type="file" id="voucher-file" accept="image/*">
+                <small id="voucher-note" class="voucher-note"></small>
+            </div>
             <div>
                 <button type="button" id="save-btn" class="btn btn-primary" onclick="addEntry()">Save</button>
             </div>
@@ -356,7 +361,7 @@
     <div class="table-header">
         <h3 style="margin:0;">ব্যাচের সকল হিসাব ও স্টক তালিকা</h3>
         <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-            <button type="button" class="btn" style="background:#ffffff; color:#000000; border:1px solid #cbd5e1; padding:5px 10px; font-size:13px; box-shadow:0 1px 2px rgba(0,0,0,0.06);" onclick="securePrint()">🖨 PDF / প্রিন্ট করুন</button>
+            <button type="button" class="btn" style="background:#ffffff; color:#000000; border:1px solid #cbd5e1; padding:5px 10px; font-size:13px; box-shadow:0 1px 2px rgba(0,0,0,0.06);" onclick="openPrintChoice()">🖨 PDF / প্রিন্ট করুন</button>
             <button type="button" class="btn" style="background:#ffffff; color:#000000; border:1px solid #cbd5e1; padding:5px 10px; font-size:13px; box-shadow:0 1px 2px rgba(0,0,0,0.06);" onclick="exportToCSV()">📊 Excel ডাউনলোড</button>
             <button type="button" class="btn" style="background:#ffffff; color:#000000; border:1px solid #cbd5e1; padding:5px 10px; font-size:13px; box-shadow:0 1px 2px rgba(0,0,0,0.06);" onclick="shareOrDownloadBackup()">☁️ শেয়ার / সেভ</button>
             <button type="button" class="btn" style="background:#ffffff; color:#000000; border:1px solid #cbd5e1; padding:5px 10px; font-size:13px; box-shadow:0 1px 2px rgba(0,0,0,0.06);" onclick="document.getElementById('merge-file-input').click()">🔗 অন্য ফাইল একত্রিত করুন</button>
@@ -572,6 +577,42 @@
     </form>
 </div>
 
+<!-- প্রিন্টে কী কী ছাপবেন -->
+<div id="print-choice-overlay" class="custom-modal-overlay" style="z-index:9990;" onclick="if(event.target === this) closePrintChoice()">
+    <div class="custom-modal-box" style="max-width:440px;">
+        <p class="custom-modal-msg" style="margin-bottom:14px;">🖨 কী প্রিন্ট করতে চান?</p>
+        <label class="bd-opt"><input type="checkbox" id="pc-partner" checked> <span>পার্টনারদের টাকা জমা ও প্রদানের বিস্তারিত</span></label>
+        <label class="bd-opt"><input type="checkbox" id="pc-hisab" checked> <span>ব্যাচের সকল হিসাব ও স্টক তালিকা</span></label>
+        <p class="bd-note">দুটোই টিক দেওয়া থাকলে দুটোই একসাথে প্রিন্ট হবে। যেটা লাগবে না, তার টিক তুলে দিন।</p>
+        <div class="custom-modal-actions">
+            <button type="button" class="custom-modal-cancel" onclick="closePrintChoice()">বাতিল</button>
+            <button type="button" class="custom-modal-btn" onclick="confirmPrintChoice()">🖨 প্রিন্ট করুন</button>
+        </div>
+    </div>
+</div>
+
+<!-- চুক্তির স্ট্যাম্প (শুধু মেইন পার্টনার) -->
+<div id="chukti-overlay" class="custom-modal-overlay" style="z-index:9990;" onclick="if(event.target === this) closeChukti()">
+    <div class="custom-modal-box chukti-box">
+        <p class="custom-modal-msg" style="margin-bottom:12px;">📜 চুক্তির স্ট্যাম্প <small style="font-weight:600; color:#64748b;">(শুধু আপনি দেখতে পাবেন)</small></p>
+        <div class="chukti-form">
+            <div><label>নাম / বিবরণ</label><input type="text" id="ck-title" placeholder="যেমন: জমির মালিক রহিম"></div>
+            <div><label>স্ট্যাম্পের ছবি</label><input type="file" id="ck-file" accept="image/*"></div>
+            <div><label>মেয়াদ (সাল পর্যন্ত)</label><input type="number" id="ck-year" placeholder="2030"></div>
+            <div class="ck-btn-cell"><button type="button" class="btn btn-primary" id="ck-save" onclick="saveChukti()">Add</button></div>
+        </div>
+        <div id="ck-list"></div>
+        <div class="custom-modal-actions" style="margin-top:12px;">
+            <button type="button" class="custom-modal-cancel" onclick="closeChukti()">বন্ধ করুন</button>
+        </div>
+    </div>
+</div>
+
+<!-- বড় ছবি দেখা (ভাউচার ও চুক্তি) -->
+<div id="img-view-overlay" class="custom-modal-overlay" style="z-index:9995;" onclick="this.style.display='none'">
+    <img id="img-view-big" alt="" style="max-width:95%; max-height:92vh; border-radius:10px; background:#ffffff;">
+</div>
+
 <!-- ব্যাচ মোছার অপশন (শুধু মেইন পার্টনার) -->
 <div id="batch-delete-overlay" class="custom-modal-overlay" style="z-index:9990;" onclick="if(event.target === this) closeBatchDeleteModal()">
     <div class="custom-modal-box" style="max-width:440px; border-top-color:#be123c;">
@@ -612,6 +653,8 @@
 <script src="js/auth.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/export.js"></script>
+<script src="js/voucher.js"></script>
+<script src="js/chukti.js"></script>
 <script src="js/calendar.js"></script>
 <script src="js/app.js"></script>
 <!-- Deep Machine বাটন (শুধু অ্যাডমিন) -->
