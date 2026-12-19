@@ -225,9 +225,10 @@
   <div class="table-head">
     <h3 class="sec-title">মৌসুমের সকল হিসাব</h3>
     <div class="actions no-print">
-      <button class="btn btn-ghost" onclick="window.print()">🖨 প্রিন্ট</button>
-      <button class="btn btn-ghost" onclick="exportExcel()">📊 Excel</button>
-      <button class="btn btn-ghost" onclick="shareBackup()">☁️ শেয়ার / সেভ</button>
+      <button class="btn btn-ghost" onclick="askScope('print')">🖨 প্রিন্ট</button>
+      <button class="btn btn-ghost" onclick="askScope('excel')">📊 Excel</button>
+      <button class="btn btn-ghost" onclick="askScope('share')">☁️ শেয়ার</button>
+      <button class="btn btn-ghost" onclick="shareBackup()" title="পুরো ডেটার ব্যাকআপ ফাইল">💾 ব্যাকআপ</button>
     </div>
   </div>
   <div class="table-wrap">
@@ -237,6 +238,19 @@
     </table>
   </div>
   <footer class="foot">Developed by <span>Mahbub Alam Bulbul</span></footer>
+</div>
+
+<!-- কোন অংশ বেছে নেওয়ার বক্স -->
+<div id="scope-modal" class="overlay" onclick="if(event.target===this)closeScope()">
+  <div class="modal-box">
+    <h3 class="sec-title" id="scope-title" style="text-align:center">কোন অংশ?</h3>
+    <div class="scope-btns">
+      <button class="btn btn-primary" onclick="doScope('mine')">📒 আমার হিসাব <small>(মৌসুমের সকল হিসাব)</small></button>
+      <button class="btn btn-primary" onclick="doScope('partner')">🤝 পার্টনারের হিসাব</button>
+      <button class="btn btn-primary" onclick="doScope('both')">📚 দুটোই <small>(আলাদা পাতায়)</small></button>
+    </div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeScope()">বাতিল</button></div>
+  </div>
 </div>
 
 <!-- আর্কাইভ বক্স -->
@@ -364,6 +378,8 @@
     <button type="submit" id="login-btn" class="btn btn-primary wide">Log In</button>
   </form>
 </div>
+
+<div id="print-area"></div>
 
 <script src="js/firebase-config.js"></script>
 <script src="js/deepmachine.js"></script>
