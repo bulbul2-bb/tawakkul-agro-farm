@@ -272,3 +272,22 @@ body.light .ss-item.cur{color:#7a5b00}
 
 /* পুরো স্ক্রিন জুড়ে */
 .shell{max-width:none}
+
+/* ধানের উপরের বাক্স: বড় ও বোল্ড লেখা; নিচে আলাদা লাইনে চুক্তি */
+.pd-top .pd-note .pd-mini span{font-size:16px;font-weight:700;color:var(--mut)}
+.pd-top .pd-note .pd-mini b{font-size:24px;font-weight:800}
+.pd-top .pd-note .pd-note-h{font-size:18px;font-weight:800}
+.pd-top .contract{flex:1 1 100%;display:flex;align-items:center;gap:0;padding:8px 14px;border-top-width:1px}
+.pd-top .ct-rates{flex-direction:row;gap:28px;font-size:18px;font-weight:800;white-space:nowrap}
+.pd-top .contract .btn{margin-left:20px;padding:7px 16px;font-size:16px;font-weight:800;border-left:2px solid var(--line);border-radius:0 8px 8px 0;padding-left:20px}
+@media(max-width:700px){.pd-top .ct-rates{flex-direction:column;gap:2px;font-size:16px}}
+
+/* চুক্তি: ২ কলামের ছোট টেবিল — বামে ২ লাইনের লেখা, ডানে (ছোট) ⚙️ বাটন */
+.pd-top .contract{flex:0 0 auto;display:grid;grid-template-columns:auto 190px;padding:0;gap:0;overflow:hidden;align-items:stretch;border-top-width:3px}
+.pd-top .ct-rates{flex-direction:column;gap:3px;font-size:18px;font-weight:800;padding:9px 22px;justify-content:center}
+.pd-top .contract .btn{margin:0;border:0;border-left:1px solid var(--line);border-radius:0;padding:0 14px;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;white-space:nowrap;background:transparent}
+.pd-top .contract .btn:hover{background:var(--panel)}
+@media(max-width:700px){.pd-top .contract{grid-template-columns:1fr;width:100%}.pd-top .contract .btn{border-left:0;border-top:1px solid var(--line);padding:9px}}
+/* চুক্তির টেবিল নিচের আলাদা লাইনে */
+.pd-top::before{content:'';flex-basis:100%;order:1;height:0}
+.pd-top .contract{order:2}
