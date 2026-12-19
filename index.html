@@ -38,6 +38,7 @@
                 <div class="brand-tagline">SINCE 2026 · TRUST · FRESH · QUALITY</div>
                 <div id="print-batch-header" class="print-batch-title"></div>
             </div>
+            <button type="button" id="chukti-btn" class="chukti-btn no-print" onclick="openChukti()" style="display:none;">📜 চুক্তি <span id="chukti-count" class="chukti-badge"></span></button>
         </div>
 
         <div class="header-graphic">
@@ -49,10 +50,6 @@
             </span>
             <span class="header-line-right"></span>
         </div>
-    </div>
-
-    <div id="chukti-row" class="chukti-row no-print" style="display:none;">
-        <button type="button" id="chukti-btn" class="chukti-btn" onclick="openChukti()">📜 চুক্তি <span id="chukti-count" class="chukti-badge"></span></button>
     </div>
 
     <div class="batch-bar no-print">
@@ -331,11 +328,8 @@
 
             <!-- পার্টনারদের জমা ও উত্তোলনের বিস্তারিত তালিকা ও প্রিন্ট অপশন -->
             <div id="partner-detail-wrapper" style="margin-top:12px; position:relative;">
-                <label class="no-print" style="position:absolute; right:0; top:0; display:inline-flex; align-items:center; gap:6px; background:#ffffff; color:#0f172a; border:1px solid #cbd5e1; padding:4px 10px; border-radius:6px; font-size:14px !important; font-weight:bold; cursor:pointer; margin:0; box-shadow:0 1px 2px rgba(0,0,0,0.06); z-index:2;">
-                    <input type="checkbox" id="include-partner-print" style="width:16px !important; height:16px !important; margin:0 !important; padding:0 !important; cursor:pointer;"> বিস্তারিত তালিকাসহ প্রিন্ট
-                </label>
                 <details id="partner-detail-box">
-                    <summary style="cursor:pointer; font-weight:bold; color:#0f172a; font-size:18px; margin-bottom:6px; padding-right:210px;">📋 পার্টনারদের টাকা জমা ও প্রদানের বিস্তারিত তালিকা</summary>
+                    <summary style="cursor:pointer; font-weight:bold; color:#0f172a; font-size:18px; margin-bottom:6px;">📋 পার্টনারদের টাকা জমা ও প্রদানের বিস্তারিত তালিকা</summary>
 
                     <div style="overflow-x:auto;">
                         <table id="partner-detail-table" style="width:100%; border-collapse:collapse; background:#ffffff; font-size:18px;">
@@ -362,7 +356,7 @@
         <h3 style="margin:0;">ব্যাচের সকল হিসাব ও স্টক তালিকা</h3>
         <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
             <button type="button" class="btn" style="background:#ffffff; color:#000000; border:1px solid #cbd5e1; padding:5px 10px; font-size:13px; box-shadow:0 1px 2px rgba(0,0,0,0.06);" onclick="openPrintChoice()">🖨 PDF / প্রিন্ট করুন</button>
-            <button type="button" class="btn" style="background:#ffffff; color:#000000; border:1px solid #cbd5e1; padding:5px 10px; font-size:13px; box-shadow:0 1px 2px rgba(0,0,0,0.06);" onclick="exportToCSV()">📊 Excel ডাউনলোড</button>
+            <button type="button" class="btn" style="background:#ffffff; color:#000000; border:1px solid #cbd5e1; padding:5px 10px; font-size:13px; box-shadow:0 1px 2px rgba(0,0,0,0.06);" onclick="openExcelChoice()">📊 Excel ডাউনলোড</button>
             <button type="button" class="btn" style="background:#ffffff; color:#000000; border:1px solid #cbd5e1; padding:5px 10px; font-size:13px; box-shadow:0 1px 2px rgba(0,0,0,0.06);" onclick="shareOrDownloadBackup()">☁️ শেয়ার / সেভ</button>
             <button type="button" class="btn" style="background:#ffffff; color:#000000; border:1px solid #cbd5e1; padding:5px 10px; font-size:13px; box-shadow:0 1px 2px rgba(0,0,0,0.06);" onclick="document.getElementById('merge-file-input').click()">🔗 অন্য ফাইল একত্রিত করুন</button>
             <input type="file" id="merge-file-input" accept=".json" multiple style="display:none;" onchange="mergeBackups(event)">
@@ -580,13 +574,13 @@
 <!-- প্রিন্টে কী কী ছাপবেন -->
 <div id="print-choice-overlay" class="custom-modal-overlay" style="z-index:9990;" onclick="if(event.target === this) closePrintChoice()">
     <div class="custom-modal-box" style="max-width:440px;">
-        <p class="custom-modal-msg" style="margin-bottom:14px;">🖨 কী প্রিন্ট করতে চান?</p>
-        <label class="bd-opt"><input type="checkbox" id="pc-partner" checked> <span>পার্টনারদের টাকা জমা ও প্রদানের বিস্তারিত</span></label>
-        <label class="bd-opt"><input type="checkbox" id="pc-hisab" checked> <span>ব্যাচের সকল হিসাব ও স্টক তালিকা</span></label>
-        <p class="bd-note">দুটোই টিক দেওয়া থাকলে দুটোই একসাথে প্রিন্ট হবে। যেটা লাগবে না, তার টিক তুলে দিন।</p>
+        <p id="pc-title" class="custom-modal-msg" style="margin-bottom:14px;">🖨 কী প্রিন্ট করতে চান?</p>
+        <label class="bd-opt"><input type="checkbox" id="pc-partner"> <span>পার্টনারদের টাকা জমা ও প্রদানের বিস্তারিত</span></label>
+        <label class="bd-opt"><input type="checkbox" id="pc-hisab"> <span>ব্যাচের সকল হিসাব ও স্টক তালিকা</span></label>
+        <p class="bd-note">যেটা লাগবে সেটায় টিক দিন। দুটোয় টিক দিলে দুটোই একসাথে হবে।</p>
         <div class="custom-modal-actions">
             <button type="button" class="custom-modal-cancel" onclick="closePrintChoice()">বাতিল</button>
-            <button type="button" class="custom-modal-btn" onclick="confirmPrintChoice()">🖨 প্রিন্ট করুন</button>
+            <button type="button" id="pc-ok" class="custom-modal-btn" onclick="confirmPrintChoice()">🖨 প্রিন্ট করুন</button>
         </div>
     </div>
 </div>
