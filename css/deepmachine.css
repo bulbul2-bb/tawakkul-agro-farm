@@ -349,3 +349,13 @@ body.light .ss-item.cur{color:#7a5b00}
   .pr-box .pr-l{text-align:left;font-size:12px;font-weight:700;line-height:1.45;margin:0 auto}
   .pr-box b{font-size:14px}
 }
+
+@media print{
+  /* বর্ডার টেবিলের ভেতরেই আঁকা — বাঁ/ডান কিনারা কাটা পড়বে না */
+  #print-area table.pr-tb,#print-area table.pr-strip{border-collapse:separate!important;border-spacing:0;border-left:1.5px solid #000!important;border-top:1.5px solid #000!important;width:calc(100% - 3px);margin-left:1px}
+  #print-area .pr-tb th,#print-area .pr-tb td,#print-area .pr-strip td{border:0!important;border-right:1.5px solid #000!important;border-bottom:1.5px solid #000!important}
+  #print-area .pr-tb th{border-radius:0!important}
+  #print-area table.pr-wrap>tbody>tr>td{padding:0 3px!important}
+  #print-area .pr-boxes{margin-left:1px;margin-right:2px}
+}
+@media print{#print-area table{border-radius:0!important;overflow:visible!important}}
