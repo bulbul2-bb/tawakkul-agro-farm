@@ -12,6 +12,7 @@
     e_elec: ['ইলেকট্রিক আইটেম মেরামত', 'e'], e_pump: ['পাম্প / যন্ত্রাংশ মেরামত', 'e'], e_house: ['ঘর মেরামত', 'e'],
     e_other: ['অন্যান্য ব্যয়', 'e'],
     p_in: ['পার্টনার জমা', 'p'], s_store: ['ধান মজুত', 's'], s_sale: ['ধান বিক্রি', 's'], p_out: ['পার্টনার টাকা নিয়েছেন', 'p'], p_paddy: ['পার্টনারকে ধান দিলাম', 'd'], d_recv: ['কৃষকের থেকে ধান পেলাম', 'd'], d_straw: ['পার্টনারকে খড় দিলাম', 'd'], d_ssale: ['খড় বিক্রি', 'd'],
+    d_lab: ['শ্রমিককে ধান দিলাম', 'd'], d_mill: ['মাড়াই মেশিনকে ধান দিলাম', 'd'],
     i_paddy: ['ধান বিক্রি', 'i'], i_straw: ['খড় বিক্রি', 'i'], i_other: ['অন্যান্য আয়', 'i']
   };
 
@@ -97,7 +98,7 @@
   }
   function grpRow(cols, text) { return '<tr class="grp"><td colspan="' + cols + '">' + text + '</td></tr>'; }
   function sum(items, f) { return items.reduce(function (a, e) { return a + (f(e) || 0); }, 0); }
-  var CAT_ORDER = ['e_power', 'e_caretaker', 'e_labour', 'e_elec', 'e_pump', 'e_house', 'e_other', 'i_straw', 'i_other', 's_store', 's_sale', 'd_recv', 'p_paddy', 'd_straw', 'd_ssale', 'p_in'];
+  var CAT_ORDER = ['e_power', 'e_caretaker', 'e_labour', 'e_elec', 'e_pump', 'e_house', 'e_other', 'i_straw', 'i_other', 's_store', 's_sale', 'd_recv', 'p_paddy', 'd_lab', 'd_mill', 'd_straw', 'd_ssale', 'p_in'];
   function catIdx(c) { var i = CAT_ORDER.indexOf(c); return i < 0 ? 99 : i; }
   function vBtn(e) { return e.voucher ? '<button class="row-btn" title="ভাউচার দেখুন" onclick="_dmVoucher(\'' + e._id + '\')">📎</button>' : ''; }
   function actBtns(e, editFn) { return '<td class="no-print">' + vBtn(e) + '<button class="row-btn" onclick="' + editFn + '(\'' + e._id + '\')">✏️</button><button class="row-btn" onclick="_dmDel(\'' + e._id + '\')">🗑</button></td>'; }
@@ -547,6 +548,8 @@
       else if (e.cat === 'd_ssale') r.strawSale += e.amount || 0;
       else if (e.cat === 'p_paddy') r.takenK[e.partner || 0] += e.katha || 0;
       else if (e.cat === 'd_recv') r.katha += e.katha || 0;
+      else if (e.cat === 'd_lab') r.givenLab = (r.givenLab || 0) + (e.katha || 0);
+      else if (e.cat === 'd_mill') r.givenMill = (r.givenMill || 0) + (e.katha || 0);
       else if (e.cat === 's_store') r.storeMon += e.mon || 0;
       else if (e.cat === 's_sale') { r.soldMon += e.mon || 0; r.soldTk += e.amount || 0; }
     });
@@ -604,7 +607,7 @@
     $('ct-mill').textContent = 'মাড়াই মেশিন: ' + (r.millRate ? fmt(r.millRate) + '% (কাঠা)' : 'এখনো ঠিক হয়নি');
     $('ct-lab').textContent = 'শ্রমিক: ' + (r.labRate ? fmt(r.labRate) + '% (কাঠা)' : 'এখনো ঠিক হয়নি');
     var mini = function (l, v, gold) { return '<div class="pd-mini' + (gold ? ' gold' : '') + '"><span>' + l + '</span><b>' + v + '</b></div>'; };
-    $('pd-note').innerHTML = '<div class="pd-note-h">🌾 মৌসুমের মোট ধান</div>' +
+    $('pd-note').innerHTML = '<div class="pd-note-h">মৌসুমের<br>মোট ধান</div>' +
       mini('মোট ধান', fmt(r.katha) + ' কাঠা') +
       mini('শ্রমিককে দিলাম', fmt(r.labKatha) + ' কাঠা') +
       mini('মাড়াই মেশিনকে দিলাম', fmt(r.millKatha) + ' কাঠা') +
@@ -613,10 +616,13 @@
     var day = $('pd-day').value, dk = 0, dt = 0;
     entries().forEach(function (e) { if (e.date !== day) return; if (e.cat === 'd_recv') dk += e.katha || 0; else if (e.cat === 'p_paddy') dt += e.katha || 0; });
     var dm = dk * r.millRate / 100, dl = dk * r.labRate / 100, dn = dk - dm - dl;
+    var gL = 0, gM = 0;
+    entries().forEach(function (e) { if (e.date !== day) return; if (e.cat === 'd_lab') gL += e.katha || 0; else if (e.cat === 'd_mill') gM += e.katha || 0; });
+    var rm = dm - gM, rl = dl - gL;
     var has = dk > 0, kt = function (v) { return has ? fmt(v) + ' কাঠা' : ''; };
     $('pd-recv').textContent = kt(dk);
-    $('pd-cut').textContent = kt(dm + dl);
-    $('pd-cut-sub').textContent = has ? 'মাড়াই ' + fmt(dm) + ' + শ্রমিক ' + fmt(dl) : '';
+    $('pd-cut').textContent = kt(rm + rl);
+    $('pd-cut-sub').innerHTML = has ? 'মাড়াই ' + fmt(rm) + ' + শ্রমিক ' + fmt(rl) + ((gM + gL) ? '<br>দিয়েছি ' + fmt(gM + gL) + ' (মাড়াই ' + fmt(gM) + ' + শ্রমিক ' + fmt(gL) + ')' : '') : '';
     $('pd-net').textContent = kt(dn);
     $('pd-each').textContent = kt(dn / 6);
     var given = {};
@@ -632,7 +638,7 @@
   window.onPaddyType = function () {
     var c = $('pe-type').value;
     show('pe-b-partner', c === 'p_paddy' || c === 'd_straw');
-    show('pe-b-qty', c === 'd_recv' || c === 'p_paddy');
+    show('pe-b-qty', c === 'd_recv' || c === 'p_paddy' || c === 'd_lab' || c === 'd_mill');
     show('pe-b-straw', c === 'd_straw');
     show('pe-b-pala', c === 'd_ssale'); show('pe-b-tk', c === 'd_ssale');
   };
@@ -656,7 +662,7 @@
       e.katha = num($('pe-qty').value);
       if (!e.katha) { showAlert('ধান কত কাঠা তা দিন'); return; }
     }
-    if (c !== 'd_recv' && c !== 'd_ssale') { if ($('pe-partner').value === '') { showAlert('নাম নির্বাচন করুন'); return; } e.partner = parseInt($('pe-partner').value, 10); }
+    if (c !== 'd_recv' && c !== 'd_ssale' && c !== 'd_lab' && c !== 'd_mill') { if ($('pe-partner').value === '') { showAlert('নাম নির্বাচন করুন'); return; } e.partner = parseInt($('pe-partner').value, 10); }
     season().entries[editPid || uid()] = e;
     $('pd-day').value = date;
     save(); clearPaddyForm(date); renderAll();
@@ -724,7 +730,7 @@
     });
     $('p-rows').innerHTML = html;
     $('pt-exp').textContent = taka(r.sharedExp); $('pt-in').textContent = taka(r.pinTotal); var lb = leftBox(r); $('pt-left-l').textContent = lb[0]; $('pt-left').textContent = lb[1]; $('pt-left').style.color = lb[2] ? '#ff7088' : '';
-    var TY = ['e', 'p_in', 'd_ssale', 'd_recv', 'p_paddy', 'd_straw'];
+    var TY = ['e', 'p_in', 'd_ssale', 'd_recv', 'p_paddy', 'd_lab', 'd_mill', 'd_straw'];
     function tk(e) { return (CATS[e.cat][1] === 'e') ? 'e' : e.cat; }
     var list = entries().filter(inPartnerList);
     list.sort(function (a, b) {
@@ -738,7 +744,7 @@
     list.forEach(function (e, i) {
       var isE = CATS[e.cat][1] === 'e';
       var lab = e.cat === 'p_in' ? (JDEP[e.jt] || 'টাকা জমা') : CATS[e.cat][0];
-      var nm = (e.cat === 'd_recv' || e.cat === 'd_ssale') ? '—' : isE ? 'সবাই (১/৬)' : esc(data.partners[e.partner || 0] || '');
+      var nm = (e.cat === 'd_recv' || e.cat === 'd_ssale') ? '—' : e.cat === 'd_lab' ? 'শ্রমিক' : e.cat === 'd_mill' ? 'মাড়াই মেশিন' : isE ? 'সবাই (১/৬)' : esc(data.partners[e.partner || 0] || '');
       var q = e.cat === 'd_ssale' ? fmt(e.pala || 0) + ' পালা — ' + fmt(e.amount) + ' টাকা' : (isE || e.cat === 'p_in') ? fmt(e.amount) + ' টাকা' : e.cat === 'd_straw' ? esc(e.qtyText || '') + ' খড়' : fmt(e.katha || 0) + ' কাঠা';
       var ds = isE ? [e.who, e.purpose, e.note].filter(Boolean).join(' · ') : (e.note || '');
       var fn = isE ? '_dmEdit' : (isE || e.cat === 'p_in') ? '_dmEditPP' : '_dmEditP';
@@ -823,14 +829,23 @@
   var scopeAct = null;
   window.askScope = function (act) {
     scopeAct = act;
-    $('scope-title').textContent = act === 'print' ? 'কী প্রিন্ট করবেন?' : act === 'excel' ? 'কোন অংশের Excel?' : 'কোন অংশ শেয়ার করবেন?';
+    $('scope-title').textContent = act === 'print' ? '🖨 কী প্রিন্ট করতে চান?' : act === 'excel' ? '📊 কী Excel-এ নিতে চান?' : '☁️ কী শেয়ার করতে চান?';
+    $('scope-ok').textContent = act === 'print' ? '🖨 প্রিন্ট করুন' : act === 'excel' ? '📊 Excel ডাউনলোড' : '☁️ শেয়ার করুন';
+    ['sc-m', 'sc-p', 'sc-t'].forEach(function (i) { $(i).checked = false; });
     $('scope-modal').style.display = 'flex';
   };
   window.closeScope = function () { $('scope-modal').style.display = 'none'; };
-  window.doScope = function (sc) {
+  window.doScope = function () {
+    var sc = { m: $('sc-m').checked, p: $('sc-p').checked, t: $('sc-t').checked };
+    if (!sc.m && !sc.p && !sc.t) { showAlert('অন্তত একটা বেছে নিন'); return; }
     window.closeScope();
     if (scopeAct === 'print') doPrint(sc); else if (scopeAct === 'excel') exportExcel(sc); else shareFile(sc);
   };
+  function scName(sc, en) {
+    var a = [];
+    if (sc.m) a.push(en ? 'Hisab' : 'সকল-হিসাব'); if (sc.p) a.push(en ? 'Partner' : 'পার্টনার-ভাগ'); if (sc.t) a.push(en ? 'Lenden' : 'লেনদেন');
+    return a.join('-');
+  }
 
   // আমার হিসাবের সারি (প্রিন্ট ও Excel এক)
   function mineRows() {
@@ -860,7 +875,7 @@
     });
   }
   function partnerTxRows() {
-    var TY = ['e', 'p_in', 'd_ssale', 'd_recv', 'p_paddy', 'd_straw'];
+    var TY = ['e', 'p_in', 'd_ssale', 'd_recv', 'p_paddy', 'd_lab', 'd_mill', 'd_straw'];
     function tk(e) { return (CATS[e.cat][1] === 'e') ? 'e' : e.cat; }
     var list = entries().filter(inPartnerList);
     list.sort(function (a, b) {
@@ -873,7 +888,7 @@
     return list.map(function (e, i) {
       var isE = CATS[e.cat][1] === 'e';
       var lab = e.cat === 'p_in' ? (JDEP[e.jt] || 'টাকা জমা') : CATS[e.cat][0];
-      var nm = (e.cat === 'd_recv' || e.cat === 'd_ssale') ? '—' : isE ? 'সবাই (১/৬)' : (data.partners[e.partner || 0] || '');
+      var nm = (e.cat === 'd_recv' || e.cat === 'd_ssale') ? '—' : e.cat === 'd_lab' ? 'শ্রমিক' : e.cat === 'd_mill' ? 'মাড়াই মেশিন' : isE ? 'সবাই (১/৬)' : (data.partners[e.partner || 0] || '');
       var q = e.cat === 'd_ssale' ? fmt(e.pala || 0) + ' পালা — ' + fmt(e.amount) + ' টাকা' : (isE || e.cat === 'p_in') ? fmt(e.amount) + ' টাকা' : e.cat === 'd_straw' ? (e.qtyText || '') + ' খড়' : fmt(e.katha || 0) + ' কাঠা';
       var ds = isE ? [e.who, e.purpose, e.note].filter(Boolean).join(' · ') : (e.note || '');
       return [bn(i + 1), fdate(e.date), lab, nm, q, ds || '—'];
@@ -908,25 +923,34 @@
   var printTitleOld = null;
   function doPrint(sc) {
     var r = calc(), html = '';
-    if (sc === 'mine' || sc === 'both') {
+    var firstDone = false;
+    if (sc.m) {
+      firstDone = true;
       html += '<div class="pr-page">' + pHead('মৌসুমের সকল হিসাব') + pBoxes([
         ['মোট আয়', taka(r.inc)], ['মোট ব্যয়', taka(r.exp)], ['নিট লাভ / ক্ষতি', taka(r.net)],
         ['মোট ধান', '<div class="pr-l">i. মোট: ' + fmt(r.netKatha) + ' কাঠা<br>ii. মজুত: ' + fmt(r.storeMon) + ' মণ<br>iii. অবশিষ্ট: ' + fmt(r.leftMon) + ' মণ</div>'],
         ['ধান বিক্রি', '<div class="pr-l">i. ' + fmt(r.soldMon) + ' মণ<br>ii. ' + fmt(r.soldTk) + ' টাকা</div>']]) +
         pTable(['ক্রম', 'তারিখ', 'ধরন', 'বিবরণ', 'পরিমাণ', 'টাকা (৳)'], mineRows().filter(function (x) { return x.g === undefined; }), 6) + '</div>';
     }
-    if (sc === 'partner' || sc === 'both') {
-      var strip = paddyStrip(r).map(function (x) { return '<td><span>' + x[0] + '</span><b>' + x[1] + '</b></td>'; }).join('');
-      html += '<div class="pr-page' + (sc === 'both' ? ' pr-break' : '') + '">' + pHead('৬ পার্টনারের হিসাব') + pBoxes([['মোট খরচ', taka(r.sharedExp)], ['মোট জমা', taka(r.pinTotal)], leftBox(r).slice(0, 2)]) +
-        '<div class="pr-sub">🌾 মৌসুমের মোট ধান</div><table class="pr-strip"><tr>' + strip + '<td class="pr-ct">' + esc(contractText(r)) + '</td></tr></table>' +
-        '<div class="pr-sub">পার্টনারের হিসাব</div>' + pTable(['পার্টনার', 'ব্যয়ের ভাগ (৳)', 'জমা দিয়েছেন (৳)', 'এখনো দিতে হবে (৳)', 'ধানের ভাগ (কাঠা)', 'ধান নিয়েছেন (কাঠা)', 'ধান বাকি (কাঠা)'], partnerSummaryRows(r), 7) +
-        '<div class="pr-sub">পার্টনার ও ধানের লেনদেনের তালিকা</div>' + pTable(['ক্রম', 'তারিখ', 'লেনদেন', 'নাম', 'পরিমাণ', 'বিবরণ'], partnerTxRows(), 6) + '</div>';
+    if (sc.p || sc.t) {
+      var brk = firstDone ? ' pr-break' : '';
+      var pg = '<div class="pr-page' + brk + '">';
+      if (sc.p) {
+        var strip = paddyStrip(r).map(function (x) { return '<td><span>' + x[0] + '</span><b>' + x[1] + '</b></td>'; }).join('');
+        pg += pHead('৬ পার্টনারের হিসাব') + pBoxes([['মোট খরচ', taka(r.sharedExp)], ['মোট জমা', taka(r.pinTotal)], leftBox(r).slice(0, 2)]) +
+          '<div class="pr-sub">মৌসুমের মোট ধান</div><table class="pr-strip"><tr>' + strip + '<td class="pr-ct">' + esc(contractText(r)) + '</td></tr></table>' +
+          '<div class="pr-sub">পার্টনারের হিসাব</div>' + pTable(['পার্টনার', 'ব্যয়ের ভাগ (৳)', 'জমা দিয়েছেন (৳)', 'এখনো দিতে হবে (৳)', 'ধানের ভাগ (কাঠা)', 'ধান নিয়েছেন (কাঠা)', 'ধান বাকি (কাঠা)'], partnerSummaryRows(r), 7);
+      } else {
+        pg += pHead('পার্টনার ও ধানের লেনদেন');
+      }
+      if (sc.t) pg += '<div class="pr-sub">পার্টনার ও ধানের লেনদেনের তালিকা</div>' + pTable(['ক্রম', 'তারিখ', 'লেনদেন', 'নাম', 'পরিমাণ', 'বিবরণ'], partnerTxRows(), 6);
+      html += pg + '</div>';
     }
     html = '<table class="pr-wrap"><tbody><tr><td>' + html + '</td></tr></tbody><tfoot><tr><td class="pr-sp"></td></tr></tfoot></table><div class="pr-foot">Developed by <b>Mahbub Alam Bulbul</b></div>';
     $('print-area').innerHTML = html;
     printTitleOld = document.title;
     var dn = new Date(), pad = function (n) { return ('0' + n).slice(-2); };
-    document.title = ('DeepMachine_' + (sc === 'mine' ? 'আমার-হিসাব' : sc === 'partner' ? 'পার্টনারের-হিসাব' : 'সব-হিসাব') + '_' + sname(season()).replace(/[^\u0980-\u09FFA-Za-z0-9]+/g, '-') + '_' + dn.getFullYear() + pad(dn.getMonth() + 1) + pad(dn.getDate()) + '-' + pad(dn.getHours()) + pad(dn.getMinutes()) + pad(dn.getSeconds())).replace(/-+_/g, '_');
+    document.title = ('DeepMachine_' + scName(sc) + '_' + sname(season()).replace(/[^\u0980-\u09FFA-Za-z0-9]+/g, '-') + '_' + dn.getFullYear() + pad(dn.getMonth() + 1) + pad(dn.getDate()) + '-' + pad(dn.getHours()) + pad(dn.getMinutes()) + pad(dn.getSeconds())).replace(/-+_/g, '_');
     var imgs = $('print-area').getElementsByTagName('img'), left = imgs.length, go = function () { if (--left <= 0) window.print(); };
     if (!left) { window.print(); return; }
     [].forEach.call(imgs, function (im) { if (im.complete) go(); else { im.onload = go; im.onerror = go; } });
@@ -948,24 +972,26 @@
     h += '<tr><td colspan="7" style="text-align:center;font-size:22px;font-weight:bold">Tawakkul Deep Machine Project</td></tr>';
     h += '<tr><td colspan="7" style="text-align:center;color:#b8860b">SINCE 1986 · PURE WATER · GREEN HARVEST</td></tr>';
     h += '<tr><td colspan="7" style="text-align:center;font-size:16px;font-weight:bold">' + esc(sname(s)) + '</td></tr>' + blank();
-    if (sc === 'mine' || sc === 'both') {
+    if (sc.m) {
       h += title('মৌসুমের সকল হিসাব');
       h += row(['মোট আয়', 'মোট ব্যয়', 'নিট লাভ / ক্ষতি', 'মোট ধান: মোট (কাঠা)', 'মোট ধান: মজুত (মণ)', 'মোট ধান: অবশিষ্ট (মণ)', 'ধান বিক্রি (মণ ও টাকা)'], true);
       h += row([taka(r.inc), taka(r.exp), taka(r.net), fmt(r.netKatha), fmt(r.storeMon), fmt(r.leftMon), fmt(r.soldMon) + ' মণ · ' + fmt(r.soldTk) + ' টাকা']) + blank();
       h += tbl(['ক্রম', 'তারিখ', 'ধরন', 'বিবরণ', 'পরিমাণ', 'টাকা (৳)'], mineRows().filter(function (x) { return x.g === undefined; })) + blank();
     }
-    if (sc === 'partner' || sc === 'both') {
+    if (sc.p) {
       h += title('৬ পার্টনারের হিসাব');
       h += row(['মোট খরচ', taka(r.sharedExp), 'মোট জমা', taka(r.pinTotal), leftBox(r)[0], leftBox(r)[1]]) + blank();
       h += row(['মৌসুমের মোট ধান', 'মোট ধান ' + fmt(r.katha) + ' কাঠা', 'শ্রমিককে ' + fmt(r.labKatha), 'মাড়াই মেশিনকে ' + fmt(r.millKatha), 'মোট বাদ ' + fmt(r.cutKatha), contractText(r)]) + blank();
       h += tbl(['পার্টনার', 'ব্যয়ের ভাগ (৳)', 'জমা দিয়েছেন (৳)', 'এখনো দিতে হবে (৳)', 'ধানের ভাগ (কাঠা)', 'ধান নিয়েছেন (কাঠা)', 'ধান বাকি (কাঠা)'], partnerSummaryRows(r)) + blank();
+    }
+    if (sc.t) {
       h += title('পার্টনার ও ধানের লেনদেনের তালিকা') + tbl(['ক্রম', 'তারিখ', 'লেনদেন', 'নাম', 'পরিমাণ', 'বিবরণ'], partnerTxRows());
     }
     return h + '</table></body></html>';
   }
   function xlsBlob(sc) { return new Blob(['\ufeff' + buildXls(sc)], { type: 'application/vnd.ms-excel;charset=utf-8' }); }
-  function xlsName(sc) { var s = season(); return 'DeepMachine-' + (sc === 'mine' ? 'আমার' : sc === 'partner' ? 'পার্টনার' : 'সব') + '-' + s.name + (s.from ? '-' + s.from : '') + '.xls'; }
-  window.exportExcel = function (sc) { download(xlsBlob(sc || 'both'), xlsName(sc || 'both')); };
+  function xlsName(sc) { var s = season(); return 'DeepMachine-' + scName(sc) + '-' + s.name + (s.from ? '-' + s.from : '') + '.xls'; }
+  window.exportExcel = function (sc) { download(xlsBlob(sc), xlsName(sc)); };
   function shareFile(sc) {
     var blob = xlsBlob(sc), name = xlsName(sc);
     try {
