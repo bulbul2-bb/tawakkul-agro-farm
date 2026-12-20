@@ -7,8 +7,6 @@
     'use strict';
 
     var MAX_FILES = 30;
-    var DEFAULT_MAX_MB = 400;      // ছবির জন্য মোট সীমা (ডেটাবেসের ১ GB-এর বাকি জায়গা হিসাব-ডেটার জন্য রাখতে)
-    var EST_FULL = 260000;         // পুরনো ছবির আনুমানিক সাইজ (বাইট)
     var MAX_INPUT_MB = 30;
 
     function bn(n) { try { return Number(n).toLocaleString('bn-BD'); } catch (e) { return String(n); } }
@@ -60,8 +58,8 @@
     }
     function processFile(file) {
         return loadImage(file).then(function (o) {
-            var full = toJpeg(o.img, 1400, 0.74);
-            if (full.data.length > 600000) full = toJpeg(o.img, 1200, 0.62);
+            var full = toJpeg(o.img, 1600, 0.8);
+            if (full.data.length > 900000) full = toJpeg(o.img, 1400, 0.66);
             var thumb = toJpeg(o.img, 460, 0.72);
             URL.revokeObjectURL(o.url);
             return { full: full.data, thumb: thumb.data, w: full.w, h: full.h };
@@ -74,9 +72,6 @@
         mount.setAttribute('data-mem', '1');
 
         var path = cfg.path;
-        var maxMB = cfg.maxMB || DEFAULT_MAX_MB;
-        function usedBytes() { return items.reduce(function (a, it) { return a + (it.sz || EST_FULL) + (it.thumb ? it.thumb.length : 0); }, 0); }
-        function mb(b) { var v = b / 1048576; return bn(v < 10 ? Math.round(v * 10) / 10 : Math.round(v)); }
         var items = [];            // সাজানো তালিকা
         var metaRef = null, started = false, open = false;
         var cache = {};            // id -> বড় ছবির ডেটা
@@ -198,8 +193,7 @@
 
         function render() {
             var ct = items.length ? '(' + bn(items.length) + 'টি)' : '';
-            elCount.textContent = ct;
-            if (elCount2) elCount2.textContent = items.length ? '(' + bn(items.length) + 'টি · প্রায় ' + mb(usedBytes()) + ' MB / ' + bn(maxMB) + ' MB)' : '';
+            elCount.textContent = ct; if (elCount2) elCount2.textContent = ct;
             if (!items.length) {
                 elGrid.innerHTML =
                     '<div class="mem-empty" data-act="add">' +
@@ -284,10 +278,6 @@
         function doUpload() {
             if (uploading || !pending.length) return;
             var date = updatev.value || todayStr();
-            if (usedBytes() + pending.length * EST_FULL > maxMB * 1048576) {
-                alert('⚠️ ছবির জন্য রাখা জায়গা (' + maxMB + ' MB) প্রায় ভরে গেছে। হিসাবের ডেটা নিরাপদ রাখতে আর ছবি যোগ করা যাবে না। পুরনো কিছু ছবি মুছে দিন, অথবা কম ছবি দিন।');
-                return;
-            }
             uploading = true; upgo.disabled = true; prog.hidden = false;
             var total = pending.length, done = 0, failed = 0, lastErr = null;
             var queue = pending.slice();
@@ -306,7 +296,7 @@
                     var id = newId();
                     return db().ref(path + '/full/' + id).set({ img: o.full }).then(function () {
                         return db().ref(path + '/meta/' + id).set({
-                            thumb: o.thumb, sz: o.full.length, cap: (p.cap || '').trim(), date: date, at: Date.now(),
+                            thumb: o.thumb, cap: (p.cap || '').trim(), date: date, at: Date.now(),
                             by: (cfg.by ? cfg.by() : ''), w: o.w, h: o.h
                         });
                     }).catch(function (err) {
@@ -433,7 +423,6 @@
             if (act && act.getAttribute('data-act') === 'add') { ev.stopPropagation(); pickFiles(); return; }
             var fig = t.closest('.mem-item');
             if (fig) { showLb(parseInt(fig.getAttribute('data-i'), 10)); return; }
-            if (act && act.getAttribute('data-act') === 'galclose') { setOpen(false); return; }
             if (t.closest('[data-stop]')) return;
             if (act && act.getAttribute('data-act') === 'toggle') setOpen(!open);
             if (act && act.getAttribute('data-act') === 'galclose') setOpen(false);
