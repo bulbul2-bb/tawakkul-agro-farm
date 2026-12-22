@@ -311,15 +311,18 @@
     var t = CATS[e.cat] && CATS[e.cat][1];
     return t;
   }
+  // পার্টনারের ফর্ম থেকে দেওয়া খরচ (pf): শুধু পার্টনারের হিসাবে যাবে, 'আমার হিসাবে' নয়
+  function isPF(e) { return !!e.pf || (e.cat === 'e_other' && e.sh === true); }
+  function inMine(e) { var t = etype(e); return (t === 'e' || t === 'i' || t === 's') && !isPF(e); }
   function inPartnerList(e) { var t = CATS[e.cat] && CATS[e.cat][1]; return e.cat === 'p_in' || t === 'd' || (t === 'e' && isSh(e)); }
   function cnt(fn) { var n = 0; entries().forEach(function (e) { if (fn(etype(e))) n++; }); return n; }
   window.openDelete = function () {
     $('del-season').textContent = sname(season());
     for (var i = 1; i <= 6; i++) $('dl-' + i).checked = false;
     var p = season().paddy, hasP = cnt(function (t) { return t === 'd'; }) || p.mill || p.labour;
-    $('dl-1-t').textContent = 'আয়-ব্যয়, ধান মজুত ও বিক্রির এন্ট্রি: ' + bn(cnt(function (t) { return t === 'e' || t === 'i' || t === 's'; })) + 'টি';
+    $('dl-1-t').textContent = 'আয়-ব্যয়, ধান মজুত ও বিক্রির এন্ট্রি: ' + bn(entries().filter(inMine).length) + 'টি';
     $('dl-2-t').textContent = hasP ? 'ধানের লেনদেন: ' + bn(cnt(function (t) { return t === 'd'; })) + 'টি, শ্রমিক ও মাড়াইয়ের ভাগ' : 'কোনো তথ্য নেই';
-    $('dl-4-t').textContent = 'পার্টনারের জমা: ' + bn(cnt(function (t) { return t === 'p'; })) + 'টি';
+    $('dl-4-t').textContent = 'পার্টনারের জমা ও খরচ: ' + bn(entries().filter(function (e) { return etype(e) === 'p' || (etype(e) === 'e' && isPF(e)); }).length) + 'টি';
     $('dl-5-t').textContent = 'তালিকার সব এন্ট্রি: ' + bn(cnt(function () { return true; })) + 'টি';
     $('del-modal').style.display = 'flex';
   };
@@ -346,8 +349,8 @@
       } else {
         var all = sel.indexOf(5) >= 0, ie = sel.indexOf(1) >= 0, pt = sel.indexOf(4) >= 0, pd = sel.indexOf(2) >= 0, gone = {};
         Object.keys(s.entries).forEach(function (k) {
-          var t = etype(s.entries[k]);
-          if (all || (ie && (t === 'e' || t === 'i' || t === 's')) || (pt && t === 'p') || (pd && t === 'd')) { gone[k] = s.entries[k]; delete s.entries[k]; }
+          var en = s.entries[k], t = etype(en);
+          if (all || (ie && inMine(en)) || (pt && (t === 'p' || (t === 'e' && isPF(en)))) || (pd && t === 'd')) { gone[k] = s.entries[k]; delete s.entries[k]; }
         });
         rec.payload.entries = JSON.parse(JSON.stringify(gone));
         if (sel.indexOf(2) >= 0) { rec.payload.paddy = JSON.parse(JSON.stringify(s.paddy)); s.paddy = { katha: 0, kg: 0, mill: 0, labour: 0 }; }
@@ -512,7 +515,7 @@
     } else {
       if (c === 'e_other' && !$('pp-purpose').value.trim()) { showAlert('কী কাজে ব্যয় করেছেন তা লিখুন'); return; }
       if (!amt) { showAlert('টাকার পরিমাণ দিন'); return; }
-      e = { date: date, cat: c, amount: amt, sh: true, note: $('pp-note').value.trim() };
+      e = { date: date, cat: c, amount: amt, sh: true, pf: true, note: $('pp-note').value.trim() };
       if (c === 'e_other') e.purpose = $('pp-purpose').value.trim();
     }
     if (old && old.voucher) e.voucher = true;
@@ -547,7 +550,7 @@
       var t = CATS[e.cat] && CATS[e.cat][1];
       if (t === 'e') {
         if (isSh(e)) sharedExp += e.amount;
-        r.exp += e.amount;
+        if (!isPF(e)) r.exp += e.amount;
       }
       else if (t === 'i') r.inc += e.amount;
       else if (e.cat === 'p_in') { r.pin[e.partner || 0] += e.amount; r.dep = (r.dep || 0) + e.amount; }
@@ -702,9 +705,9 @@
     return d;
   }
   function rawQty(e) { return ''; }
-  function moneyList() { return entries().filter(function (e) { var t = etype(e); return t === 'e' || t === 'i'; }); }
+  function moneyList() { return entries().filter(function (e) { var t = etype(e); return (t === 'e' || t === 'i') && !isPF(e); }); }
   function renderTable() {
-    var list = entries().filter(function (e) { var t = etype(e); return t === 'e' || t === 'i' || t === 's'; });
+    var list = entries().filter(inMine);
     var gs = groups(list, function (e) { return e.cat; }, function (a, b) { return catIdx(a) - catIdx(b); });
     var html = '', n = 0;
     gs.forEach(function (g) {
@@ -855,7 +858,7 @@
 
   // আমার হিসাবের সারি (প্রিন্ট ও Excel এক)
   function mineRows() {
-    var list = entries().filter(function (e) { var t = etype(e); return t === 'e' || t === 'i' || t === 's'; });
+    var list = entries().filter(inMine);
     var gs = groups(list, function (e) { return e.cat; }, function (a, b) { return catIdx(a) - catIdx(b); });
     var out = [], n = 0;
     gs.forEach(function (g) {
