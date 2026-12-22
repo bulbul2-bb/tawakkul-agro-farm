@@ -286,12 +286,18 @@
     if (it) { ssKey = it.getAttribute('data-k'); $('season-search').value = slabel(ssKey); $('ss-list').style.display = 'none'; return; }
     if (!e.target.closest || !e.target.closest('#ss-wrap')) { var l = $('ss-list'); if (l) l.style.display = 'none'; }
   });
+  // বাছাই করা মৌসুম মুছে/বদলে গেলে সার্চ বক্সে পুরনো লেখা পড়ে থাকবে না
+  window.syncSearchBox = function () {
+    var el = $('season-search'); if (!el || !data) return;
+    if (ssKey && (!data.seasons[ssKey] || el.value !== slabel(ssKey))) { el.value = ''; ssKey = null; }
+  };
   window.searchSeason = function () {
+    if (ssKey && !data.seasons[ssKey]) { $('season-search').value = ''; ssKey = null; showAlert('এই মৌসুমটি আর নেই'); return; }
     if (ssKey && data.seasons[ssKey] && $('season-search').value === slabel(ssKey)) { data.current = ssKey; save(); renderAll(); return; }
     var q = toEn($('season-search').value.trim()).toLowerCase();
     if (!q) { showAlert('খুঁজতে মৌসুমের নাম, মাস বা সাল লিখুন'); return; }
     var ids = matchIds(false);
-    if (!ids.length) { showAlert('কোনো মৌসুম পাওয়া যায়নি'); return; }
+    if (!ids.length) { $('season-search').value = ''; ssKey = null; showAlert('কোনো মৌসুম পাওয়া যায়নি'); return; }
     data.current = ids[0]; save(); renderAll();
   };
   window.openEdit = function () { $('edit-modal').style.display = 'flex'; };
@@ -581,6 +587,7 @@
   window.renderAll = renderAll;
   function renderAll() {
     if (!data) return;
+    if (window.syncSearchBox) window.syncSearchBox();
     var sel = $('season-select');
     var ids = matchIds(true);
     sel.innerHTML = ids.map(function (k) { return '<option value="' + k + '">' + esc(slabel(k)) + '</option>'; }).join('');
