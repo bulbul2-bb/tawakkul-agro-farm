@@ -243,8 +243,14 @@
   function bindSeasonForm() {
     ['new-from', 'new-to'].forEach(function (id) {
       $(id + '-s').addEventListener('change', function () {
-        if (!this.value) return;
-        var p = this.value.split('-'); setSeasonForm(parseInt(p[0], 10), parseInt(p[1], 10));
+        // মাস বাছলে মৌসুমের নাম বদলাবে না — শুধু যে মাস বেছেছেন সেটাই বসবে
+        if (id !== 'new-from' || !this.value) return;
+        var to = mget('new-to');
+        if (!to || to < this.value) {            // শেষের মাস ফাঁকা বা আগে হলে শুরুর ৫ মাস পরে বসাই
+          var p = this.value.split('-'), y = parseInt(p[0], 10), m = parseInt(p[1], 10) + 5;
+          if (m > 12) { m -= 12; y++; }
+          mset('new-to', y + '-' + ('0' + m).slice(-2));
+        }
       });
     });
     $('new-name').addEventListener('change', function () {
