@@ -310,7 +310,7 @@
   };
   // শেয়ার্ড ব্যয় (৬ পার্টনারের ভাগ হয়): বুলবুলের নিজস্ব হিসাবেও যায়, পার্টনারের তালিকাতেও যায়
   var SHARED = ['e_power', 'e_caretaker', 'e_labour', 'e_elec', 'e_pump', 'e_house'];
-  function isSh(e) { return e.sh !== undefined ? !!e.sh : SHARED.indexOf(e.cat) >= 0; }
+  function isSh(e) { return !!e.pf || (e.cat === 'e_other' && e.sh === true); }
   function payer(e) { return e.partner || 0; }
   // কোন গ্রুপের এন্ট্রি: অন্য পার্টনারের দেওয়া শেয়ার্ড ব্যয় = 'p' (শুধু পার্টনারের তালিকায়)
   function etype(e) {
@@ -464,7 +464,7 @@
       if (c === 's_sale') e.rate = num($('f-rate').value);
       if (!amount) { showAlert('টাকার পরিমাণ দিন'); return; }
     }
-    if (SHARED.indexOf(c) >= 0) e.sh = true; else if (c === 'e_other') e.sh = !!(editId && season().entries[editId] && season().entries[editId].sh === true);
+    if (c === 'e_other') e.sh = !!(editId && season().entries[editId] && season().entries[editId].sh === true);
     if (c === 'e_caretaker') e.who = $('f-who').value.trim();
     if (c === 'e_other' || c === 'i_other') {
       e.purpose = $('f-purpose').value.trim();
